@@ -1,0 +1,33 @@
+{
+  "name": "研数破晓 · KaoYanMath I — 深圳大学考研数学一",
+  "short_name": "研数破晓",
+  "description": "深圳大学考研数学一旗舰级 FSRS-6 公式调度、母题套路、排雷实验、交互可视化与刷题工作台",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FAF8F3",
+  "theme_color": "#1E3A8A",
+  "lang": "zh-CN",
+  "categories": ["education", "productivity", "books"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,605 @@
+/* ==========================================================================
+ * 研数破晓 · KaoYanMath I Editorial Math-Notebook Design System
+ * Three handcrafted scholarly themes (zero noisy background dots, zero SaaS purple):
+ *   1. paper    — 暖纸演算 (Warm Draft Paper, Academic Indigo & Exam Vermilion) [Default Light]
+ *   2. midnight — 深夜草稿 (Obsidian Blackboard, Warm Chalk, Cobalt & Gold) [Dark]
+ *   3. forest   — 护眼墨韵 (Soft Sage Paper & Pine Ink) [Eye-Care]
+ * ========================================================================== */
+
+:root,
+[data-theme='paper'] {
+  color-scheme: light;
+
+  /* Surface hierarchy */
+  --bg-canvas: #faf8f3;
+  --bg-surface: #ffffff;
+  --bg-elevated: #fffdf9;
+  --bg-subtle: #f3efe6;
+  --bg-muted: #e9e3d5;
+  --bg-glass: rgba(250, 248, 243, 0.88);
+  --bg-formula: #f7f4ec;
+
+  /* Ink & typography colors */
+  --text-primary: #1a1917;
+  --text-secondary: #413e39;
+  --text-muted: #736d65;
+  --text-inverse: #faf8f3;
+
+  /* Hairline borders */
+  --border-subtle: #ece6d9;
+  --border-default: #ddd5c4;
+  --border-strong: #c4b9a3;
+
+  /* Scholarly accents — academic indigo primary, exam red-ink vermilion, proof emerald */
+  --accent-primary: #1e40af;
+  --accent-primary-hover: #1e3a8a;
+  --accent-primary-soft: rgba(30, 64, 175, 0.09);
+  --accent-primary-border: rgba(30, 64, 175, 0.28);
+
+  --accent-vermilion: #c2410c;
+  --accent-vermilion-soft: rgba(194, 65, 12, 0.1);
+  --accent-vermilion-border: rgba(194, 65, 12, 0.28);
+
+  --accent-crimson: #b91c1c;
+  --accent-crimson-soft: rgba(185, 28, 28, 0.1);
+  --accent-crimson-border: rgba(185, 28, 28, 0.28);
+
+  --accent-emerald: #0f766e;
+  --accent-emerald-soft: rgba(15, 118, 110, 0.11);
+  --accent-emerald-border: rgba(15, 118, 110, 0.28);
+
+  --accent-amber: #b45309;
+  --accent-amber-soft: rgba(180, 83, 9, 0.11);
+  --accent-amber-border: rgba(180, 83, 9, 0.3);
+
+  --accent-sky: #0369a1;
+  --accent-sky-soft: rgba(3, 105, 161, 0.1);
+  --accent-sky-border: rgba(3, 105, 161, 0.28);
+
+  /* Subject semantic badges (高等数学 / 线性代数 / 概率统计 / 数一专属) */
+  --subject-calculus-bg: rgba(30, 64, 175, 0.1);
+  --subject-calculus-fg: #1e3a8a;
+  --subject-calculus-border: rgba(30, 64, 175, 0.26);
+
+  --subject-linear-bg: rgba(15, 118, 110, 0.11);
+  --subject-linear-fg: #115e59;
+  --subject-linear-border: rgba(15, 118, 110, 0.28);
+
+  --subject-probability-bg: rgba(180, 83, 9, 0.11);
+  --subject-probability-fg: #92400e;
+  --subject-probability-border: rgba(180, 83, 9, 0.28);
+
+  --badge-math1-bg: rgba(194, 65, 12, 0.11);
+  --badge-math1-fg: #9a3412;
+  --badge-math1-border: rgba(194, 65, 12, 0.3);
+
+  /* KaTeX typography color */
+  --katex-ink: #161513;
+
+  /* Warm ink shadows */
+  --shadow-xs: 0 1px 2px rgba(26, 25, 23, 0.05);
+  --shadow-sm: 0 2px 8px -2px rgba(26, 25, 23, 0.07), 0 1px 2px rgba(26, 25, 23, 0.04);
+  --shadow-md: 0 10px 28px -8px rgba(26, 25, 23, 0.1), 0 2px 6px rgba(26, 25, 23, 0.05);
+  --shadow-card: 0 18px 42px -18px rgba(26, 25, 23, 0.13), 0 2px 8px rgba(26, 25, 23, 0.05);
+
+  /* Scrollbar */
+  --scrollbar-thumb: rgba(115, 109, 101, 0.26);
+  --scrollbar-thumb-hover: rgba(115, 109, 101, 0.46);
+
+  /* Editorial font stacks */
+  --font-serif-editorial: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, 'Noto Serif SC', 'Songti SC', serif;
+  --font-sans-ui: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono-code: 'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+
+/* --------------------------------------------------------------------------
+ * Theme 2: 深夜草稿 (Midnight Chalk & Draft Studio)
+ * -------------------------------------------------------------------------- */
+[data-theme='midnight'] {
+  color-scheme: dark;
+
+  --bg-canvas: #0c1118;
+  --bg-surface: #141b24;
+  --bg-elevated: #1a2330;
+  --bg-subtle: #111720;
+  --bg-muted: #202a38;
+  --bg-glass: rgba(12, 17, 24, 0.88);
+  --bg-formula: #101722;
+
+  --text-primary: #f1eee8;
+  --text-secondary: #cbc5ba;
+  --text-muted: #8b96a5;
+  --text-inverse: #0c1118;
+
+  --border-subtle: #1f2937;
+  --border-default: #2d3848;
+  --border-strong: #465468;
+
+  --accent-primary: #60a5fa;
+  --accent-primary-hover: #93c5fd;
+  --accent-primary-soft: rgba(96, 165, 250, 0.15);
+  --accent-primary-border: rgba(96, 165, 250, 0.35);
+
+  --accent-vermilion: #fb923c;
+  --accent-vermilion-soft: rgba(251, 146, 60, 0.15);
+  --accent-vermilion-border: rgba(251, 146, 60, 0.35);
+
+  --accent-crimson: #f87171;
+  --accent-crimson-soft: rgba(248, 113, 113, 0.15);
+  --accent-crimson-border: rgba(248, 113, 113, 0.35);
+
+  --accent-emerald: #2dd4bf;
+  --accent-emerald-soft: rgba(45, 212, 191, 0.14);
+  --accent-emerald-border: rgba(45, 212, 191, 0.34);
+
+  --accent-amber: #fbbf24;
+  --accent-amber-soft: rgba(251, 191, 36, 0.15);
+  --accent-amber-border: rgba(251, 191, 36, 0.35);
+
+  --accent-sky: #38bdf8;
+  --accent-sky-soft: rgba(56, 189, 248, 0.14);
+  --accent-sky-border: rgba(56, 189, 248, 0.34);
+
+  --subject-calculus-bg: rgba(96, 165, 250, 0.16);
+  --subject-calculus-fg: #93c5fd;
+  --subject-calculus-border: rgba(96, 165, 250, 0.35);
+
+  --subject-linear-bg: rgba(45, 212, 191, 0.15);
+  --subject-linear-fg: #5eead4;
+  --subject-linear-border: rgba(45, 212, 191, 0.34);
+
+  --subject-probability-bg: rgba(251, 191, 36, 0.16);
+  --subject-probability-fg: #fcd34d;
+  --subject-probability-border: rgba(251, 191, 36, 0.35);
+
+  --badge-math1-bg: rgba(251, 146, 60, 0.17);
+  --badge-math1-fg: #fdba74;
+  --badge-math1-border: rgba(251, 146, 60, 0.36);
+
+  --katex-ink: #f5f3ee;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 2px 10px -2px rgba(0, 0, 0, 0.44);
+  --shadow-md: 0 14px 32px -10px rgba(0, 0, 0, 0.58);
+  --shadow-card: 0 22px 52px -18px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(241, 238, 232, 0.04);
+
+  --scrollbar-thumb: rgba(139, 150, 165, 0.28);
+  --scrollbar-thumb-hover: rgba(139, 150, 165, 0.48);
+}
+
+/* --------------------------------------------------------------------------
+ * Theme 3: 护眼墨韵 (Forest Sage Eye-Care)
+ * -------------------------------------------------------------------------- */
+[data-theme='forest'] {
+  color-scheme: light;
+
+  --bg-canvas: #edf3ee;
+  --bg-surface: #f8fbf8;
+  --bg-elevated: #fcfefc;
+  --bg-subtle: #e2ece3;
+  --bg-muted: #d5e3d7;
+  --bg-glass: rgba(237, 243, 238, 0.9);
+  --bg-formula: #e7f0e8;
+
+  --text-primary: #192d21;
+  --text-secondary: #324f3e;
+  --text-muted: #5a7564;
+  --text-inverse: #f8fbf8;
+
+  --border-subtle: #dae5db;
+  --border-default: #c6d7c8;
+  --border-strong: #abc3ae;
+
+  --accent-primary: #15803d;
+  --accent-primary-hover: #166534;
+  --accent-primary-soft: rgba(21, 128, 61, 0.11);
+  --accent-primary-border: rgba(21, 128, 61, 0.3);
+
+  --accent-vermilion: #c2410c;
+  --accent-vermilion-soft: rgba(194, 65, 12, 0.1);
+  --accent-vermilion-border: rgba(194, 65, 12, 0.28);
+
+  --accent-crimson: #b91c1c;
+  --accent-crimson-soft: rgba(185, 28, 28, 0.1);
+  --accent-crimson-border: rgba(185, 28, 28, 0.28);
+
+  --accent-emerald: #0f766e;
+  --accent-emerald-soft: rgba(15, 118, 110, 0.12);
+  --accent-emerald-border: rgba(15, 118, 110, 0.3);
+
+  --accent-amber: #b45309;
+  --accent-amber-soft: rgba(180, 83, 9, 0.12);
+  --accent-amber-border: rgba(180, 83, 9, 0.3);
+
+  --accent-sky: #0369a1;
+  --accent-sky-soft: rgba(3, 105, 161, 0.1);
+  --accent-sky-border: rgba(3, 105, 161, 0.28);
+
+  --subject-calculus-bg: rgba(21, 128, 61, 0.12);
+  --subject-calculus-fg: #14532d;
+  --subject-calculus-border: rgba(21, 128, 61, 0.28);
+
+  --subject-linear-bg: rgba(3, 105, 161, 0.11);
+  --subject-linear-fg: #075985;
+  --subject-linear-border: rgba(3, 105, 161, 0.28);
+
+  --subject-probability-bg: rgba(180, 83, 9, 0.12);
+  --subject-probability-fg: #78350f;
+  --subject-probability-border: rgba(180, 83, 9, 0.28);
+
+  --badge-math1-bg: rgba(194, 65, 12, 0.11);
+  --badge-math1-fg: #9a3412;
+  --badge-math1-border: rgba(194, 65, 12, 0.28);
+
+  --katex-ink: #16291e;
+
+  --shadow-xs: 0 1px 2px rgba(25, 45, 33, 0.05);
+  --shadow-sm: 0 2px 8px -2px rgba(25, 45, 33, 0.08);
+  --shadow-md: 0 10px 26px -8px rgba(25, 45, 33, 0.11);
+  --shadow-card: 0 18px 40px -18px rgba(25, 45, 33, 0.15), 0 2px 8px rgba(25, 45, 33, 0.05);
+
+  --scrollbar-thumb: rgba(90, 117, 100, 0.3);
+  --scrollbar-thumb-hover: rgba(90, 117, 100, 0.5);
+}
+
+/* ==========================================================================
+ * Base Document & Editorial Typography Rules
+ * ========================================================================== */
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  transition:
+    background-color 220ms ease,
+    color 220ms ease;
+}
+
+::selection {
+  background-color: var(--accent-primary-soft);
+  color: var(--text-primary);
+}
+
+/* Clean ultra-subtle scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+/* Editorial typography helpers */
+.font-editorial {
+  font-family: var(--font-serif-editorial);
+  font-feature-settings: 'kern' 1, 'liga' 1;
+}
+
+.font-ui {
+  font-family: var(--font-sans-ui);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono-code);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial keycap styling for keyboard shortcuts */
+.ky-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  padding: 0 0.35rem;
+  font-family: var(--font-mono-code);
+  font-size: 0.72rem;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  border-bottom-width: 2px;
+  border-radius: 0.375rem;
+  box-shadow: var(--shadow-xs);
+}
+
+/* Clean editorial card surfaces */
+.ky-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+}
+
+.ky-card-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-card);
+}
+
+/* Formula showcase well */
+.ky-formula-box {
+  background-color: var(--bg-formula);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  padding: 0.9rem 1.15rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Subject & Math-I exclusive semantic pills */
+.subject-calculus {
+  background-color: var(--subject-calculus-bg);
+  color: var(--subject-calculus-fg);
+  border-color: var(--subject-calculus-border);
+}
+
+.subject-linear {
+  background-color: var(--subject-linear-bg);
+  color: var(--subject-linear-fg);
+  border-color: var(--subject-linear-border);
+}
+
+.subject-probability {
+  background-color: var(--subject-probability-bg);
+  color: var(--subject-probability-fg);
+  border-color: var(--subject-probability-border);
+}
+
+.badge-math1-exclusive {
+  background-color: var(--badge-math1-bg);
+  color: var(--badge-math1-fg);
+  border-color: var(--badge-math1-border);
+}
+
+/* ==========================================================================
+ * KaTeX Math Typesetting Polish Across All 3 Themes
+ * ========================================================================== */
+
+.katex {
+  font-size: 1.04em;
+  color: var(--katex-ink);
+  line-height: 1.35;
+}
+
+/* Keep inline math balanced inside Chinese prose */
+.math-rich-text .katex {
+  padding: 0 0.08em;
+}
+
+/* Display equations: smooth horizontal scroll on narrow mobile screens, never clip */
+.katex-display {
+  margin: 0.65em 0;
+  padding: 0.25rem 0.1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+.katex-display > .katex {
+  font-size: 1.12em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Larger hero equation size inside FormulaSession cards */
+.math-display-lg .katex-display > .katex,
+.math-display-lg .katex {
+  font-size: 1.24em;
+}
+
+/* Ensure KaTeX fraction lines, radical bars & matrix brackets inherit crisp theme color */
+.katex .frac-line,
+.katex .overline .overline-line,
+.katex .underline .underline-line,
+.katex .hline,
+.katex .hdashline,
+.katex .rule {
+  border-color: currentColor;
+}
+
+.katex .sqrt > .root {
+  color: inherit;
+}
+
+/* Preserve readable KaTeX inside buttons or tinted alert banners */
+.katex-inherit .katex {
+  color: inherit;
+}
+
+/* ==========================================================================
+ * 3D Formula Card Flip & Clean Micro-Animations
+ * ========================================================================== */
+
+.flip-scene {
+  perspective: 1400px;
+}
+
+.flip-card {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip-card.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-face-back {
+  transform: rotateY(180deg);
+}
+
+@keyframes ky-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  16% {
+    transform: translateX(-7px);
+  }
+  32% {
+    transform: translateX(6px);
+  }
+  48% {
+    transform: translateX(-5px);
+  }
+  64% {
+    transform: translateX(4px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+}
+
+@keyframes ky-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ky-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ky-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes ky-combo-pop {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.84);
+  }
+  52% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ky-breathe-bar {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scaleY(0.82);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ky-hint-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-shake {
+  animation: ky-shake 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.animate-fade-up {
+  animation: ky-fade-up 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pop-in {
+  animation: ky-pop-in 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-combo-pop {
+  animation: ky-combo-pop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-breathe-bar {
+  animation: ky-breathe-bar 2.2s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.animate-hint-reveal {
+  animation: ky-hint-reveal 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ky-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-subtle) 25%,
+    var(--bg-muted) 50%,
+    var(--bg-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: ky-shimmer 1.5s infinite linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-card,
+  .animate-shake,
+  .animate-fade-up,
+  .animate-pop-in,
+  .animate-combo-pop,
+  .animate-breathe-bar,
+  .animate-hint-reveal,
+  .ky-skeleton {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
