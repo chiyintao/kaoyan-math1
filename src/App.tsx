@@ -4,122 +4,93 @@ import {
   BookOpen,
   CalendarClock,
   Cloud,
-  Compass,
+  FileText,
   GraduationCap,
-  LayoutDashboard,
   Leaf,
-  LineChart,
   Menu,
   Moon,
   NotebookPen,
   PenTool,
   RefreshCw,
+  RotateCcw,
   Search,
-  ShieldAlert,
   Sigma,
   SlidersHorizontal,
   Sun,
   Target,
   X,
 } from 'lucide-react';
-import { CelebrationOverlay } from '@/components/ui/CelebrationOverlay';
 import { CommandPalette } from '@/components/ui/CommandPalette';
 import { OnboardingModal } from '@/components/ui/OnboardingModal';
 import { PomodoroWidget } from '@/components/ui/PomodoroWidget';
+import { computeDaysUntilExam } from '@/components/ui/primitives';
 import { ScratchpadCanvas } from '@/components/ui/ScratchpadCanvas';
 import { loadSyncConfig, syncWithGitHubGist, syncWithLanServer } from '@/engine/cloudSync';
-import { Dashboard } from '@/features/dashboard/Dashboard';
-import { DrillArena } from '@/features/drill/DrillArena';
-import { KnowledgeExplorer } from '@/features/explorer/KnowledgeExplorer';
-import { FormulaSession } from '@/features/formulas/FormulaSession';
-import { MethodPlaybooks } from '@/features/methods/MethodPlaybooks';
-import { PitfallLab } from '@/features/pitfalls/PitfallLab';
+import { CurriculumHome } from '@/features/curriculum/CurriculumHome';
+import { FormulaHandbook } from '@/features/handbook/FormulaHandbook';
+import { LessonClassroom } from '@/features/lesson/LessonClassroom';
+import { PracticeArena } from '@/features/practice/PracticeArena';
+import { MistakeReviewCenter } from '@/features/review/MistakeReviewCenter';
 import { SettingsCenter } from '@/features/settings/SettingsCenter';
-import { SzuRoadmap } from '@/features/szu/SzuRoadmap';
-import { VisualMathLab } from '@/features/visuals/VisualMathLab';
 import { useMathStore } from '@/stores/useMathStore';
-import { DECK_CATALOG, type AppRoute, type AppTheme, type MathStore } from '@/types';
+import type { AppRoute, AppTheme, MathStore } from '@/types';
 
 interface NavItemConfig {
   route: AppRoute;
   label: string;
   shortLabel: string;
   subtitle: string;
-  group: 'core' | 'special' | 'system';
+  group: 'study' | 'reference';
   icon: React.ComponentType<{ className?: string }>;
 }
 
 const NAV_ITEMS: readonly NavItemConfig[] = [
   {
-    route: 'dashboard',
-    label: '学习总览',
-    shortLabel: '总览',
-    subtitle: '深圳大学数一备考倒计时、三科掌握雷达、复习预测与今日行动清单',
-    group: 'core',
-    icon: LayoutDashboard,
+    route: 'curriculum',
+    label: '课程大纲',
+    shortLabel: '大纲',
+    subtitle: '25 章 · 70 节线性进阶路线：高数上 → 高数下 → 线代 → 概率统计',
+    group: 'study',
+    icon: BookOpen,
   },
   {
-    route: 'formulas',
-    label: '公式 FSRS',
-    shortLabel: '公式',
-    subtitle: 'FSRS-6 记忆曲线调度核心公式、适用条件与二级结论主动默写',
-    group: 'core',
-    icon: Sigma,
-  },
-  {
-    route: 'methods',
-    label: '母题套路',
-    shortLabel: '母题',
-    subtitle: '数一高频核心题型识别信号、分步解题蓝图与经典母题演练',
-    group: 'core',
-    icon: Compass,
-  },
-  {
-    route: 'drill',
-    label: '实战刷题',
-    shortLabel: '刷题',
-    subtitle: '选择 / 填空 / 引导解答全真演练，自动归因沉淀结构化错题本',
-    group: 'core',
-    icon: PenTool,
-  },
-  {
-    route: 'pitfalls',
-    label: '概念排雷',
-    shortLabel: '排雷',
-    subtitle: '数一经典真假命题辨析、致命反例构造与考场避坑清单',
-    group: 'core',
-    icon: ShieldAlert,
-  },
-  {
-    route: 'visuals',
-    label: '可视化实验室',
-    shortLabel: '可视化',
-    subtitle: '泰勒逼近、特征值矩阵变换与中心极限定理交互式直觉推演',
-    group: 'special',
-    icon: LineChart,
-  },
-  {
-    route: 'szu',
-    label: '深大数一攻略',
-    shortLabel: '深大',
-    subtitle: '深圳大学热门数一学院参考、分档目标拆解、四阶段规划与 180 分钟考场配速',
-    group: 'special',
+    route: 'lesson',
+    label: '精讲教室',
+    shortLabel: '教室',
+    subtitle: '网课配套、直觉引入、可展开完整推导、交互实验、例题与分层精练',
+    group: 'study',
     icon: GraduationCap,
   },
   {
-    route: 'explorer',
-    label: '全量知识库',
-    shortLabel: '知识库',
-    subtitle: '公式、母题、题库与概念反例一站式即时检索与跨模块联动',
-    group: 'special',
-    icon: BookOpen,
+    route: 'practice',
+    label: '专项刷题',
+    shortLabel: '刷题',
+    subtitle: '按章节组卷练、12 类计算无限营、跨章节混刷综测与 301 真题模考',
+    group: 'study',
+    icon: PenTool,
+  },
+  {
+    route: 'review',
+    label: '错题复盘',
+    shortLabel: '复盘',
+    subtitle: 'FSRS 重做调度错题与薄弱定理，支持纸质习题集录入与 4 类错因诊断',
+    group: 'study',
+    icon: RotateCcw,
+  },
+  {
+    route: 'handbook',
+    label: '公式手册',
+    shortLabel: '手册',
+    subtitle: '全书公式定理即时速查与 24 节点前置知识图谱（一键跳回原推导）',
+    group: 'reference',
+    icon: Sigma,
   },
   {
     route: 'settings',
     label: '设置与同步',
     shortLabel: '设置',
-    subtitle: '三套演算主题、深大目标分与 FSRS 参数调优、Anki 导出与三端云同步',
-    group: 'system',
+    subtitle: '目标分与老师偏好、三套演算主题、JSON 备份与多端云同步',
+    group: 'reference',
     icon: SlidersHorizontal,
   },
 ] as const;
@@ -133,43 +104,17 @@ const THEME_META: Record<
     icon: React.ComponentType<{ className?: string }>;
   }
 > = {
-  paper: {
-    label: '暖纸演算',
-    shortLabel: '暖纸',
-    metaColor: '#FAF8F3',
-    icon: Sun,
-  },
-  midnight: {
-    label: '深夜草稿',
-    shortLabel: '深夜',
-    metaColor: '#0C1118',
-    icon: Moon,
-  },
-  forest: {
-    label: '护眼墨韵',
-    shortLabel: '墨韵',
-    metaColor: '#EDF3EE',
-    icon: Leaf,
-  },
+  paper: { label: '暖纸演算', shortLabel: '暖纸', metaColor: '#FAF8F3', icon: Sun },
+  midnight: { label: '深夜草稿', shortLabel: '深夜', metaColor: '#0C1118', icon: Moon },
+  forest: { label: '护眼墨韵', shortLabel: '墨韵', metaColor: '#EDF3EE', icon: Leaf },
 };
 
 const THEME_ORDER: readonly AppTheme[] = ['paper', 'midnight', 'forest'] as const;
-
-const MOBILE_PRIMARY_ROUTES: readonly AppRoute[] = ['dashboard', 'formulas', 'drill', 'pitfalls'] as const;
-
-function computeDaysUntilExam(examDateStr: string): number {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(examDateStr);
-  if (!match) return 0;
-  const target = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  const now = new Date();
-  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const diffMs = target.getTime() - todayStart.getTime();
-  return Math.max(0, Math.ceil(diffMs / 86_400_000));
-}
+const MOBILE_PRIMARY_ROUTES: readonly AppRoute[] = ['curriculum', 'lesson', 'practice', 'review'] as const;
 
 interface ErrorBoundaryProps {
   routeKey: AppRoute;
-  onResetToDashboard: () => void;
+  onReset: () => void;
   children: React.ReactNode;
 }
 
@@ -179,16 +124,10 @@ interface ErrorBoundaryState {
 }
 
 class AppErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
-  state: ErrorBoundaryState = {
-    hasError: false,
-    errorMessage: '',
-  };
+  state: ErrorBoundaryState = { hasError: false, errorMessage: '' };
 
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
-    return {
-      hasError: true,
-      errorMessage: error.message || '视图渲染出现意外错误',
-    };
+    return { hasError: true, errorMessage: error.message || '视图渲染出现意外错误' };
   }
 
   componentDidUpdate(prevProps: ErrorBoundaryProps): void {
@@ -196,11 +135,6 @@ class AppErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState>
       this.setState({ hasError: false, errorMessage: '' });
     }
   }
-
-  handleRecover = (): void => {
-    this.setState({ hasError: false, errorMessage: '' });
-    this.props.onResetToDashboard();
-  };
 
   render(): React.ReactNode {
     if (this.state.hasError) {
@@ -212,28 +146,28 @@ class AppErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState>
           >
             <AlertTriangle className="h-6 w-6" />
           </div>
-          <h2 className="font-editorial text-xl font-semibold text-ink">当前模块渲染异常</h2>
-          <p className="mt-2 text-sm text-ink-muted">
-            你的公式记忆进度、错题本与个人笔记均安全保存在本地 IndexedDB 中，不会丢失。错误信息：
+          <h2 className="font-editorial text-xl font-bold text-ink">当前页面渲染异常</h2>
+          <p className="mt-2 text-xs text-ink-muted">
+            你的课程进度、错题与笔记均安全保存在本地 IndexedDB 中，不会丢失。
           </p>
           <p className="mt-3 rounded-lg bg-subtle px-3 py-2 font-mono-tech text-xs text-ink-secondary">
             {this.state.errorMessage}
           </p>
-          <div className="mt-6 flex items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={this.handleRecover}
-              className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-ink-inverse transition-opacity hover:opacity-90"
-              style={{ backgroundColor: 'var(--accent-primary)' }}
-            >
-              <RefreshCw className="h-4 w-4" />
-              返回学习总览
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              this.setState({ hasError: false, errorMessage: '' });
+              this.props.onReset();
+            }}
+            className="mt-6 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-ink-inverse hover:opacity-90"
+            style={{ backgroundColor: 'var(--accent-primary)' }}
+          >
+            <RefreshCw className="h-4 w-4" />
+            返回课程大纲
+          </button>
         </div>
       );
     }
-
     return this.props.children;
   }
 }
@@ -253,11 +187,10 @@ function CorpusLoadingSkeleton(): React.ReactElement {
               研数破晓 · KaoYanMath I
             </h1>
             <p className="mt-0.5 text-sm text-ink-muted">
-              正在载入深圳大学考研数学一全量公式、母题、题库与 FSRS-6 本地记忆库…
+              正在载入考研数学一（301）25 章精讲课程大纲与本地学习库…
             </p>
           </div>
         </div>
-
         <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="h-24 rounded-2xl ky-skeleton" />
           <div className="h-24 rounded-2xl ky-skeleton" />
@@ -265,8 +198,8 @@ function CorpusLoadingSkeleton(): React.ReactElement {
         </div>
         <div className="mt-4 h-44 rounded-2xl ky-skeleton" />
         <div className="mt-4 flex items-center justify-between text-xs text-ink-muted">
-          <span className="font-mono-tech">LOADING MATH I CORPUS · KATEX · FSRS-6</span>
-          <span>深圳大学 · 离线优先 · 零广告</span>
+          <span className="font-mono-tech">LOADING CURRICULUM · KATEX · FSRS-6</span>
+          <span>离线优先 · 零广告 · 开源纯粹</span>
         </div>
       </div>
     </div>
@@ -275,63 +208,54 @@ function CorpusLoadingSkeleton(): React.ReactElement {
 
 function ActiveRouteView({ route }: { route: AppRoute }): React.ReactElement {
   switch (route) {
-    case 'dashboard':
-      return <Dashboard />;
-    case 'formulas':
-      return <FormulaSession />;
-    case 'methods':
-      return <MethodPlaybooks />;
-    case 'drill':
-      return <DrillArena />;
-    case 'pitfalls':
-      return <PitfallLab />;
-    case 'visuals':
-      return <VisualMathLab />;
-    case 'szu':
-      return <SzuRoadmap />;
-    case 'explorer':
-      return <KnowledgeExplorer />;
+    case 'curriculum':
+      return <CurriculumHome />;
+    case 'lesson':
+      return <LessonClassroom />;
+    case 'practice':
+      return <PracticeArena />;
+    case 'review':
+      return <MistakeReviewCenter />;
+    case 'handbook':
+      return <FormulaHandbook />;
     case 'settings':
       return <SettingsCenter />;
   }
 }
 
 export function App(): React.ReactElement {
-  const initialized: boolean = useMathStore((s: MathStore) => s.initialized);
-  const isLoading: boolean = useMathStore((s: MathStore) => s.isLoading);
-  const loadError: string | null = useMathStore((s: MathStore) => s.loadError);
-  const route: AppRoute = useMathStore((s: MathStore) => s.route);
-  const settings: MathStore['settings'] = useMathStore((s: MathStore) => s.settings);
-  const formulasCount: number = useMathStore((s: MathStore) => s.formulas.length);
-  const drillsCount: number = useMathStore((s: MathStore) => s.drills.length);
-  const toastMessage: MathStore['toastMessage'] = useMathStore((s: MathStore) => s.toastMessage);
-  const initializeApp: MathStore['initializeApp'] = useMathStore((s: MathStore) => s.initializeApp);
-  const retryInitialize: MathStore['retryInitialize'] = useMathStore(
-    (s: MathStore) => s.retryInitialize,
-  );
-  const navigate: MathStore['navigate'] = useMathStore((s: MathStore) => s.navigate);
-  const updateSettings: MathStore['updateSettings'] = useMathStore(
-    (s: MathStore) => s.updateSettings,
-  );
-  const dismissToast: MathStore['dismissToast'] = useMathStore((s: MathStore) => s.dismissToast);
-  const getQueueSummary: MathStore['getQueueSummary'] = useMathStore(
-    (s: MathStore) => s.getQueueSummary,
-  );
-  // Subscribe to progress, mistakes & dailyStats so live badges update immediately
-  const progressMap: MathStore['progressMap'] = useMathStore((s: MathStore) => s.progressMap);
-  const mistakesMap: MathStore['mistakesMap'] = useMathStore((s: MathStore) => s.mistakesMap);
-  const dailyStatsMap: MathStore['dailyStatsMap'] = useMathStore((s: MathStore) => s.dailyStatsMap);
+  const initialized = useMathStore((s: MathStore) => s.initialized);
+  const isLoading = useMathStore((s: MathStore) => s.isLoading);
+  const loadError = useMathStore((s: MathStore) => s.loadError);
+  const route = useMathStore((s: MathStore) => s.route);
+  const settings = useMathStore((s: MathStore) => s.settings);
+  const rightPaneMode = useMathStore((s: MathStore) => s.rightPaneMode);
+  const activeLessonId = useMathStore((s: MathStore) => s.activeLessonId);
+  const lessonProgressMap = useMathStore((s: MathStore) => s.lessonProgressMap);
+  const mistakesMap = useMathStore((s: MathStore) => s.mistakesMap);
+  const weakTheoremsMap = useMathStore((s: MathStore) => s.weakTheoremsMap);
+  const toastMessage = useMathStore((s: MathStore) => s.toastMessage);
+  const manifest = useMathStore((s: MathStore) => s.manifest);
+
+  const initializeApp = useMathStore((s: MathStore) => s.initializeApp);
+  const retryInitialize = useMathStore((s: MathStore) => s.retryInitialize);
+  const navigate = useMathStore((s: MathStore) => s.navigate);
+  const openLesson = useMathStore((s: MathStore) => s.openLesson);
+  const setRightPaneMode = useMathStore((s: MathStore) => s.setRightPaneMode);
+  const updateSettings = useMathStore((s: MathStore) => s.updateSettings);
+  const dismissToast = useMathStore((s: MathStore) => s.dismissToast);
+  const getReviewQueueSummary = useMathStore((s: MathStore) => s.getReviewQueueSummary);
+  const getNextRecommendedLessonId = useMathStore((s: MathStore) => s.getNextRecommendedLessonId);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [headerSyncing, setHeaderSyncing] = useState(false);
   const autoSyncAttemptedRef = React.useRef(false);
 
-  // Hydrate static Math I corpus + Dexie IndexedDB once on mount
   useEffect(() => {
     void initializeApp();
   }, [initializeApp]);
 
-  // Silent bidirectional auto-sync after hydration (when configured by user)
+  // Silent auto-sync on boot when user configured a remote provider
   useEffect(() => {
     if (!initialized || autoSyncAttemptedRef.current) return;
     autoSyncAttemptedRef.current = true;
@@ -339,30 +263,74 @@ export function App(): React.ReactElement {
     if (!cfg.autoSync || cfg.provider === 'none') return;
     if (cfg.provider === 'github-gist' && (!cfg.githubToken || !cfg.gistId)) return;
 
-    const runAutoSync = async (): Promise<void> => {
+    const run = async (): Promise<void> => {
       setHeaderSyncing(true);
       try {
         const st = useMathStore.getState();
         if (cfg.provider === 'github-gist') {
-          await syncWithGitHubGist(
-            cfg,
-            () => st.exportUserData(),
-            (p) => st.importUserData(p, 'replace'),
-          );
+          await syncWithGitHubGist(cfg, () => st.exportUserData(), (p) => st.importUserData(p, 'replace'));
         } else if (cfg.provider === 'lan') {
-          await syncWithLanServer(
-            () => st.exportUserData(),
-            (p) => st.importUserData(p, 'replace'),
-          );
+          await syncWithLanServer(() => st.exportUserData(), (p) => st.importUserData(p, 'replace'));
         }
       } catch {
-        // Best-effort silent startup sync so offline launches never nag
+        // Silent best-effort offline launch
       } finally {
         setHeaderSyncing(false);
       }
     };
-    void runAutoSync();
+    void run();
   }, [initialized]);
+
+  // Sync theme attribute & theme-color meta
+  useEffect(() => {
+    const theme = settings.theme;
+    document.documentElement.dataset.theme = theme;
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', THEME_META[theme].metaColor);
+  }, [settings.theme]);
+
+  // Auto-dismiss transient toasts
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = window.setTimeout(() => dismissToast(), 3400);
+    return () => window.clearTimeout(timer);
+  }, [toastMessage, dismissToast]);
+
+  const reviewSummary = useMemo(
+    () => (initialized ? getReviewQueueSummary() : null),
+    [initialized, getReviewQueueSummary, mistakesMap, weakTheoremsMap],
+  );
+  const dueReviewBadge = reviewSummary?.totalDueToday ?? 0;
+
+  const masteredCount = useMemo(
+    () => Object.values(lessonProgressMap).filter((p) => p.masteryStatus === 'mastered').length,
+    [lessonProgressMap],
+  );
+
+  const totalLessonCount = useMemo(
+    () => manifest?.chapters.reduce((acc, ch) => acc + ch.lessons.length, 0) || 70,
+    [manifest],
+  );
+
+  const daysUntilExam = useMemo(
+    () => computeDaysUntilExam(settings.examDate),
+    [settings.examDate],
+  );
+
+  const currentNav = useMemo(
+    () => NAV_ITEMS.find((item) => item.route === route) ?? NAV_ITEMS[0],
+    [route],
+  );
+
+  const handleNavigate = (target: AppRoute): void => {
+    setMobileMenuOpen(false);
+    if (target === 'lesson') {
+      const targetId = activeLessonId ?? getNextRecommendedLessonId() ?? 'les-01-01';
+      void openLesson(targetId);
+      return;
+    }
+    navigate(target);
+  };
 
   const handleHeaderSyncClick = async (): Promise<void> => {
     const cfg = loadSyncConfig();
@@ -374,18 +342,11 @@ export function App(): React.ReactElement {
     try {
       const st = useMathStore.getState();
       if (cfg.provider === 'github-gist') {
-        const res = await syncWithGitHubGist(
-          cfg,
-          () => st.exportUserData(),
-          (p) => st.importUserData(p, 'replace'),
-        );
-        st.showToast(`三端同步完成（${res.progressCount} 条公式进度已合并）`, 'success');
+        const res = await syncWithGitHubGist(cfg, () => st.exportUserData(), (p) => st.importUserData(p, 'replace'));
+        st.showToast(`三端同步完成（${res.progressCount} 条课程进度已合并）`, 'success');
       } else {
-        const res = await syncWithLanServer(
-          () => st.exportUserData(),
-          (p) => st.importUserData(p, 'replace'),
-        );
-        st.showToast(`局域网同步完成（${res.progressCount} 条公式进度已合并）`, 'success');
+        const res = await syncWithLanServer(() => st.exportUserData(), (p) => st.importUserData(p, 'replace'));
+        st.showToast(`局域网同步完成（${res.progressCount} 条课程进度已合并）`, 'success');
       }
     } catch (err) {
       useMathStore.getState().showToast(err instanceof Error ? err.message : '同步失败', 'error');
@@ -394,63 +355,9 @@ export function App(): React.ReactElement {
     }
   };
 
-  // Sync HTML data-theme attribute & mobile browser theme-color meta
-  useEffect(() => {
-    const theme = settings.theme;
-    document.documentElement.dataset.theme = theme;
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', THEME_META[theme].metaColor);
-    }
-  }, [settings.theme]);
-
-  // Auto-dismiss transient toast notifications
-  useEffect(() => {
-    if (!toastMessage) return;
-    const timer = window.setTimeout(() => {
-      dismissToast();
-    }, 3400);
-    return () => window.clearTimeout(timer);
-  }, [toastMessage, dismissToast]);
-
-  const queueSummary = useMemo(
-    () => (initialized ? getQueueSummary() : null),
-    [
-      initialized,
-      getQueueSummary,
-      progressMap,
-      mistakesMap,
-      dailyStatsMap,
-      settings.activeDeck,
-      settings.dailyNewLimit,
-      settings.dailyReviewLimit,
-    ],
-  );
-
-  const currentNav = useMemo(
-    () => NAV_ITEMS.find((item) => item.route === route) ?? NAV_ITEMS[0],
-    [route],
-  );
-
-  const activeDeckMeta = useMemo(
-    () => DECK_CATALOG.find((d) => d.id === settings.activeDeck) ?? DECK_CATALOG[0],
-    [settings.activeDeck],
-  );
-
-  const daysUntilExam = useMemo(
-    () => computeDaysUntilExam(settings.examDate),
-    [settings.examDate],
-  );
-
-  const handleNavigate = (target: AppRoute): void => {
-    navigate(target);
-    setMobileMenuOpen(false);
-  };
-
   const handleCycleTheme = (): void => {
     const idx = THEME_ORDER.indexOf(settings.theme);
-    const nextTheme = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
-    void updateSettings({ theme: nextTheme });
+    void updateSettings({ theme: THEME_ORDER[(idx + 1) % THEME_ORDER.length] });
   };
 
   if (!initialized && isLoading) {
@@ -467,25 +374,24 @@ export function App(): React.ReactElement {
           >
             <AlertTriangle className="h-6 w-6" />
           </div>
-          <h1 className="font-editorial text-xl font-bold text-ink">数一知识库加载受阻</h1>
+          <h1 className="font-editorial text-xl font-bold text-ink">课程库加载受阻</h1>
           <p className="mt-2 text-sm text-ink-muted">{loadError}</p>
           <button
             type="button"
             onClick={() => void retryInitialize()}
-            className="mt-6 inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium text-ink-inverse transition-opacity hover:opacity-90"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium text-ink-inverse hover:opacity-90"
             style={{ backgroundColor: 'var(--accent-primary)' }}
           >
             <RefreshCw className="h-4 w-4" />
-            重新载入语料
+            重新载入课程
           </button>
         </div>
       </div>
     );
   }
 
-  const pendingFormulaCount =
-    (queueSummary?.dueCount ?? 0) + (queueSummary?.newRemainingCount ?? 0);
-  const unresolvedMistakesCount = queueSummary?.unresolvedMistakesCount ?? 0;
+  const ActiveThemeIcon = THEME_META[settings.theme].icon;
+  const splitOpen = rightPaneMode !== 'closed';
 
   const renderNavSection = (group: NavItemConfig['group'], heading: string): React.ReactElement => {
     const items = NAV_ITEMS.filter((item) => item.group === group);
@@ -511,38 +417,23 @@ export function App(): React.ReactElement {
                       color: 'var(--accent-primary)',
                       boxShadow: 'inset 0 0 0 1px var(--accent-primary-border)',
                     }
-                  : {
-                      color: 'var(--text-secondary)',
-                    }
+                  : { color: 'var(--text-secondary)' }
               }
             >
               <span className="flex items-center gap-2.5">
                 <Icon className="h-4 w-4 shrink-0" />
                 <span>{item.label}</span>
               </span>
-              {item.route === 'formulas' && pendingFormulaCount > 0 && (
+              {item.route === 'review' && dueReviewBadge > 0 && (
                 <span
                   className="rounded-full px-2 py-0.5 font-mono-tech text-[11px] font-semibold"
                   style={{
-                    backgroundColor: isActive ? 'var(--accent-primary)' : 'var(--bg-muted)',
-                    color: isActive ? 'var(--text-inverse)' : 'var(--text-secondary)',
-                  }}
-                >
-                  {pendingFormulaCount > 99 ? '99+' : pendingFormulaCount}
-                </span>
-              )}
-              {item.route === 'drill' && unresolvedMistakesCount > 0 && (
-                <span
-                  className="rounded-full px-2 py-0.5 font-mono-tech text-[11px] font-semibold"
-                  style={{
-                    backgroundColor: isActive
-                      ? 'var(--accent-vermilion)'
-                      : 'var(--accent-vermilion-soft)',
+                    backgroundColor: isActive ? 'var(--accent-vermilion)' : 'var(--accent-vermilion-soft)',
                     color: isActive ? 'var(--text-inverse)' : 'var(--accent-vermilion)',
                   }}
-                  title="未攻克错题数"
+                  title="今日待复盘错题与薄弱定理"
                 >
-                  {unresolvedMistakesCount > 99 ? '99+' : unresolvedMistakesCount}
+                  {dueReviewBadge > 99 ? '99+' : dueReviewBadge}
                 </span>
               )}
             </button>
@@ -552,14 +443,12 @@ export function App(): React.ReactElement {
     );
   };
 
-  const ActiveThemeIcon = THEME_META[settings.theme].icon;
-
   return (
-    <div className="min-h-dvh bg-canvas text-ink">
-      {/* Desktop Editorial Left Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-edge-subtle bg-surface lg:flex">
+    <div className="min-h-dvh overflow-x-clip bg-canvas text-ink">
+      {/* Desktop Left Sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-edge-subtle bg-surface lg:flex">
         {/* Brand Masthead */}
-        <div className="flex items-center gap-3 border-b border-edge-subtle px-5 py-4">
+        <div className="flex items-center gap-3 border-b border-edge-subtle px-4 py-4">
           <img
             src={`${import.meta.env.BASE_URL}icon.svg`}
             alt="研数破晓"
@@ -567,9 +456,7 @@ export function App(): React.ReactElement {
           />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="font-editorial text-lg font-bold tracking-tight text-ink">
-                研数破晓
-              </span>
+              <span className="font-editorial text-lg font-bold tracking-tight text-ink">研数破晓</span>
               <span
                 className="rounded px-1.5 py-0.5 font-mono-tech text-[10px] font-semibold"
                 style={{
@@ -577,34 +464,31 @@ export function App(): React.ReactElement {
                   color: 'var(--accent-vermilion)',
                 }}
               >
-                数学一
+                301
               </span>
             </div>
-            <p className="truncate font-mono-tech text-[11px] text-ink-muted">
-              {settings.targetSchool || '深圳大学'} · 数学一
-            </p>
+            <p className="truncate text-[11px] text-ink-muted">考研数学一 · 系统精讲</p>
           </div>
         </div>
 
-        {/* Countdown & SZU Target Score Ribbon */}
-        <div className="mx-3 mt-3 rounded-xl border border-edge-subtle bg-subtle px-3.5 py-2.5">
-          <div className="flex items-center justify-between text-xs text-ink-muted">
-            <span className="flex items-center gap-1.5">
-              <CalendarClock className="h-3.5 w-3.5" style={{ color: 'var(--accent-primary)' }} />
-              距考研初试
+        {/* Universal Exam Countdown & Mastery Progress Ribbon */}
+        <div className="mx-3 mt-3 rounded-xl border border-edge-subtle bg-subtle px-3 py-2.5">
+          <div className="flex items-center justify-between text-[11px] text-ink-muted">
+            <span className="flex items-center gap-1">
+              <CalendarClock className="h-3.5 w-3.5 text-accent" />
+              距初试
             </span>
-            <span className="font-mono-tech text-[11px]">{settings.examDate}</span>
+            <span className="font-mono-tech">{settings.examDate}</span>
           </div>
-          <div className="mt-1.5 flex items-baseline justify-between gap-2">
+          <div className="mt-1 flex items-baseline justify-between gap-2">
             <span className="font-mono-tech text-xl font-bold text-ink">
               {daysUntilExam}
               <span className="ml-1 font-ui text-xs font-normal text-ink-muted">天</span>
             </span>
             <button
               type="button"
-              onClick={() => handleNavigate('szu')}
-              title="查看深圳大学考研数学一目标分拆解"
-              className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono-tech text-[11px] font-semibold transition-opacity hover:opacity-85"
+              onClick={() => handleNavigate('settings')}
+              className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono-tech text-[10px] font-semibold hover:opacity-85"
               style={{
                 backgroundColor: 'var(--accent-primary-soft)',
                 borderColor: 'var(--accent-primary-border)',
@@ -612,23 +496,22 @@ export function App(): React.ReactElement {
               }}
             >
               <Target className="h-3 w-3" />
-              目标 {settings.targetScore}分
+              目标 {settings.targetScore}
             </button>
           </div>
           <div className="mt-1.5 flex items-center justify-between border-t border-edge-subtle pt-1.5 font-mono-tech text-[10px] text-ink-muted">
-            <span>公式 {formulasCount} 条</span>
-            <span>题库 {drillsCount} 题</span>
+            <span>已掌握 {masteredCount} / {totalLessonCount} 节</span>
+            <span>{Math.round((masteredCount / totalLessonCount) * 100)}%</span>
           </div>
         </div>
 
-        {/* Navigation Links */}
+        {/* Nav Links */}
         <nav aria-label="主导航" className="flex-1 space-y-3 overflow-y-auto px-3 py-3">
-          {renderNavSection('core', '核心精进')}
-          {renderNavSection('special', '数一专栏')}
-          {renderNavSection('system', '工作台')}
+          {renderNavSection('study', '系统学习')}
+          {renderNavSection('reference', '工具与设置')}
         </nav>
 
-        {/* Editorial 3-Theme Switcher */}
+        {/* 3-Theme Switcher */}
         <div className="border-t border-edge-subtle p-3">
           <div className="grid grid-cols-3 gap-1 rounded-xl bg-subtle p-1">
             {THEME_ORDER.map((themeKey) => {
@@ -649,9 +532,7 @@ export function App(): React.ReactElement {
                           color: 'var(--accent-primary)',
                           boxShadow: 'var(--shadow-xs)',
                         }
-                      : {
-                          color: 'var(--text-muted)',
-                        }
+                      : { color: 'var(--text-muted)' }
                   }
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -663,84 +544,112 @@ export function App(): React.ReactElement {
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <div className="flex min-h-dvh flex-col lg:pl-64">
-        {/* Sticky Editorial Top Header */}
+      {/* Main Content Area — smoothly shifts left on desktop when right split-pane is open! */}
+      <div
+        className={`flex min-h-dvh flex-col transition-[padding] duration-200 lg:pl-60 ${
+          splitOpen ? 'lg:pr-[390px] xl:pr-[440px]' : ''
+        }`}
+      >
+        {/* Sticky Top Utility Header */}
         <header
           className="sticky top-0 z-20 border-b border-edge-subtle backdrop-blur-md"
           style={{ backgroundColor: 'var(--bg-glass)' }}
         >
-          <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
-            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-              {/* Mobile Brand Mark */}
+          <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
+            <div className="flex min-w-0 items-center gap-2.5">
               <img
                 src={`${import.meta.env.BASE_URL}icon.svg`}
                 alt="研数破晓"
                 className="h-7 w-7 shrink-0 rounded-md lg:hidden"
               />
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <h1 className="truncate font-editorial text-base font-bold text-ink sm:text-lg">
-                    {currentNav.label}
-                  </h1>
-                  <button
-                    type="button"
-                    onClick={() => handleNavigate('formulas')}
-                    title="点击切换当前公式分组"
-                    className="hidden items-center gap-1 rounded-full border border-edge bg-surface px-2.5 py-0.5 text-xs text-ink-secondary transition-colors hover:border-edge-strong sm:inline-flex"
-                  >
-                    <span
-                      className="h-1.5 w-1.5 rounded-full"
-                      style={{ backgroundColor: 'var(--accent-emerald)' }}
-                    />
-                    <span>{activeDeckMeta.shortName}</span>
-                  </button>
-                </div>
-                <p className="hidden truncate text-xs text-ink-muted md:block">
+                <h1 className="truncate font-editorial text-base font-bold text-ink sm:text-lg">
+                  {currentNav.label}
+                </h1>
+                <p className="hidden truncate text-[11px] text-ink-muted md:block">
                   {currentNav.subtitle}
                 </p>
               </div>
             </div>
 
-            {/* Right Utility Slot: Command Palette + Scratchpad + Pomodoro + Cloud Sync + Mobile Theme */}
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent('kaoyanmath:open-palette'))}
-                aria-label="快捷检索公式或打开指令面板 (Ctrl+K)"
-                title="速查公式 / 快捷指令 (Ctrl+K)"
-                className="inline-flex h-9 items-center gap-2 rounded-xl border border-edge-subtle bg-surface px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:border-edge-strong hover:text-ink sm:px-3"
+                aria-label="搜索课程或公式 (Ctrl+K)"
+                title="搜索课程或公式 (Ctrl+K)"
+                className="inline-flex h-9 items-center gap-2 rounded-xl border border-edge-subtle bg-surface px-2.5 text-xs font-medium text-ink-secondary hover:border-edge-strong hover:text-ink"
               >
                 <Search className="h-4 w-4 shrink-0 text-ink-muted" />
-                <span className="hidden whitespace-nowrap sm:inline">速查公式 / 指令</span>
+                <span className="hidden sm:inline">搜课程 / 公式</span>
                 <span className="hidden md:inline-flex">
                   <span className="ky-kbd">Ctrl+K</span>
                 </span>
               </button>
 
+              {/* Non-Blocking Split-Pane Toggles: 草稿纸 / 笔记 */}
               <button
                 type="button"
-                onClick={() => window.dispatchEvent(new CustomEvent('kaoyanmath:open-scratchpad'))}
-                aria-label="打开演算草稿纸"
-                title="打开演算草稿纸（支持手写/鼠绘演算）"
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-edge-subtle bg-surface px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:border-edge-strong hover:text-ink"
+                onClick={() => setRightPaneMode(rightPaneMode === 'scratchpad' ? 'closed' : 'scratchpad')}
+                aria-label="切换分屏草稿纸"
+                title="分屏草稿纸（D 键切换）"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium transition-colors"
+                style={
+                  rightPaneMode === 'scratchpad'
+                    ? {
+                        backgroundColor: 'var(--accent-primary-soft)',
+                        borderColor: 'var(--accent-primary-border)',
+                        color: 'var(--accent-primary)',
+                      }
+                    : {
+                        backgroundColor: 'var(--bg-surface)',
+                        borderColor: 'var(--border-subtle)',
+                        color: 'var(--text-secondary)',
+                      }
+                }
               >
-                <NotebookPen className="h-4 w-4 shrink-0" style={{ color: 'var(--accent-primary)' }} />
-                <span className="hidden whitespace-nowrap xl:inline">草稿纸</span>
+                <NotebookPen className="h-4 w-4 shrink-0" />
+                <span className="hidden xl:inline">草稿纸</span>
               </button>
 
-              <PomodoroWidget compact />
+              <button
+                type="button"
+                onClick={() => setRightPaneMode(rightPaneMode === 'notes' ? 'closed' : 'notes')}
+                aria-label="切换本节笔记"
+                title="本节 Markdown + LaTeX 笔记"
+                className="hidden h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium transition-colors sm:inline-flex"
+                style={
+                  rightPaneMode === 'notes'
+                    ? {
+                        backgroundColor: 'var(--accent-emerald-soft)',
+                        borderColor: 'var(--accent-emerald-border)',
+                        color: 'var(--accent-emerald)',
+                      }
+                    : {
+                        backgroundColor: 'var(--bg-surface)',
+                        borderColor: 'var(--border-subtle)',
+                        color: 'var(--text-secondary)',
+                      }
+                }
+              >
+                <FileText className="h-4 w-4 shrink-0" />
+                <span className="hidden xl:inline">笔记</span>
+              </button>
+
+              <div className="hidden sm:block">
+                <PomodoroWidget compact />
+              </div>
 
               <button
                 type="button"
                 onClick={() => void handleHeaderSyncClick()}
                 disabled={headerSyncing}
-                aria-label="三端云同步"
-                title="三端云同步（已配置时一键合并，未配置打开设置）"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-edge-subtle bg-surface text-ink-secondary transition-colors hover:border-edge-strong hover:text-ink disabled:opacity-60"
+                aria-label="云同步"
+                title="多端云同步"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-edge-subtle bg-surface text-ink-secondary hover:border-edge-strong hover:text-ink disabled:opacity-60"
               >
                 {headerSyncing ? (
-                  <RefreshCw className="h-4 w-4 animate-spin" style={{ color: 'var(--accent-sky)' }} />
+                  <RefreshCw className="h-4 w-4 animate-spin text-sky-ink" />
                 ) : (
                   <Cloud className="h-4 w-4" />
                 )}
@@ -749,9 +658,9 @@ export function App(): React.ReactElement {
               <button
                 type="button"
                 onClick={handleCycleTheme}
-                aria-label={`切换主题，当前：${THEME_META[settings.theme].label}`}
-                title={`当前主题：${THEME_META[settings.theme].label}（点击切换）`}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-edge-subtle bg-surface text-ink-secondary transition-colors hover:border-edge-strong hover:text-ink lg:hidden"
+                aria-label="切换主题"
+                title={`当前：${THEME_META[settings.theme].label}`}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-edge-subtle bg-surface text-ink-secondary lg:hidden"
               >
                 <ActiveThemeIcon className="h-4 w-4" />
               </button>
@@ -759,12 +668,9 @@ export function App(): React.ReactElement {
           </div>
         </header>
 
-        {/* Active Feature View */}
+        {/* Active Route */}
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-5 sm:px-6 sm:pt-6 lg:pb-10">
-          <AppErrorBoundary
-            routeKey={route}
-            onResetToDashboard={() => handleNavigate('dashboard')}
-          >
+          <AppErrorBoundary routeKey={route} onReset={() => handleNavigate('curriculum')}>
             <div key={route} className="animate-fade-up">
               <ActiveRouteView route={route} />
             </div>
@@ -772,7 +678,10 @@ export function App(): React.ReactElement {
         </main>
       </div>
 
-      {/* Mobile Safe-Area Bottom Navigation Bar */}
+      {/* Non-blocking Right Split Pane (`草稿纸` / `本节笔记`) on lg+ / Bottom Sheet on mobile */}
+      <ScratchpadCanvas />
+
+      {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="移动端导航"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-edge-subtle bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
@@ -788,16 +697,14 @@ export function App(): React.ReactElement {
                 type="button"
                 onClick={() => handleNavigate(item.route)}
                 className="relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[11px] font-medium transition-colors"
-                style={{
-                  color: isActive ? 'var(--accent-primary)' : 'var(--text-muted)',
-                }}
+                style={{ color: isActive ? 'var(--accent-primary)' : 'var(--text-muted)' }}
               >
                 <Icon className="h-5 w-5" />
                 <span>{item.shortLabel}</span>
-                {item.route === 'formulas' && pendingFormulaCount > 0 && (
+                {item.route === 'review' && dueReviewBadge > 0 && (
                   <span
-                    className="absolute right-3 top-0.5 h-2 w-2 rounded-full"
-                    style={{ backgroundColor: 'var(--accent-primary)' }}
+                    className="absolute right-3.5 top-0.5 h-2 w-2 rounded-full"
+                    style={{ backgroundColor: 'var(--accent-vermilion)' }}
                   />
                 )}
               </button>
@@ -805,128 +712,103 @@ export function App(): React.ReactElement {
           })}
           <button
             type="button"
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[11px] font-medium transition-colors"
-            style={{
-              color: mobileMenuOpen ? 'var(--accent-primary)' : 'var(--text-muted)',
-            }}
+            onClick={() => setMobileMenuOpen(true)}
+            className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[11px] font-medium text-ink-muted"
           >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            <Menu className="h-5 w-5" />
             <span>更多</span>
           </button>
         </div>
       </nav>
 
-      {/* Mobile "More" Drawer Sheet */}
+      {/* Mobile More Drawer */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 flex items-end bg-black/40 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-50 flex items-end bg-black/40 backdrop-blur-[1px] lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
         >
           <div
-            className="w-full rounded-t-3xl border-t border-edge bg-surface p-5 pb-[calc(1.75rem+env(safe-area-inset-bottom))] shadow-xl animate-fade-up"
+            className="w-full space-y-3 rounded-t-3xl border-t border-edge bg-elevated p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] animate-fade-up"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <div className="font-editorial text-base font-bold text-ink">更多数一模块</div>
-                <div className="text-xs text-ink-muted">
-                  {settings.targetSchool || '深圳大学'} · 目标 {settings.targetScore}分 · 距初试{' '}
-                  {daysUntilExam} 天
-                </div>
-              </div>
+            <div className="flex items-center justify-between">
+              <span className="font-editorial text-base font-bold text-ink">更多工具与设置</span>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                aria-label="关闭菜单"
-                className="rounded-lg p-1.5 text-ink-muted hover:bg-subtle"
+                className="rounded-lg p-1 text-ink-muted"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
             <div className="grid grid-cols-2 gap-2.5">
-              {NAV_ITEMS.filter((item) => !MOBILE_PRIMARY_ROUTES.includes(item.route)).map(
-                (item) => {
-                  const Icon = item.icon;
-                  const isActive = route === item.route;
-                  return (
-                    <button
-                      key={item.route}
-                      type="button"
-                      onClick={() => handleNavigate(item.route)}
-                      className="flex items-center gap-2.5 rounded-2xl border px-3.5 py-3 text-left text-sm font-medium"
-                      style={
-                        isActive
-                          ? {
-                              backgroundColor: 'var(--accent-primary-soft)',
-                              borderColor: 'var(--accent-primary-border)',
-                              color: 'var(--accent-primary)',
-                            }
-                          : {
-                              backgroundColor: 'var(--bg-subtle)',
-                              borderColor: 'var(--border-subtle)',
-                              color: 'var(--text-primary)',
-                            }
-                      }
-                    >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                },
-              )}
+              {(['handbook', 'settings'] as AppRoute[]).map((r) => {
+                const item = NAV_ITEMS.find((n) => n.route === r)!;
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => handleNavigate(r)}
+                    className="flex items-center gap-2 rounded-2xl border border-edge-subtle bg-subtle px-4 py-3 text-sm font-semibold text-ink"
+                  >
+                    <Icon className="h-4 w-4 text-accent" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setRightPaneMode('notes');
+                }}
+                className="flex items-center gap-2 rounded-2xl border border-edge-subtle bg-subtle px-4 py-3 text-sm font-semibold text-ink"
+              >
+                <FileText className="h-4 w-4 text-emerald-ink" />
+                <span>本节笔记</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setRightPaneMode('scratchpad');
+                }}
+                className="flex items-center gap-2 rounded-2xl border border-edge-subtle bg-subtle px-4 py-3 text-sm font-semibold text-ink"
+              >
+                <NotebookPen className="h-4 w-4 text-vermilion" />
+                <span>手写草稿纸</span>
+              </button>
+            </div>
+            <div className="flex items-center justify-between rounded-2xl bg-subtle px-4 py-2.5 text-xs text-ink-muted">
+              <span>距初试 {daysUntilExam} 天 · 目标 {settings.targetScore} 分</span>
+              <span>已掌握 {masteredCount}/{totalLessonCount}</span>
             </div>
           </div>
         </div>
       )}
 
-      {/* Global Portaled Overlays: Onboarding, Command Palette, Scratchpad & Celebration */}
-      {initialized && <OnboardingModal />}
-      {initialized && <CommandPalette />}
-      {initialized && <ScratchpadCanvas />}
-      {initialized && <CelebrationOverlay />}
+      {/* Global Overlays */}
+      <CommandPalette />
+      <OnboardingModal />
 
-      {/* Global Editorial Toast Notification */}
+      {/* Transient Toast */}
       {toastMessage && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 right-4 z-50 flex max-w-sm items-center gap-2.5 rounded-2xl border px-4 py-3 text-sm font-medium shadow-lg animate-pop-in lg:bottom-6 lg:right-6"
-          style={{
-            backgroundColor: 'var(--bg-elevated)',
-            borderColor:
-              toastMessage.tone === 'error'
-                ? 'var(--accent-crimson-border)'
-                : toastMessage.tone === 'success'
-                  ? 'var(--accent-emerald-border)'
-                  : toastMessage.tone === 'warning'
-                    ? 'var(--accent-amber-border)'
-                    : 'var(--border-default)',
-            color: 'var(--text-primary)',
-          }}
+          className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full border border-edge bg-elevated px-4 py-2 text-xs font-semibold text-ink shadow-xl animate-pop-in lg:bottom-6"
+          style={
+            toastMessage.tone === 'success'
+              ? { borderColor: 'var(--accent-emerald-border)', color: 'var(--accent-emerald)' }
+              : toastMessage.tone === 'error'
+                ? { borderColor: 'var(--accent-crimson-border)', color: 'var(--accent-crimson)' }
+                : toastMessage.tone === 'warning'
+                  ? { borderColor: 'var(--accent-amber-border)', color: 'var(--accent-amber)' }
+                  : undefined
+          }
         >
-          <span
-            className="h-2 w-2 shrink-0 rounded-full"
-            style={{
-              backgroundColor:
-                toastMessage.tone === 'error'
-                  ? 'var(--accent-crimson)'
-                  : toastMessage.tone === 'success'
-                    ? 'var(--accent-emerald)'
-                    : toastMessage.tone === 'warning'
-                      ? 'var(--accent-amber)'
-                      : 'var(--accent-primary)',
-            }}
-          />
-          <span className="leading-snug">{toastMessage.text}</span>
-          <button
-            type="button"
-            onClick={dismissToast}
-            aria-label="关闭提示"
-            className="ml-1 rounded p-0.5 text-ink-muted hover:text-ink"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
+          {toastMessage.text}
         </div>
       )}
     </div>

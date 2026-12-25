@@ -1,51 +1,41 @@
-# 研数破晓 · KaoYanMath I v2.0 认知科学审计报告
+# 研数破晓 · KaoYanMath I (v3.0) 学习科学与教学法设计说明
 
-> 审计目标：以循证学习科学（Cognitive & Learning Sciences）与高阶应试训练实践（含「知能行考研数学」核心机制）为标尺，坦诚审视 v1.0 版本的教学法短板，并逐一映射至 v2.0 已落地的工程化升级。
-
----
-
-## 一、核心文献与方法论基准
-
-| 理论 / 产品基准 | 核心结论（Effect / 机制） | 考研数学一的关键启示 |
-|---|---|---|
-| **Dunlosky et al. (2013)** *Psychological Science in the Public Interest* | **练习提取（Practice Testing）** 与 **分散练习（Distributed Practice）** 为仅有的两项“高效用（High Utility）”学习策略；划重点与重复阅读为低效用，易制造“熟练度幻觉（Illusion of Competence）”。 | 数学学习不能停留在翻公式卡片和看解析点头，必须强制闭卷提取与跨日间隔调度。 |
-| **Roediger & Karpicke (2006)** *Testing Effect* | 主动回忆测试在延迟保持测验上的留存率显著高于同等时长的重复学习，且能暴露真实元认知偏差。 | 做题与回忆前应要求学习者显式评估自身把握度，而非事后自我感觉良好。 |
-| **Rohrer & Taylor (2007); Rohrer (2012)** *Interleaved Mathematics Practice* | 数学题型的**交错混合练习（Interleaving）**相比分章节集中刷题（Blocking），在真实测验中大幅提升“辨识该用哪条定理/方法”的迁移能力。 | 考研考场最大失分并非不会套公式，而是去掉章节标题后认不出题型；必须引入无标签混合盲测。 |
-| **Sweller 认知负荷理论 & Renkl 渐隐例题（Faded Worked Examples）** | 完整例题降低新手外在认知负荷，但过早暴露全部解答会诱发被动浏览；**渐隐步骤（Fading）**要求学习者在关键决策点自主接棒，完成从“模仿例题”到“独立解题”的过渡。 | 68 套高频母题不能只是静态文本展开，必须在中途挖空关键转折步（如选辅助函数、补面方向、积分限分段、边界型 MLE）。 |
-| **Math Academy — FIRe (Fractional Implicit Repetition)** | 数学知识呈现强有向无环图（DAG）前置依赖结构：掌握高阶节点（如高斯公式）会隐式激活并巩固前置节点（如三重积分、散度、极/球坐标），从而避免低效重复复习。 | 孤立调度 226 条公式会把时间耗散在已掌握基础项上，需要知识图谱驱动的掌握度传播与薄弱前置预警。 |
-| **知能行考研数学实践机制** | **无章节提示综测（盲测）** + **前置知识诊断** + **无限变式计算脱敏** + **反“以为会了”元认知校准**（自信答错即重点报警）。 | 静态 156 道练习题易被背下答案，需搭配参数化随机生成计算题与信心度校准记录。 |
+> 设计目标：以循证学习科学（Cognitive & Learning Sciences）与标杆数学自研平台最佳实践（Khan Academy、Brilliant.org、Math Academy、Paul's Online Math Notes、Seeing Theory、Immersive Linear Algebra、Desmos 及一线考研数学教学方法）为依据，彻底告别“把数学当英语单词背闪卡”的误区，建立**课程优先、第一性原理推导、主动思考检查点与错题精准间隔重做**的完整闭环。
 
 ---
 
-## 二、v1.0 短板坦诚审计 → v2.0 工程化落地映射
+## 一、v3.0 十大教学法与学生体验准则
 
-| # | v1.0 真实短板 | 触发的认知偏差 / 丢分风险 | v2.0 对应升级模块（已冻结契约） |
+| # | 准则 | 循证依据 / 标杆启发 | v3.0 工程化落地 |
 |---|---|---|---|
-| **1** | **静态母题被动阅读**：68 套 `MethodPlaybook` 仅支持逐行点击“查看下一步”，学习者几乎零提取负荷就能读完。 | **熟练度幻觉**（Sweller/Renkl）：看解析觉得“构造 $e^{x^2}f(x)$ 好自然”，考场自己动笔卡死 10 分钟。 | **`fadedCheckpoint` 渐隐步骤检查点**：在 `methods.json` 中为 **36** 套高频核心母题注入关键转折步三选一诊断（`stepIndex`, `prompt`, `options[3]`, `correctIndex`, `explanation`），强制学习者先做决策再解锁后续步骤，全部通过 KaTeX 编译校验。 |
-| **2** | **分章节刷题暗示性过强**：`DrillArena` 按章节/题型挑选题目，题干外露章节名等于提前泄题。 | **阻塞效应**（Rohrer, 2007/2012）：章节标题替你完成了“题型识别”，一旦进入 180 分钟真题混排便识别失效。 | **无标签交错盲测模式（Interleaved Blind Test）**：打乱高数/线代/概率与章节顺序、隐藏章节标签与提示，模拟真实考场选填切换体验。 |
-| **3** | **缺乏元认知信心校准**：仅记录对/错与错因，无法区分“蒙对的侥幸项”与“极度自信却踩坑的高危盲点”。 | **过度自信偏差**（Roediger & Karpicke, 2006）：高信心答错（`illusionFlag`）是最容易在考场反复重演的失分黑洞。 | **`ConfidenceLevel = 'sure' | 'guess' | 'blank'` 与 `illusionFlag`**：答题/回忆前采集把握度，记录 `sureCorrectCount` / `sureWrongCount` 并把“确定却答错”自动标记为重点破幻觉对象。 |
-| **4** | **固定题库易记答案、计算手感缺无限变式**：156 道精选题非常适合建立母题模板，但二刷后容易凭记忆报出选项字母。 | **伪掌握与计算手生**：考研数学一 80 分选填无步骤分，考场失误往往死于二阶导/行列式/积分系数算错。 | **`GeneratedMathProblem` 参数化变式题生成器**：针对极限、求导、不定/定积分、行列式/特征值、分布数字特征等高频计算生成无限新题与完整 KaTeX 步骤，实时追踪 `generatedSolvedCount`。 |
-| **5** | **公式孤立存储、缺少前置依赖诊断**：226 张公式卡虽有 FSRS-6 调度，但无法告诉你“曲面积分总卡壳，其实根源是球坐标或隐函数偏导不稳”。 | **无效硬刚高阶题**（Math Academy FIRe）：缺前置地基直接死磕压轴题，认知负荷过载挫败感极强。 | **`KnowledgeNode` / `KnowledgeNodeStatus` 知识图谱与 FIRe 掌握度传播**：按 `tier 1/2/3` 建模前置 DAG，区分 `directMastery` 与 `fireCredit`，自动高亮 `weakPrereqs` 并划分 `unstarted / fragile / developing / mastered` 四态。 |
-| **6** | **深大院校参考信息颗粒度不足**：v1.0 仅列出宽泛学院与通用提醒，缺乏近年真实公开复试线区间与科目核验警示。 | **信息差风险**：部分专硕存在 301(数一) vs 302(数二) 年际调整，未提前核验将导致备考范围错配。 | **2022–2026 深圳大学真实公开参考数据升级**：更新 `szu_roadmap.json` 至官方学院代码（如 `104 电子与信息工程学院`、`110 计算机与软件学院`）与公开复试线参考（`085401`、`085402`、`085403`、`085404` 深理工联培等），并明确提示每年 9 月核查 `yz.szu.edu.cn` 官方 301/302 目录。 |
+| **1** | **线性课程主线取代割裂工具栏** | Khan Academy 单元—课时掌握度脊柱 | 默认首页即 `高数上 → 高数下 → 线代 → 概率` 25 章 70 节顺序大纲，配 `未开始 / 学习中 / 练习过 / 已掌握` 四态胶囊与明确 `prerequisites` 前置课提示，零基础第一天就清楚唯一行动路径。 |
+| **2** | **先人话直觉，再严谨符号** | Brilliant.org + 3Blue1Brown | 每节课与每个 `ConceptBlock` 均先用通俗几何/物理直觉建立心智模型，再给出严谨 LaTeX 定义与适用前提，降低初学者的外在认知负荷（Sweller CLT）。 |
+| **3** | **交互可视化内嵌于概念段落** | Seeing Theory + Immersive Linear Algebra | 6 大交互 SVG 实验（极限 $\varepsilon$-$\delta$、泰勒逼近、黎曼和与切线、二重积分与极坐标、$2\times 2$ 矩阵变换与特征向量、正态/$t$/$\chi^2$ 抽样分布）直接嵌在对应概念下方，拖动滑块同时联动公式与几何图像，无需跳出课堂。 |
+| **4** | **表面清爽、推导一键可展开** | Paul's Online Math Notes | 概念卡片默认突出核心公式与琥珀色「适用条件（缺一不可）」，将 ≥ 2–4 步不跳步逐行证明与二级结论收于手风琴中，兼顾“精读推导”与“快速复查”。 |
+| **5** | **用“识别信号 + 思路检查点”打破“听懂课做不出题”** | Renkl 渐隐例题（Faded Worked Examples） | 全课程 140 道精讲例题均标注 `triggerSignals`（题干关键词触发器），并在关键转折处暂停弹出互动思路抉择 `thinkingPrompt`，逼迫大脑先选对切入策略再展开完整步骤。 |
+| **6** | **零“显然易得”详解 + 选择题逐项排雷** | Paul's Notes 完整板书标准 | 全课程 350 道分层习题均配置渐进 `hint` → `strategyAnalysis` → ≥ 3–5 步不跳步 `solutionSteps` → `commonMistakes`，全部选择题均附 `A/B/C/D` 逐项错因解剖（`optionAnalyses`）。 |
+| **7** | **三层微阶梯 + 四维错因根因诊断** | 微阶梯递进 + 即时补弱 | 每节习题严格覆盖 `basic`（基础巩固）→ `reinforce`（强化变式）→ `exam`（真题综合）；错题标记 `概念不清 / 思路卡壳 / 计算失误 / 审题漏条件`，一键定位前置薄弱课或跳转无限计算训练营。 |
+| **8** | **桌面/平板并排分屏草稿纸与笔记** | Desmos / GeoGebra 演算人机工学 | 在 `lg+` 宽屏与 iPad 横屏提供非遮挡右侧抽屉，在**手写演算草稿纸**（支持 Apple Pencil/触屏/鼠标）与**本节 Markdown + KaTeX 笔记**间一键切换，窄屏手机自动回落底部面板。 |
+| **9** | **FSRS-6 回归“错题重做 + 薄弱定理”，叠加 FIRe 隐式复习** | Dunlosky (2013) + Math Academy FIRe | 不对普通新课强塞每日单词式翻卡；仅**错题重做**（隐藏解析闭卷重算）与**手动标记的薄弱定理**进入 FSRS-6 调度。掌握高阶课（如高斯公式、正交对角化）时通过 24 节点 DAG 自动向前置课回传 `implicitCredit`，学线代/概率时防止高数遗忘。 |
+| **10** | **离线友好、可持续的 B 站名师伴学槽位** | 零死链外部伴学架构 | 内置已实测核验的 B 站公开课（宋浩系统课、3Blue1Brown 直观启蒙，按需点击才加载 iframe，保证秒开与离线可用）+ 主流考研名师章节直达检索（武忠祥 / 张宇 / 汤家凤 / 李永乐 / 余丙森 / 方浩），并支持每节课自定义绑定个人网课 `BV` 号与分 P。 |
 
 ---
 
-## 三、仍需考生在工具外完成的闭环（诚实边界说明）
+## 二、离线与考场迁移铁律
 
-没有任何网页应用能替代考场纸笔演算的物理阻力。为了最大化迁移效率，使用本系统时请严格执行以下三条铁律：
+任何线上平台都是纸笔演算的加速器，而非替代品。为最大化考研数学一（301）实战得分，建议坚持：
 
-1. **草稿纸铁律**：所有 `blank`、`guided` 及参数化计算题，务必先在纸质草稿本上完整写出至少 3 行推导，严禁“纯眼算猜答案”。
-2. **周度全真限时套卷**：10 月起必须按 **8:30–11:30** 严格断网完成整套数学一真题，锻炼 180 分钟连续高压下的体力与跳题决断。
-3. **官方招生目录复核**：本工具内深圳大学各专业复试线为公开历史参考值；报名与最终确定复习范围前，请务必以当年 9 月中国研究生招生信息网（研招网）与深圳大学研究生招生网（`yz.szu.edu.cn`）最新官方公告为准。
+1. **动笔演算铁律**：所有填空题、解答题及无限计算营题目，先在分屏草稿纸或纸质草稿本完整写清变形步骤，杜绝“纯眼算”。
+2. **闭卷重做铁律**：在「错题复盘」队列中，必须重新独立写出关键步骤后再点击核对解析，严禁仅靠“眼熟”点“彻底吃透”。
+3. **限时全真模拟**：强化与冲刺阶段按标准 180 分钟（10 选择 50 分 + 6 填空 30 分 + 6 解答 70 分 = 150 分）在纸面完成近年数学一（301）真题，并利用「专项刷题 → 真题套卷」记录各科得分与薄弱课回溯。
 
 ---
 
-## 四、参考文献（简目）
+## 三、核心参考文献
 
 - Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., & Willingham, D. T. (2013). *Improving students' learning with effective learning techniques.* Psychological Science in the Public Interest, 14(1), 4–58.
 - Roediger, H. L., & Karpicke, J. D. (2006). *Test-enhanced learning: Taking memory tests improves long-term retention.* Psychological Science, 17(3), 249–255.
-- Rohrer, D., & Taylor, K. (2007). *The shuffling of mathematics problems improves learning.* Instructional Science, 35(6), 481–498.
-- Rohrer, D. (2012). *Interleaving helps students distinguish among similar concepts.* Educational Psychology Review, 24(3), 355–367.
+- Rohrer, D., & Taylor, K. (2007); Rohrer, D. (2012). *Interleaved mathematics practice.* Instructional Science / Educational Psychology Review.
 - Sweller, J. (1988). *Cognitive load during problem solving.* Cognitive Science, 12(2), 257–285.
 - Renkl, A., Atkinson, R. K., Maier, U. H., & Staley, R. (2002). *From example study to problem solving: Smooth transitions help learning.* Journal of Experimental Education, 70(4), 293–315.
 - Skycak, J. (2024). *The Math Academy Way: Using the Power of Science to Supercharge Student Learning* (FIRe: Fractional Implicit Repetition).

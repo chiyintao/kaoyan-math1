@@ -65,7 +65,7 @@ export function CloudSyncCard(): React.ReactElement {
       } else {
         updateCfg({ lastSyncedAt: res.syncedAt, provider: 'github-gist' });
       }
-      showToast(`Gist 同步完成（已合并 ${res.progressCount} 条公式进度）`, 'success');
+      showToast(`Gist 同步完成（已合并 ${res.progressCount} 条课程与进度）`, 'success');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'GitHub Gist 同步失败', 'error');
     } finally {
@@ -82,7 +82,7 @@ export function CloudSyncCard(): React.ReactElement {
         (payload) => st.importUserData(payload, 'replace'),
       );
       updateCfg({ lastSyncedAt: res.syncedAt, provider: 'lan' });
-      showToast(`局域网同步完成（已合并 ${res.progressCount} 条公式进度）`, 'success');
+      showToast(`局域网同步完成（已合并 ${res.progressCount} 条课程与进度）`, 'success');
       void checkLanSyncStatus().then(setLanStatus);
     } catch (err) {
       showToast(err instanceof Error ? err.message : '局域网同步失败', 'error');
@@ -102,7 +102,7 @@ export function CloudSyncCard(): React.ReactElement {
       setPairInput('');
       showToast('已解析配对码，点击「立即同步」即可合并进度', 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : '配对码格式无效（应以 KYLX1: 开头）', 'error');
+      showToast(err instanceof Error ? err.message : '配对码格式无效（应以 KYM3: 开头）', 'error');
     }
   };
 
@@ -199,14 +199,14 @@ export function CloudSyncCard(): React.ReactElement {
           <div className="flex-1 space-y-2">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
               <QrCode className="h-3.5 w-3.5 text-accent" />
-              KYLX1: 设备配对码
+              KYM3: 设备配对码
             </div>
             <div className="flex gap-2">
               <input
                 type="text"
                 value={pairInput}
                 onChange={(e) => setPairInput(e.target.value)}
-                placeholder="粘贴来自另一台设备的 KYLX1:... 配对码"
+                placeholder="粘贴来自另一台设备的 KYM3:... 配对码"
                 className="flex-1 rounded-xl border border-edge bg-surface px-3 py-1.5 font-mono-tech text-[11px] text-ink outline-none focus:border-accent"
               />
               <button
@@ -222,7 +222,7 @@ export function CloudSyncCard(): React.ReactElement {
           {qrDataUrl && (
             <img
               src={qrDataUrl}
-              alt="KYLX1 配对二维码"
+              alt="KYM3 配对二维码"
               className="h-24 w-24 shrink-0 rounded-xl border border-edge bg-white p-1"
             />
           )}
@@ -238,7 +238,7 @@ export function CloudSyncCard(): React.ReactElement {
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <div>
             <strong className="text-ink">iPhone / iPad (Safari)：</strong>
-            点击底部「分享」图标 →「添加到主屏幕」，即可全屏离线刷公式与手写草稿纸。
+            点击底部「分享」图标 →「添加到主屏幕」，即可全屏离线学课程与手写草稿纸。
           </div>
           <div>
             <strong className="text-ink">Android (Chrome / Edge)：</strong>

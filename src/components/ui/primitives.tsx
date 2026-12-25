@@ -1,7 +1,13 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
-import { MATH_SUBJECT_META, type ExamFreqTier, type MathSubject, type SzuTier } from '@/types';
+import { CheckCircle2, Circle, Sparkles, TrendingUp, X } from 'lucide-react';
+import {
+  MATH_SUBJECT_META,
+  type ExamFreqTier,
+  type LessonMasteryStatus,
+  type MathSubject,
+  type SyllabusRequirement,
+} from '@/types';
 
 export type BadgeTone = 'neutral' | 'primary' | 'emerald' | 'amber' | 'crimson' | 'vermilion' | 'sky';
 
@@ -120,22 +126,72 @@ export function ExclusiveBadge({ className = '' }: { className?: string }): Reac
   );
 }
 
-const SZU_TIER_META: Record<SzuTier, { label: string; tone: BadgeTone }> = {
-  must: { label: '深大保底必拿', tone: 'emerald' },
-  target: { label: '稳妥 120+', tone: 'primary' },
-  sprint: { label: '冲刺 135+', tone: 'vermilion' },
+const SYLLABUS_META: Record<SyllabusRequirement, { tone: BadgeTone }> = {
+  掌握: { tone: 'primary' },
+  理解: { tone: 'sky' },
+  了解: { tone: 'neutral' },
 };
 
-export function SzuTierBadge({ tier, className = '' }: { tier: SzuTier; className?: string }): React.ReactElement {
-  const meta = SZU_TIER_META[tier];
+export function SyllabusBadge({
+  level,
+  className = '',
+}: {
+  level: SyllabusRequirement;
+  className?: string;
+}): React.ReactElement {
   return (
-    <Badge tone={meta.tone} className={className}>
-      {meta.label}
+    <Badge tone={SYLLABUS_META[level].tone} className={className}>
+      大纲：{level}
     </Badge>
   );
 }
 
-export function Keycap({ children, className = '' }: { children: React.ReactNode; className?: string }): React.ReactElement {
+const MASTERY_META: Record<
+  LessonMasteryStatus,
+  { label: string; tone: BadgeTone; Icon: React.ComponentType<{ className?: string }> }
+> = {
+  not_started: { label: '未开始', tone: 'neutral', Icon: Circle },
+  learning: { label: '学习中', tone: 'sky', Icon: Sparkles },
+  practiced: { label: '练习过', tone: 'amber', Icon: TrendingUp },
+  mastered: { label: '已掌握', tone: 'emerald', Icon: CheckCircle2 },
+};
+
+export function MasteryPill({
+  status,
+  className = '',
+}: {
+  status: LessonMasteryStatus;
+  className?: string;
+}): React.ReactElement {
+  const meta = MASTERY_META[status];
+  const Icon = meta.Icon;
+  return (
+    <Badge tone={meta.tone} className={`font-semibold ${className}`}>
+      <Icon className="h-3 w-3 shrink-0" />
+      <span>{meta.label}</span>
+    </Badge>
+  );
+}
+
+export function TierBadge({
+  tier,
+  className = '',
+}: {
+  tier: 'basic' | 'reinforce' | 'exam';
+  className?: string;
+}): React.ReactElement {
+  if (tier === 'basic') return <Badge tone="emerald" className={className}>基础夯实</Badge>;
+  if (tier === 'reinforce') return <Badge tone="primary" className={className}>强化变式</Badge>;
+  return <Badge tone="vermilion" className={className}>真题综合</Badge>;
+}
+
+export function Keycap({
+  children,
+  className = '',
+}: {
+  children: React.ReactNode;
+  className?: string;
+}): React.ReactElement {
   return <kbd className={`ky-kbd ${className}`}>{children}</kbd>;
 }
 
@@ -251,4 +307,13 @@ export function formatStudyDuration(durationMs: number): string {
   const h = Math.floor(totalMin / 60);
   const m = totalMin % 60;
   return m === 0 ? `${h} 小时` : `${h} 小时 ${m} 分`;
+}
+
+export function computeDaysUntilExam(examDateStr: string): number {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(examDateStr);
+  if (!match) return 0;
+  const target = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.max(0, Math.ceil((target.getTime() - todayStart.getTime()) / 86_400_000));
 }

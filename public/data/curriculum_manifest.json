@@ -1,0 +1,4115 @@
+{
+  "version": "3.0",
+  "title": "考研数学一（301）系统精讲与实战学习路径",
+  "examCode": "301",
+  "updatedAt": "2026-04-01",
+  "courses": [
+    {
+      "id": "calculus_upper",
+      "subject": "calculus",
+      "title": "高等数学（上）",
+      "shortTitle": "高数上",
+      "description": "函数极限连续、一元微积分、中值定理、常微分方程与空间解析几何（数一专属）",
+      "examWeightNote": "高数基础与核心计算（约 42–48 分）",
+      "dataFile": "data/courses/calculus_upper.json",
+      "chapterIds": [
+        "ch-01",
+        "ch-02",
+        "ch-03",
+        "ch-04",
+        "ch-05",
+        "ch-06",
+        "ch-07"
+      ]
+    },
+    {
+      "id": "calculus_lower",
+      "subject": "calculus",
+      "title": "高等数学（下）",
+      "shortTitle": "高数下",
+      "description": "多元微分、二重/三重积分、曲线曲面积分与三大公式、常数项/幂级数与傅里叶级数",
+      "examWeightNote": "高数拔高与数一重难点（约 36–42 分）",
+      "dataFile": "data/courses/calculus_lower.json",
+      "chapterIds": [
+        "ch-08",
+        "ch-09",
+        "ch-10",
+        "ch-11",
+        "ch-12"
+      ]
+    },
+    {
+      "id": "linear_algebra",
+      "subject": "linear",
+      "title": "线性代数",
+      "shortTitle": "线代",
+      "description": "行列式、矩阵与秩、向量组与向量空间、线性方程组、相似对角化与二次型",
+      "examWeightNote": "占总分 22%（33 分），逻辑链强、极易拿满",
+      "dataFile": "data/courses/linear_algebra.json",
+      "chapterIds": [
+        "ch-13",
+        "ch-14",
+        "ch-15",
+        "ch-16",
+        "ch-17",
+        "ch-18"
+      ]
+    },
+    {
+      "id": "probability_stats",
+      "subject": "probability",
+      "title": "概率论与数理统计",
+      "shortTitle": "概率统计",
+      "description": "随机事件与贝叶斯、一维与多维分布、数字特征、极限定理、抽样分布、点/区间估计与假设检验",
+      "examWeightNote": "占总分 22%（33 分），套路集中、提分性价比高",
+      "dataFile": "data/courses/probability_stats.json",
+      "chapterIds": [
+        "ch-19",
+        "ch-20",
+        "ch-21",
+        "ch-22",
+        "ch-23",
+        "ch-24",
+        "ch-25"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "ch-01",
+      "order": 1,
+      "courseSubject": "calculus_upper",
+      "subject": "calculus",
+      "title": "函数、极限与连续",
+      "subtitle": "微积分总地基：从直观逼近到严格极限计算",
+      "examWeightNote": "每年选填 + 大题必考，直接占 10–15 分，贯穿全书",
+      "math1Exclusive": false,
+      "overview": "掌握函数特性、极限存在准则、无穷小阶数比较、泰勒展开求极限与间断点分类，是打通整个高等数学的第一道核心关口。",
+      "lessons": [
+        {
+          "id": "les-01-01",
+          "chapterId": "ch-01",
+          "order": 1,
+          "title": "函数特性与极限的严格定义",
+          "subtitle": "理解有界/单调/奇偶/周期性与极限 ε-δ/ε-N 局部保号性",
+          "syllabusRequirement": "理解",
+          "examFreq": "A",
+          "math1Exclusive": false,
+          "estimatedMinutes": 40,
+          "prerequisites": [],
+          "visualLabIds": [
+            "limit-eps"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-limit",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（函数、极限与连续）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "bvid",
+              "bvid": "BV1qW411N7FU",
+              "title": "3Blue1Brown《微积分的本质》官方双语合集",
+              "teacher": "3Blue1Brown",
+              "url": "https://www.bilibili.com/video/BV1qW411N7FU",
+              "note": "几何直觉启蒙：用动态画面彻底看懂微积分为什么成立"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：函数特性与极限的严格定义",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 函数、极限与连续 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%87%BD%E6%95%B0%E3%80%81%E6%9E%81%E9%99%90%E4%B8%8E%E8%BF%9E%E7%BB%AD%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：函数、极限与连续",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 函数、极限与连续",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%87%BD%E6%95%B0%E3%80%81%E6%9E%81%E9%99%90%E4%B8%8E%E8%BF%9E%E7%BB%AD",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：函数、极限与连续",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 函数、极限与连续",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%87%BD%E6%95%B0%E3%80%81%E6%9E%81%E9%99%90%E4%B8%8E%E8%BF%9E%E7%BB%AD",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-01-02",
+          "chapterId": "ch-01",
+          "order": 2,
+          "title": "无穷小比较、等价代换与泰勒求极限",
+          "subtitle": "攻克 0/0 型未定式与加减消阶陷阱的考研核心武器",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-01-01"
+          ],
+          "visualLabIds": [
+            "taylor"
+          ],
+          "generatorIds": [
+            "limit-taylor"
+          ],
+          "knowledgeNodeId": "calc-limit",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（函数、极限与连续）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "bvid",
+              "bvid": "BV1qW411N7FU",
+              "title": "3Blue1Brown《微积分的本质》官方双语合集",
+              "teacher": "3Blue1Brown",
+              "url": "https://www.bilibili.com/video/BV1qW411N7FU",
+              "note": "几何直觉启蒙：用动态画面彻底看懂微积分为什么成立"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：无穷小比较、等价代换与泰勒求极限",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 函数、极限与连续 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%87%BD%E6%95%B0%E3%80%81%E6%9E%81%E9%99%90%E4%B8%8E%E8%BF%9E%E7%BB%AD%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：函数、极限与连续",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 函数、极限与连续",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%87%BD%E6%95%B0%E3%80%81%E6%9E%81%E9%99%90%E4%B8%8E%E8%BF%9E%E7%BB%AD",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：函数、极限与连续",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 函数、极限与连续",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%87%BD%E6%95%B0%E3%80%81%E6%9E%81%E9%99%90%E4%B8%8E%E8%BF%9E%E7%BB%AD",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-01-03",
+          "chapterId": "ch-01",
+          "order": 3,
+          "title": "重要极限、1^∞ 型未定式与数列极限",
+          "subtitle": "吃透指数化三步法、夹逼准则与单调有界收敛准则",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-01-01",
+            "les-01-02"
+          ],
+          "visualLabIds": [
+            "limit-eps"
+          ],
+          "generatorIds": [
+            "limit-one-inf"
+          ],
+          "knowledgeNodeId": "calc-limit",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（函数、极限与连续）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：重要极限、1^∞ 型未定式与数列极限",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 函数、极限与连续 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%87%BD%E6%95%B0%E3%80%81%E6%9E%81%E9%99%90%E4%B8%8E%E8%BF%9E%E7%BB%AD%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：函数、极限与连续",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 函数、极限与连续",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%87%BD%E6%95%B0%E3%80%81%E6%9E%81%E9%99%90%E4%B8%8E%E8%BF%9E%E7%BB%AD",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：函数、极限与连续",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 函数、极限与连续",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%87%BD%E6%95%B0%E3%80%81%E6%9E%81%E9%99%90%E4%B8%8E%E8%BF%9E%E7%BB%AD",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-01-04",
+          "chapterId": "ch-01",
+          "order": 4,
+          "title": "函数连续性、间断点分类与闭区间性质",
+          "subtitle": "精准辨析四类间断点，掌握零点定理与介值定理",
+          "syllabusRequirement": "掌握",
+          "examFreq": "A",
+          "math1Exclusive": false,
+          "estimatedMinutes": 40,
+          "prerequisites": [
+            "les-01-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-limit",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（函数、极限与连续）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：函数连续性、间断点分类与闭区间性质",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 函数、极限与连续 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%87%BD%E6%95%B0%E3%80%81%E6%9E%81%E9%99%90%E4%B8%8E%E8%BF%9E%E7%BB%AD%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：函数、极限与连续",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 函数、极限与连续",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%87%BD%E6%95%B0%E3%80%81%E6%9E%81%E9%99%90%E4%B8%8E%E8%BF%9E%E7%BB%AD",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：函数、极限与连续",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 函数、极限与连续",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%87%BD%E6%95%B0%E3%80%81%E6%9E%81%E9%99%90%E4%B8%8E%E8%BF%9E%E7%BB%AD",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-02",
+      "order": 2,
+      "courseSubject": "calculus_upper",
+      "subject": "calculus",
+      "title": "一元函数微分学：导数与微分",
+      "subtitle": "从瞬时变化率到全套求导演算基本功",
+      "examWeightNote": "选填高频 5–10 分，后续中值定理与微分方程的直接前置工具",
+      "math1Exclusive": false,
+      "overview": "吃透导数定义、可导与连续关系、分段点可导判定，并练熟复合函数、反函数、隐函数、参数方程与高阶导数计算。",
+      "lessons": [
+        {
+          "id": "les-02-01",
+          "chapterId": "ch-02",
+          "order": 1,
+          "title": "导数定义、可导与连续关系及几何意义",
+          "subtitle": "用“一动一定”识别真假导数定义，厘清可导/可微/连续链条",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 45,
+          "prerequisites": [
+            "les-01-01",
+            "les-01-04"
+          ],
+          "visualLabIds": [
+            "integral"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-deriv",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（一元函数微分学：导数与微分）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "bvid",
+              "bvid": "BV1qW411N7FU",
+              "title": "3Blue1Brown《微积分的本质》官方双语合集",
+              "teacher": "3Blue1Brown",
+              "url": "https://www.bilibili.com/video/BV1qW411N7FU",
+              "note": "几何直觉启蒙：用动态画面彻底看懂微积分为什么成立"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：导数定义、可导与连续关系及几何意义",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 一元函数微分学：导数与微分 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E4%B8%80%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%EF%BC%9A%E5%AF%BC%E6%95%B0%E4%B8%8E%E5%BE%AE%E5%88%86%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：一元函数微分学：导数与微分",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 一元函数微分学：导数与微分",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E4%B8%80%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%EF%BC%9A%E5%AF%BC%E6%95%B0%E4%B8%8E%E5%BE%AE%E5%88%86",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：一元函数微分学：导数与微分",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 一元函数微分学：导数与微分",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E4%B8%80%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%EF%BC%9A%E5%AF%BC%E6%95%B0%E4%B8%8E%E5%BE%AE%E5%88%86",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-02-02",
+          "chapterId": "ch-02",
+          "order": 2,
+          "title": "求导法则、隐函数与参数方程求导",
+          "subtitle": "熟练运用链式法则、对数求导法与二阶参数导数公式",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-02-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [
+            "deriv-implicit"
+          ],
+          "knowledgeNodeId": "calc-deriv",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（一元函数微分学：导数与微分）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "bvid",
+              "bvid": "BV1qW411N7FU",
+              "title": "3Blue1Brown《微积分的本质》官方双语合集",
+              "teacher": "3Blue1Brown",
+              "url": "https://www.bilibili.com/video/BV1qW411N7FU",
+              "note": "几何直觉启蒙：用动态画面彻底看懂微积分为什么成立"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：求导法则、隐函数与参数方程求导",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 一元函数微分学：导数与微分 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E4%B8%80%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%EF%BC%9A%E5%AF%BC%E6%95%B0%E4%B8%8E%E5%BE%AE%E5%88%86%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：一元函数微分学：导数与微分",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 一元函数微分学：导数与微分",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E4%B8%80%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%EF%BC%9A%E5%AF%BC%E6%95%B0%E4%B8%8E%E5%BE%AE%E5%88%86",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：一元函数微分学：导数与微分",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 一元函数微分学：导数与微分",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E4%B8%80%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%EF%BC%9A%E5%AF%BC%E6%95%B0%E4%B8%8E%E5%BE%AE%E5%88%86",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-02-03",
+          "chapterId": "ch-02",
+          "order": 3,
+          "title": "高阶导数、莱布尼茨公式与微分近似",
+          "subtitle": "掌握归纳法、莱布尼茨公式与泰勒系数反求 n 阶导数",
+          "syllabusRequirement": "理解",
+          "examFreq": "A",
+          "math1Exclusive": false,
+          "estimatedMinutes": 40,
+          "prerequisites": [
+            "les-02-02"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-deriv",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（一元函数微分学：导数与微分）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：高阶导数、莱布尼茨公式与微分近似",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 一元函数微分学：导数与微分 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E4%B8%80%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%EF%BC%9A%E5%AF%BC%E6%95%B0%E4%B8%8E%E5%BE%AE%E5%88%86%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：一元函数微分学：导数与微分",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 一元函数微分学：导数与微分",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E4%B8%80%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%EF%BC%9A%E5%AF%BC%E6%95%B0%E4%B8%8E%E5%BE%AE%E5%88%86",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：一元函数微分学：导数与微分",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 一元函数微分学：导数与微分",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E4%B8%80%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%EF%BC%9A%E5%AF%BC%E6%95%B0%E4%B8%8E%E5%BE%AE%E5%88%86",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-03",
+      "order": 3,
+      "courseSubject": "calculus_upper",
+      "subject": "calculus",
+      "title": "微分中值定理与导数应用",
+      "subtitle": "证明压轴题阵地与函数性态完整画像",
+      "examWeightNote": "证明大题与选填综合高频区，约占 10–14 分",
+      "math1Exclusive": false,
+      "overview": "建立罗尔—拉格朗日—柯西—泰勒中值定理的递进证明体系，并系统掌握单调性、极值拐点、渐近线与曲率分析。",
+      "lessons": [
+        {
+          "id": "les-03-01",
+          "chapterId": "ch-03",
+          "order": 1,
+          "title": "罗尔、拉格朗日与柯西中值定理",
+          "subtitle": "掌握辅助函数构造套路（还原法/微分方程法）与双中值技巧",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 55,
+          "prerequisites": [
+            "les-02-01",
+            "les-01-04"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-mvt",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（微分中值定理与导数应用）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：罗尔、拉格朗日与柯西中值定理",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 微分中值定理与导数应用 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%BE%AE%E5%88%86%E4%B8%AD%E5%80%BC%E5%AE%9A%E7%90%86%E4%B8%8E%E5%AF%BC%E6%95%B0%E5%BA%94%E7%94%A8%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：微分中值定理与导数应用",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 微分中值定理与导数应用",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%BE%AE%E5%88%86%E4%B8%AD%E5%80%BC%E5%AE%9A%E7%90%86%E4%B8%8E%E5%AF%BC%E6%95%B0%E5%BA%94%E7%94%A8",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：微分中值定理与导数应用",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 微分中值定理与导数应用",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%BE%AE%E5%88%86%E4%B8%AD%E5%80%BC%E5%AE%9A%E7%90%86%E4%B8%8E%E5%AF%BC%E6%95%B0%E5%BA%94%E7%94%A8",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-03-02",
+          "chapterId": "ch-03",
+          "order": 2,
+          "title": "泰勒公式与高阶导数不等式证明",
+          "subtitle": "区分佩亚诺余项与拉格朗日余项，攻克高阶导数中值证明题",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-03-01",
+            "les-02-03"
+          ],
+          "visualLabIds": [
+            "taylor"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-mvt",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（微分中值定理与导数应用）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "bvid",
+              "bvid": "BV1qW411N7FU",
+              "title": "3Blue1Brown《微积分的本质》官方双语合集",
+              "teacher": "3Blue1Brown",
+              "url": "https://www.bilibili.com/video/BV1qW411N7FU",
+              "note": "几何直觉启蒙：用动态画面彻底看懂微积分为什么成立"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：泰勒公式与高阶导数不等式证明",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 微分中值定理与导数应用 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%BE%AE%E5%88%86%E4%B8%AD%E5%80%BC%E5%AE%9A%E7%90%86%E4%B8%8E%E5%AF%BC%E6%95%B0%E5%BA%94%E7%94%A8%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：微分中值定理与导数应用",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 微分中值定理与导数应用",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%BE%AE%E5%88%86%E4%B8%AD%E5%80%BC%E5%AE%9A%E7%90%86%E4%B8%8E%E5%AF%BC%E6%95%B0%E5%BA%94%E7%94%A8",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：微分中值定理与导数应用",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 微分中值定理与导数应用",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%BE%AE%E5%88%86%E4%B8%AD%E5%80%BC%E5%AE%9A%E7%90%86%E4%B8%8E%E5%AF%BC%E6%95%B0%E5%BA%94%E7%94%A8",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-03-03",
+          "chapterId": "ch-03",
+          "order": 3,
+          "title": "单调性、极值最值、凹凸拐点、渐近线与曲率",
+          "subtitle": "建立函数图像全要素分析框架，厘清驻点/不可导点/拐点边界",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-02-02",
+            "les-03-01"
+          ],
+          "visualLabIds": [
+            "integral"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-deriv",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（微分中值定理与导数应用）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：单调性、极值最值、凹凸拐点、渐近线与曲率",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 微分中值定理与导数应用 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%BE%AE%E5%88%86%E4%B8%AD%E5%80%BC%E5%AE%9A%E7%90%86%E4%B8%8E%E5%AF%BC%E6%95%B0%E5%BA%94%E7%94%A8%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：微分中值定理与导数应用",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 微分中值定理与导数应用",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%BE%AE%E5%88%86%E4%B8%AD%E5%80%BC%E5%AE%9A%E7%90%86%E4%B8%8E%E5%AF%BC%E6%95%B0%E5%BA%94%E7%94%A8",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：微分中值定理与导数应用",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 微分中值定理与导数应用",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%BE%AE%E5%88%86%E4%B8%AD%E5%80%BC%E5%AE%9A%E7%90%86%E4%B8%8E%E5%AF%BC%E6%95%B0%E5%BA%94%E7%94%A8",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-04",
+      "order": 4,
+      "courseSubject": "calculus_upper",
+      "subject": "calculus",
+      "title": "不定积分",
+      "subtitle": "微分的逆运算与核心积分变形技术",
+      "examWeightNote": "全书计算基本功试金石，直接支撑定积分、微分方程与重积分",
+      "math1Exclusive": false,
+      "overview": "熟记基本积分表，系统掌握凑微分、三角/根式代换、分部积分（反对幂指三）以及有理函数拆分技巧。",
+      "lessons": [
+        {
+          "id": "les-04-01",
+          "chapterId": "ch-04",
+          "order": 1,
+          "title": "原函数概念、基本积分表与凑微分法",
+          "subtitle": "理解原函数存在性条件，训练一眼识别 du 的第一类换元敏感度",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 45,
+          "prerequisites": [
+            "les-02-02"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-int",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（不定积分）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "bvid",
+              "bvid": "BV1qW411N7FU",
+              "title": "3Blue1Brown《微积分的本质》官方双语合集",
+              "teacher": "3Blue1Brown",
+              "url": "https://www.bilibili.com/video/BV1qW411N7FU",
+              "note": "几何直觉启蒙：用动态画面彻底看懂微积分为什么成立"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：原函数概念、基本积分表与凑微分法",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 不定积分 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E4%B8%8D%E5%AE%9A%E7%A7%AF%E5%88%86%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：不定积分",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 不定积分",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E4%B8%8D%E5%AE%9A%E7%A7%AF%E5%88%86",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：不定积分",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 不定积分",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E4%B8%8D%E5%AE%9A%E7%A7%AF%E5%88%86",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-04-02",
+          "chapterId": "ch-04",
+          "order": 2,
+          "title": "第二类换元法与分部积分法",
+          "subtitle": "攻克根式三角代换、倒代换与分部积分表格法/循环归位",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 55,
+          "prerequisites": [
+            "les-04-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [
+            "integral-parts"
+          ],
+          "knowledgeNodeId": "calc-int",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（不定积分）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：第二类换元法与分部积分法",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 不定积分 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E4%B8%8D%E5%AE%9A%E7%A7%AF%E5%88%86%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：不定积分",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 不定积分",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E4%B8%8D%E5%AE%9A%E7%A7%AF%E5%88%86",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：不定积分",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 不定积分",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E4%B8%8D%E5%AE%9A%E7%A7%AF%E5%88%86",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-04-03",
+          "chapterId": "ch-04",
+          "order": 3,
+          "title": "有理函数、三角有理式与无理根式积分",
+          "subtitle": "掌握部分分式待定系数法、万能代换与常见无理式化简路径",
+          "syllabusRequirement": "理解",
+          "examFreq": "A",
+          "math1Exclusive": false,
+          "estimatedMinutes": 45,
+          "prerequisites": [
+            "les-04-02"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-int",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（不定积分）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：有理函数、三角有理式与无理根式积分",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 不定积分 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E4%B8%8D%E5%AE%9A%E7%A7%AF%E5%88%86%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：不定积分",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 不定积分",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E4%B8%8D%E5%AE%9A%E7%A7%AF%E5%88%86",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：不定积分",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 不定积分",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E4%B8%8D%E5%AE%9A%E7%A7%AF%E5%88%86",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-05",
+      "order": 5,
+      "courseSubject": "calculus_upper",
+      "subject": "calculus",
+      "title": "定积分及其应用",
+      "subtitle": "黎曼和直觉、微积分基本定理、反常积分与几何物理应用",
+      "examWeightNote": "高数核心得分重镇，直接与间接影响 20–25 分",
+      "math1Exclusive": false,
+      "overview": "打通黎曼和定义、变限积分求导、对称区间与点火公式、反常积分审敛以及面积/体积/弧长微元法建模。",
+      "lessons": [
+        {
+          "id": "les-05-01",
+          "chapterId": "ch-05",
+          "order": 1,
+          "title": "定积分定义、黎曼和极限与变限积分求导",
+          "subtitle": "会用定积分定义算和式极限，精通含参/复合上下限变限求导",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-04-01"
+          ],
+          "visualLabIds": [
+            "integral"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-int",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（定积分及其应用）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "bvid",
+              "bvid": "BV1qW411N7FU",
+              "title": "3Blue1Brown《微积分的本质》官方双语合集",
+              "teacher": "3Blue1Brown",
+              "url": "https://www.bilibili.com/video/BV1qW411N7FU",
+              "note": "几何直觉启蒙：用动态画面彻底看懂微积分为什么成立"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：定积分定义、黎曼和极限与变限积分求导",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 定积分及其应用 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%AE%9A%E7%A7%AF%E5%88%86%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：定积分及其应用",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 定积分及其应用",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%AE%9A%E7%A7%AF%E5%88%86%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：定积分及其应用",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 定积分及其应用",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%AE%9A%E7%A7%AF%E5%88%86%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-05-02",
+          "chapterId": "ch-05",
+          "order": 2,
+          "title": "牛顿-莱布尼茨公式、对称区间与点火公式",
+          "subtitle": "用奇偶对称、区间再现与 Wallis 点火公式实现定积分提速",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-05-01",
+            "les-04-02"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [
+            "integral-symmetry",
+            "integral-parts"
+          ],
+          "knowledgeNodeId": "calc-int",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（定积分及其应用）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：牛顿-莱布尼茨公式、对称区间与点火公式",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 定积分及其应用 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%AE%9A%E7%A7%AF%E5%88%86%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：定积分及其应用",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 定积分及其应用",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%AE%9A%E7%A7%AF%E5%88%86%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：定积分及其应用",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 定积分及其应用",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%AE%9A%E7%A7%AF%E5%88%86%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-05-03",
+          "chapterId": "ch-05",
+          "order": 3,
+          "title": "反常积分计算与审敛判别法",
+          "subtitle": "攻克无穷区间与瑕点两类反常积分，熟记 p-积分与对比判别",
+          "syllabusRequirement": "掌握",
+          "examFreq": "A",
+          "math1Exclusive": false,
+          "estimatedMinutes": 45,
+          "prerequisites": [
+            "les-05-02"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [
+            "integral-parts"
+          ],
+          "knowledgeNodeId": "calc-int",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（定积分及其应用）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：反常积分计算与审敛判别法",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 定积分及其应用 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%AE%9A%E7%A7%AF%E5%88%86%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：定积分及其应用",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 定积分及其应用",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%AE%9A%E7%A7%AF%E5%88%86%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：定积分及其应用",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 定积分及其应用",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%AE%9A%E7%A7%AF%E5%88%86%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-05-04",
+          "chapterId": "ch-05",
+          "order": 4,
+          "title": "定积分的几何与物理应用（微元法）",
+          "subtitle": "精通平面面积、旋转体体积（圆盘/柱壳）、弧长、侧面积与变力做功",
+          "syllabusRequirement": "掌握",
+          "examFreq": "A",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-05-02"
+          ],
+          "visualLabIds": [
+            "integral"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-int",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（定积分及其应用）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：定积分的几何与物理应用（微元法）",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 定积分及其应用 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%AE%9A%E7%A7%AF%E5%88%86%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：定积分及其应用",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 定积分及其应用",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%AE%9A%E7%A7%AF%E5%88%86%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：定积分及其应用",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 定积分及其应用",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%AE%9A%E7%A7%AF%E5%88%86%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-06",
+      "order": 6,
+      "courseSubject": "calculus_upper",
+      "subject": "calculus",
+      "title": "常微分方程",
+      "subtitle": "从变化率方程反推未知函数规律",
+      "examWeightNote": "几乎年年必考 1 道选填或解答题（10–12 分）",
+      "math1Exclusive": false,
+      "overview": "系统覆盖一阶各类方程、可降阶二阶方程、二阶常系数线性方程、数一专属欧拉方程以及几何/物理/变限积分综合建模。",
+      "lessons": [
+        {
+          "id": "les-06-01",
+          "chapterId": "ch-06",
+          "order": 1,
+          "title": "一阶微分方程（可分离、齐次、一阶线性与伯努利）",
+          "subtitle": "建立方程类型识别决策树，熟练掌握积分因子与变量互换法",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-04-02",
+            "les-05-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [
+            "ode-first-order"
+          ],
+          "knowledgeNodeId": "calc-ode",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（常微分方程）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "bvid",
+              "bvid": "BV1qW411N7FU",
+              "title": "3Blue1Brown《微积分的本质》官方双语合集",
+              "teacher": "3Blue1Brown",
+              "url": "https://www.bilibili.com/video/BV1qW411N7FU",
+              "note": "几何直觉启蒙：用动态画面彻底看懂微积分为什么成立"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：一阶微分方程（可分离、齐次、一阶线性与伯努利）",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 常微分方程 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%B8%B8%E5%BE%AE%E5%88%86%E6%96%B9%E7%A8%8B%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：常微分方程",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 常微分方程",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%B8%B8%E5%BE%AE%E5%88%86%E6%96%B9%E7%A8%8B",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：常微分方程",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 常微分方程",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%B8%B8%E5%BE%AE%E5%88%86%E6%96%B9%E7%A8%8B",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-06-02",
+          "chapterId": "ch-06",
+          "order": 2,
+          "title": "可降阶高阶方程与二阶常系数线性方程",
+          "subtitle": "掌握特征方程三类通解、非齐次特解待定系数法与叠加原理",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 55,
+          "prerequisites": [
+            "les-06-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [
+            "ode-first-order"
+          ],
+          "knowledgeNodeId": "calc-ode",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（常微分方程）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：可降阶高阶方程与二阶常系数线性方程",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 常微分方程 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%B8%B8%E5%BE%AE%E5%88%86%E6%96%B9%E7%A8%8B%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：常微分方程",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 常微分方程",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%B8%B8%E5%BE%AE%E5%88%86%E6%96%B9%E7%A8%8B",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：常微分方程",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 常微分方程",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%B8%B8%E5%BE%AE%E5%88%86%E6%96%B9%E7%A8%8B",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-06-03",
+          "chapterId": "ch-06",
+          "order": 3,
+          "title": "欧拉方程（数一专属）与微分方程综合应用",
+          "subtitle": "掌握变量代换 x=e^t 化欧拉方程为常系数，攻克变限积分联考题",
+          "syllabusRequirement": "理解",
+          "examFreq": "A",
+          "math1Exclusive": true,
+          "estimatedMinutes": 45,
+          "prerequisites": [
+            "les-06-02"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-ode",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（常微分方程）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：欧拉方程与微分方程综合应用",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 常微分方程 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%B8%B8%E5%BE%AE%E5%88%86%E6%96%B9%E7%A8%8B%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：常微分方程",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 常微分方程",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%B8%B8%E5%BE%AE%E5%88%86%E6%96%B9%E7%A8%8B",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：常微分方程",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 常微分方程",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%B8%B8%E5%BE%AE%E5%88%86%E6%96%B9%E7%A8%8B",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-07",
+      "order": 7,
+      "courseSubject": "calculus_upper",
+      "subject": "calculus",
+      "title": "向量代数与空间解析几何",
+      "subtitle": "数学一专属三维几何语言：向量、平面、直线与常见曲面",
+      "examWeightNote": "数一专属基础章（3–5 分），是三重积分与曲面积分的空间画图底座",
+      "math1Exclusive": true,
+      "overview": "建立三维空间向量运算体系，精通平面与直线位置关系、距离公式，以及旋转曲面、柱面和常见二次曲面方程识别。",
+      "lessons": [
+        {
+          "id": "les-07-01",
+          "chapterId": "ch-07",
+          "order": 1,
+          "title": "空间向量运算、数量积、向量积与混合积（数一专属）",
+          "subtitle": "掌握点积判垂直、叉积求法向量与面积、混合积判共面与体积",
+          "syllabusRequirement": "理解",
+          "examFreq": "B",
+          "math1Exclusive": true,
+          "estimatedMinutes": 40,
+          "prerequisites": [
+            "les-01-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-space-geo",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（向量代数与空间解析几何）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：空间向量运算、数量积、向量积与混合积",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 向量代数与空间解析几何 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%90%91%E9%87%8F%E4%BB%A3%E6%95%B0%E4%B8%8E%E7%A9%BA%E9%97%B4%E8%A7%A3%E6%9E%90%E5%87%A0%E4%BD%95%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：向量代数与空间解析几何",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 向量代数与空间解析几何",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%90%91%E9%87%8F%E4%BB%A3%E6%95%B0%E4%B8%8E%E7%A9%BA%E9%97%B4%E8%A7%A3%E6%9E%90%E5%87%A0%E4%BD%95",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：向量代数与空间解析几何",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 向量代数与空间解析几何",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%90%91%E9%87%8F%E4%BB%A3%E6%95%B0%E4%B8%8E%E7%A9%BA%E9%97%B4%E8%A7%A3%E6%9E%90%E5%87%A0%E4%BD%95",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-07-02",
+          "chapterId": "ch-07",
+          "order": 2,
+          "title": "空间平面、直线位置关系与常见二次曲面（数一专属）",
+          "subtitle": "精通点面距/线面夹角/平面束，一眼画出旋转面、柱面与锥面",
+          "syllabusRequirement": "掌握",
+          "examFreq": "A",
+          "math1Exclusive": true,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-07-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [
+            "space-plane-dist"
+          ],
+          "knowledgeNodeId": "calc-space-geo",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（向量代数与空间解析几何）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：空间平面、直线位置关系与常见二次曲面",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 向量代数与空间解析几何 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%90%91%E9%87%8F%E4%BB%A3%E6%95%B0%E4%B8%8E%E7%A9%BA%E9%97%B4%E8%A7%A3%E6%9E%90%E5%87%A0%E4%BD%95%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：向量代数与空间解析几何",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 向量代数与空间解析几何",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%90%91%E9%87%8F%E4%BB%A3%E6%95%B0%E4%B8%8E%E7%A9%BA%E9%97%B4%E8%A7%A3%E6%9E%90%E5%87%A0%E4%BD%95",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：向量代数与空间解析几何",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 向量代数与空间解析几何",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%90%91%E9%87%8F%E4%BB%A3%E6%95%B0%E4%B8%8E%E7%A9%BA%E9%97%B4%E8%A7%A3%E6%9E%90%E5%87%A0%E4%BD%95",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-08",
+      "order": 8,
+      "courseSubject": "calculus_lower",
+      "subject": "calculus",
+      "title": "多元函数微分学及其应用",
+      "subtitle": "从一元切线升维至切平面、偏导链式法则与条件极值",
+      "examWeightNote": "高数下核心高频章，选填与解答题约占 10–14 分",
+      "math1Exclusive": false,
+      "overview": "理清多元连续/偏导/可微逻辑关系，熟练多元复合与隐函数求导，掌握数一专属方向导数与梯度，以及无条件/条件极值求解。",
+      "lessons": [
+        {
+          "id": "les-08-01",
+          "chapterId": "ch-08",
+          "order": 1,
+          "title": "多元函数极限、连续、偏导数与全微分判定",
+          "subtitle": "用路径法证极限不存在，攻克“可微性定义判定”高频选择题",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-02-01",
+            "les-01-04"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-multi-diff",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（多元函数微分学及其应用）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：多元函数极限、连续、偏导数与全微分判定",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 多元函数微分学及其应用 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：多元函数微分学及其应用",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 多元函数微分学及其应用",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：多元函数微分学及其应用",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 多元函数微分学及其应用",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-08-02",
+          "chapterId": "ch-08",
+          "order": 2,
+          "title": "多元复合函数链式求导与隐函数求导法",
+          "subtitle": "画清变量依赖树，零失误拿下二阶混合偏导与抽象复合求导大题",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 55,
+          "prerequisites": [
+            "les-08-01",
+            "les-02-02"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-multi-diff",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（多元函数微分学及其应用）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：多元复合函数链式求导与隐函数求导法",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 多元函数微分学及其应用 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：多元函数微分学及其应用",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 多元函数微分学及其应用",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：多元函数微分学及其应用",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 多元函数微分学及其应用",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-08-03",
+          "chapterId": "ch-08",
+          "order": 3,
+          "title": "空间曲面切平面、法线与方向导数/梯度（数一专属）",
+          "subtitle": "打通梯度与最大方向导数、法向量与切平面的统一几何本质",
+          "syllabusRequirement": "掌握",
+          "examFreq": "A",
+          "math1Exclusive": true,
+          "estimatedMinutes": 45,
+          "prerequisites": [
+            "les-08-01",
+            "les-07-02"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-multi-diff",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（多元函数微分学及其应用）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：空间曲面切平面、法线与方向导数/梯度",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 多元函数微分学及其应用 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：多元函数微分学及其应用",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 多元函数微分学及其应用",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：多元函数微分学及其应用",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 多元函数微分学及其应用",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-08-04",
+          "chapterId": "ch-08",
+          "order": 4,
+          "title": "多元无条件极值、拉格朗日乘数法与闭区域最值",
+          "subtitle": "熟记 AC-B² 判别法，精通约束条件下的拉格朗日乘数消参技巧",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 55,
+          "prerequisites": [
+            "les-08-02"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-multi-diff",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（多元函数微分学及其应用）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：多元无条件极值、拉格朗日乘数法与闭区域最值",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 多元函数微分学及其应用 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：多元函数微分学及其应用",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 多元函数微分学及其应用",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：多元函数微分学及其应用",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 多元函数微分学及其应用",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0%E5%BE%AE%E5%88%86%E5%AD%A6%E5%8F%8A%E5%85%B6%E5%BA%94%E7%94%A8",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-09",
+      "order": 9,
+      "courseSubject": "calculus_lower",
+      "subject": "calculus",
+      "title": "二重积分",
+      "subtitle": "平面区域上的累次积分、极坐标换元与对称化简",
+      "examWeightNote": "高数计算保底大题常客（10–12 分），得分率极高",
+      "math1Exclusive": false,
+      "overview": "熟练画出积分区域草图，灵活切换 X 型/Y 型交换次序与极坐标换元，善用奇偶对称与轮换对称大幅简化计算。",
+      "lessons": [
+        {
+          "id": "les-09-01",
+          "chapterId": "ch-09",
+          "order": 1,
+          "title": "二重积分概念、直角坐标计算与交换积分次序",
+          "subtitle": "三步画域定限法，轻松应对分段区域与含绝对值/max/min 二重积分",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-05-02",
+            "les-08-01"
+          ],
+          "visualLabIds": [
+            "double-int"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-double-int",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（二重积分）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：二重积分概念、直角坐标计算与交换积分次序",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 二重积分 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E4%BA%8C%E9%87%8D%E7%A7%AF%E5%88%86%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：二重积分",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 二重积分",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E4%BA%8C%E9%87%8D%E7%A7%AF%E5%88%86",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：二重积分",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 二重积分",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E4%BA%8C%E9%87%8D%E7%A7%AF%E5%88%86",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-09-02",
+          "chapterId": "ch-09",
+          "order": 2,
+          "title": "极坐标变换与圆域/偏心圆二重积分",
+          "subtitle": "理解面积微元 r dr dθ 几何来源，熟练处理圆心在原点与偏移圆域",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-09-01"
+          ],
+          "visualLabIds": [
+            "double-int"
+          ],
+          "generatorIds": [
+            "double-integral-polar"
+          ],
+          "knowledgeNodeId": "calc-double-int",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（二重积分）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：极坐标变换与圆域/偏心圆二重积分",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 二重积分 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E4%BA%8C%E9%87%8D%E7%A7%AF%E5%88%86%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：二重积分",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 二重积分",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E4%BA%8C%E9%87%8D%E7%A7%AF%E5%88%86",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：二重积分",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 二重积分",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E4%BA%8C%E9%87%8D%E7%A7%AF%E5%88%86",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-09-03",
+          "chapterId": "ch-09",
+          "order": 3,
+          "title": "二重积分对称性（奇偶/轮换）与形心应用",
+          "subtitle": "用对称消元砍掉一半计算量，掌握平面薄片质量与质心/形心公式",
+          "syllabusRequirement": "掌握",
+          "examFreq": "A",
+          "math1Exclusive": false,
+          "estimatedMinutes": 45,
+          "prerequisites": [
+            "les-09-02"
+          ],
+          "visualLabIds": [
+            "double-int"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-double-int",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（二重积分）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：二重积分对称性（奇偶/轮换）与形心应用",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 二重积分 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E4%BA%8C%E9%87%8D%E7%A7%AF%E5%88%86%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：二重积分",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 二重积分",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E4%BA%8C%E9%87%8D%E7%A7%AF%E5%88%86",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：二重积分",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 二重积分",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E4%BA%8C%E9%87%8D%E7%A7%AF%E5%88%86",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-10",
+      "order": 10,
+      "courseSubject": "calculus_lower",
+      "subject": "calculus",
+      "title": "三重积分",
+      "subtitle": "数学一专属空间体积分：先一后二、先二后一与柱球坐标",
+      "examWeightNote": "数一专属核心计算模块，单独考或与高斯公式联合考（5–12 分）",
+      "math1Exclusive": true,
+      "overview": "在三维空间中灵活选择投影法（先一后二）、截面法（先二后一）、柱面坐标与球面坐标，并结合三维对称性简化计算。",
+      "lessons": [
+        {
+          "id": "les-10-01",
+          "chapterId": "ch-10",
+          "order": 1,
+          "title": "三重积分投影法（先一后二）与截面法（先二后一）（数一专属）",
+          "subtitle": "分清何时用穿针引线投影，何时用水平切片直接降为一元积分",
+          "syllabusRequirement": "掌握",
+          "examFreq": "A",
+          "math1Exclusive": true,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-09-01",
+            "les-07-02"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-triple-int",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（三重积分）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：三重积分投影法（先一后二）与截面法（先二后一）",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 三重积分 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E4%B8%89%E9%87%8D%E7%A7%AF%E5%88%86%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：三重积分",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 三重积分",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E4%B8%89%E9%87%8D%E7%A7%AF%E5%88%86",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：三重积分",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 三重积分",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E4%B8%89%E9%87%8D%E7%A7%AF%E5%88%86",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-10-02",
+          "chapterId": "ch-10",
+          "order": 2,
+          "title": "柱面坐标与球面坐标计算三重积分（数一专属）",
+          "subtitle": "吃透柱面微元 r dr dθ dz 与球面微元 r² sinφ dr dφ dθ，攻克球锥交体",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": true,
+          "estimatedMinutes": 55,
+          "prerequisites": [
+            "les-10-01",
+            "les-09-02"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-triple-int",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（三重积分）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：柱面坐标与球面坐标计算三重积分",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 三重积分 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E4%B8%89%E9%87%8D%E7%A7%AF%E5%88%86%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：三重积分",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 三重积分",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E4%B8%89%E9%87%8D%E7%A7%AF%E5%88%86",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：三重积分",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 三重积分",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E4%B8%89%E9%87%8D%E7%A7%AF%E5%88%86",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-11",
+      "order": 11,
+      "courseSubject": "calculus_lower",
+      "subject": "calculus",
+      "title": "曲线积分、曲面积分与场论",
+      "subtitle": "数学一标志性压轴阵地：两类线面积分与格林/高斯/斯托克斯三大公式",
+      "examWeightNote": "数一独有核心压轴大题（几乎年年 12 分大题 + 选填），必须彻底拿下",
+      "math1Exclusive": true,
+      "overview": "系统打通一型/二型曲线积分与曲面积分，建立“直接计算 vs 三大公式转化（补线/补面/挖洞）”完整作战体系，掌握散度与旋度。",
+      "lessons": [
+        {
+          "id": "les-11-01",
+          "chapterId": "ch-11",
+          "order": 1,
+          "title": "第一类曲线积分与第二类曲线积分直接计算（数一专属）",
+          "subtitle": "分清标量弧长微元 ds 与向量做功微元 Pdx+Qdy，善用曲线方程代入化简",
+          "syllabusRequirement": "掌握",
+          "examFreq": "A",
+          "math1Exclusive": true,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-05-02",
+            "les-08-03"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-line-surf",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（曲线积分、曲面积分与场论）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：第一类曲线积分与第二类曲线积分直接计算",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 曲线积分、曲面积分与场论 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E6%9B%B2%E7%BA%BF%E7%A7%AF%E5%88%86%E3%80%81%E6%9B%B2%E9%9D%A2%E7%A7%AF%E5%88%86%E4%B8%8E%E5%9C%BA%E8%AE%BA%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：曲线积分、曲面积分与场论",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 曲线积分、曲面积分与场论",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E6%9B%B2%E7%BA%BF%E7%A7%AF%E5%88%86%E3%80%81%E6%9B%B2%E9%9D%A2%E7%A7%AF%E5%88%86%E4%B8%8E%E5%9C%BA%E8%AE%BA",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：曲线积分、曲面积分与场论",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 曲线积分、曲面积分与场论",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E6%9B%B2%E7%BA%BF%E7%A7%AF%E5%88%86%E3%80%81%E6%9B%B2%E9%9D%A2%E7%A7%AF%E5%88%86%E4%B8%8E%E5%9C%BA%E8%AE%BA",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-11-02",
+          "chapterId": "ch-11",
+          "order": 2,
+          "title": "格林公式、路径无关与补线挖洞法（数一专属）",
+          "subtitle": "攻克二维闭曲线定向、奇点挖洞换圆与全微分求原函数四大经典考法",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": true,
+          "estimatedMinutes": 55,
+          "prerequisites": [
+            "les-11-01",
+            "les-09-02"
+          ],
+          "visualLabIds": [
+            "double-int"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-line-surf",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（曲线积分、曲面积分与场论）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：格林公式、路径无关与补线挖洞法",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 曲线积分、曲面积分与场论 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E6%9B%B2%E7%BA%BF%E7%A7%AF%E5%88%86%E3%80%81%E6%9B%B2%E9%9D%A2%E7%A7%AF%E5%88%86%E4%B8%8E%E5%9C%BA%E8%AE%BA%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：曲线积分、曲面积分与场论",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 曲线积分、曲面积分与场论",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E6%9B%B2%E7%BA%BF%E7%A7%AF%E5%88%86%E3%80%81%E6%9B%B2%E9%9D%A2%E7%A7%AF%E5%88%86%E4%B8%8E%E5%9C%BA%E8%AE%BA",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：曲线积分、曲面积分与场论",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 曲线积分、曲面积分与场论",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E6%9B%B2%E7%BA%BF%E7%A7%AF%E5%88%86%E3%80%81%E6%9B%B2%E9%9D%A2%E7%A7%AF%E5%88%86%E4%B8%8E%E5%9C%BA%E8%AE%BA",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-11-03",
+          "chapterId": "ch-11",
+          "order": 3,
+          "title": "第一类曲面积分与第二类曲面积分（数一专属）",
+          "subtitle": "掌握“一投二代三计算”与“转换投影法”，精准判断曲面上下/内外侧定向",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": true,
+          "estimatedMinutes": 55,
+          "prerequisites": [
+            "les-09-02",
+            "les-08-03"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-line-surf",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（曲线积分、曲面积分与场论）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：第一类曲面积分与第二类曲面积分",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 曲线积分、曲面积分与场论 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E6%9B%B2%E7%BA%BF%E7%A7%AF%E5%88%86%E3%80%81%E6%9B%B2%E9%9D%A2%E7%A7%AF%E5%88%86%E4%B8%8E%E5%9C%BA%E8%AE%BA%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：曲线积分、曲面积分与场论",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 曲线积分、曲面积分与场论",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E6%9B%B2%E7%BA%BF%E7%A7%AF%E5%88%86%E3%80%81%E6%9B%B2%E9%9D%A2%E7%A7%AF%E5%88%86%E4%B8%8E%E5%9C%BA%E8%AE%BA",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：曲线积分、曲面积分与场论",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 曲线积分、曲面积分与场论",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E6%9B%B2%E7%BA%BF%E7%A7%AF%E5%88%86%E3%80%81%E6%9B%B2%E9%9D%A2%E7%A7%AF%E5%88%86%E4%B8%8E%E5%9C%BA%E8%AE%BA",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-11-04",
+          "chapterId": "ch-11",
+          "order": 4,
+          "title": "高斯公式、斯托克斯公式与散度/旋度（数一专属）",
+          "subtitle": "精通补面封闭、奇点挖球、斯托克斯降维与空间场论三大算子综合大题",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": true,
+          "estimatedMinutes": 60,
+          "prerequisites": [
+            "les-11-02",
+            "les-11-03",
+            "les-10-02"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-line-surf",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（曲线积分、曲面积分与场论）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：高斯公式、斯托克斯公式与散度/旋度",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 曲线积分、曲面积分与场论 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E6%9B%B2%E7%BA%BF%E7%A7%AF%E5%88%86%E3%80%81%E6%9B%B2%E9%9D%A2%E7%A7%AF%E5%88%86%E4%B8%8E%E5%9C%BA%E8%AE%BA%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：曲线积分、曲面积分与场论",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 曲线积分、曲面积分与场论",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E6%9B%B2%E7%BA%BF%E7%A7%AF%E5%88%86%E3%80%81%E6%9B%B2%E9%9D%A2%E7%A7%AF%E5%88%86%E4%B8%8E%E5%9C%BA%E8%AE%BA",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：曲线积分、曲面积分与场论",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 曲线积分、曲面积分与场论",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E6%9B%B2%E7%BA%BF%E7%A7%AF%E5%88%86%E3%80%81%E6%9B%B2%E9%9D%A2%E7%A7%AF%E5%88%86%E4%B8%8E%E5%9C%BA%E8%AE%BA",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-12",
+      "order": 12,
+      "courseSubject": "calculus_lower",
+      "subject": "calculus",
+      "title": "无穷级数",
+      "subtitle": "常数项级数审敛、幂级数展开求和与傅里叶级数",
+      "examWeightNote": "高数压轴计算高频章（约 10–15 分），套路高度固定、提分极快",
+      "math1Exclusive": false,
+      "overview": "掌握正项/交错/任意项级数判敛决策树，精通幂级数收敛域、逐项求导积分求和，以及数一专属傅里叶级数展开与狄利克雷收敛。",
+      "lessons": [
+        {
+          "id": "les-12-01",
+          "chapterId": "ch-12",
+          "order": 1,
+          "title": "常数项级数审敛法与绝对/条件收敛",
+          "subtitle": "建立比较/比值/根值/莱布尼茨判别决策树，避开级数概念常见陷阱",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-01-03",
+            "les-05-03"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-series",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（无穷级数）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：常数项级数审敛法与绝对/条件收敛",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 无穷级数 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E6%97%A0%E7%A9%B7%E7%BA%A7%E6%95%B0%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：无穷级数",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 无穷级数",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E6%97%A0%E7%A9%B7%E7%BA%A7%E6%95%B0",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：无穷级数",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 无穷级数",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E6%97%A0%E7%A9%B7%E7%BA%A7%E6%95%B0",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-12-02",
+          "chapterId": "ch-12",
+          "order": 2,
+          "title": "幂级数收敛半径、收敛域与阿贝尔定理",
+          "subtitle": "熟练求标准与缺项幂级数收敛半径，牢记“端点必须单独代回判敛”",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 45,
+          "prerequisites": [
+            "les-12-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [
+            "series-radius"
+          ],
+          "knowledgeNodeId": "calc-series",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（无穷级数）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：幂级数收敛半径、收敛域与阿贝尔定理",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 无穷级数 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E6%97%A0%E7%A9%B7%E7%BA%A7%E6%95%B0%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：无穷级数",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 无穷级数",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E6%97%A0%E7%A9%B7%E7%BA%A7%E6%95%B0",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：无穷级数",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 无穷级数",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E6%97%A0%E7%A9%B7%E7%BA%A7%E6%95%B0",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-12-03",
+          "chapterId": "ch-12",
+          "order": 3,
+          "title": "函数的幂级数展开与幂级数求和",
+          "subtitle": "熟记五大基本展开式，精通“先导后积 / 先积后导”求幂级数与常数项和函数",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 55,
+          "prerequisites": [
+            "les-12-02",
+            "les-03-02"
+          ],
+          "visualLabIds": [
+            "taylor"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-series",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（无穷级数）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "bvid",
+              "bvid": "BV1qW411N7FU",
+              "title": "3Blue1Brown《微积分的本质》官方双语合集",
+              "teacher": "3Blue1Brown",
+              "url": "https://www.bilibili.com/video/BV1qW411N7FU",
+              "note": "几何直觉启蒙：用动态画面彻底看懂微积分为什么成立"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：函数的幂级数展开与幂级数求和",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 无穷级数 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E6%97%A0%E7%A9%B7%E7%BA%A7%E6%95%B0%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：无穷级数",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 无穷级数",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E6%97%A0%E7%A9%B7%E7%BA%A7%E6%95%B0",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：无穷级数",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 无穷级数",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E6%97%A0%E7%A9%B7%E7%BA%A7%E6%95%B0",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        },
+        {
+          "id": "les-12-04",
+          "chapterId": "ch-12",
+          "order": 4,
+          "title": "傅里叶级数与狄利克雷收敛定理（数一专属）",
+          "subtitle": "理解周期函数正交分解，掌握奇偶延拓求正弦/余弦级数与间断点收敛值",
+          "syllabusRequirement": "理解",
+          "examFreq": "B",
+          "math1Exclusive": true,
+          "estimatedMinutes": 45,
+          "prerequisites": [
+            "les-12-01",
+            "les-05-02"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "calc-fourier",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《高等数学》同济版系统精讲（无穷级数）",
+              "teacher": "宋浩",
+              "bvid": "BV1Eb411u7Fw",
+              "url": "https://www.bilibili.com/video/BV1Eb411u7Fw",
+              "note": "零基础入门首选：板书细致、逻辑连贯，建议倍速打底后回本节做推导与练习"
+            },
+            {
+              "kind": "bvid",
+              "bvid": "BV1pW411J7s8",
+              "title": "3Blue1Brown《形象展示傅里叶变换与级数》",
+              "teacher": "3Blue1Brown",
+              "url": "https://www.bilibili.com/video/BV1pW411J7s8",
+              "note": "数一专属直觉启蒙：秒懂周期函数正交分解与频域叠加"
+            },
+            {
+              "kind": "search",
+              "title": "武忠祥考研精讲：傅里叶级数与狄利克雷收敛定理",
+              "teacher": "武忠祥",
+              "searchQuery": "武忠祥 高数 无穷级数 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%AD%A6%E5%BF%A0%E7%A5%A5%20%E9%AB%98%E6%95%B0%20%E6%97%A0%E7%A9%B7%E7%BA%A7%E6%95%B0%20%E8%80%83%E7%A0%94",
+              "note": "主流考研稳健题型派，讲解精准贴合真题套路"
+            },
+            {
+              "kind": "search",
+              "title": "张宇考研高数：无穷级数",
+              "teacher": "张宇",
+              "searchQuery": "张宇 考研高数 无穷级数",
+              "url": "https://search.bilibili.com/all?keyword=%E5%BC%A0%E5%AE%87%20%E8%80%83%E7%A0%94%E9%AB%98%E6%95%B0%20%E6%97%A0%E7%A9%B7%E7%BA%A7%E6%95%B0",
+              "note": "直观概念与拔高思维见长，适合强化突破"
+            },
+            {
+              "kind": "search",
+              "title": "汤家凤基础精讲：无穷级数",
+              "teacher": "汤家凤",
+              "searchQuery": "汤家凤 高数基础 无穷级数",
+              "url": "https://search.bilibili.com/all?keyword=%E6%B1%A4%E5%AE%B6%E5%87%A4%20%E9%AB%98%E6%95%B0%E5%9F%BA%E7%A1%80%20%E6%97%A0%E7%A9%B7%E7%BA%A7%E6%95%B0",
+              "note": "计算基本功地毯式讲解，适合打牢演算底子"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-13",
+      "order": 13,
+      "courseSubject": "linear_algebra",
+      "subject": "linear",
+      "title": "行列式",
+      "subtitle": "线性代数入门工具：体积缩放因子与高阶计算技巧",
+      "examWeightNote": "线代基础入口（约 5 分），贯穿求逆、判秩与特征多项式计算",
+      "math1Exclusive": false,
+      "overview": "从几何面积/体积伸缩直觉理解行列式性质，精通按行/列展开、爪形/三对角/范德蒙特殊行列式以及抽象矩阵行列式计算。",
+      "lessons": [
+        {
+          "id": "les-13-01",
+          "chapterId": "ch-13",
+          "order": 1,
+          "title": "行列式定义、核心性质与按行/列展开",
+          "subtitle": "理解行列式的几何缩放本质，掌握倍加消零与余子式/代数余子式替换求和",
+          "syllabusRequirement": "掌握",
+          "examFreq": "A",
+          "math1Exclusive": false,
+          "estimatedMinutes": 45,
+          "prerequisites": [],
+          "visualLabIds": [
+            "matrix-eigen"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "lin-det",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《线性代数》高清经典全集（行列式）",
+              "teacher": "宋浩",
+              "bvid": "BV1aW411Q7x1",
+              "url": "https://www.bilibili.com/video/BV1aW411Q7x1",
+              "note": "零基础首选：概念拆解透彻，适合建立矩阵与向量组直觉"
+            },
+            {
+              "kind": "bvid",
+              "bvid": "BV1ys411472E",
+              "title": "3Blue1Brown《线性代数的本质》官方双语合集",
+              "teacher": "3Blue1Brown",
+              "url": "https://www.bilibili.com/video/BV1ys411472E",
+              "note": "几何直觉启蒙：把矩阵、行列式、秩与特征向量看成空间变换"
+            },
+            {
+              "kind": "search",
+              "title": "李永乐线代权威精讲：行列式",
+              "teacher": "李永乐",
+              "searchQuery": "李永乐 线性代数 行列式 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%9D%8E%E6%B0%B8%E4%B9%90%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E8%A1%8C%E5%88%97%E5%BC%8F%20%E8%80%83%E7%A0%94",
+              "note": "考研线代主流首选，知识点前后串联极密"
+            },
+            {
+              "kind": "search",
+              "title": "方浩线代几何视角：行列式",
+              "teacher": "方浩",
+              "searchQuery": "方浩 线性代数 行列式",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E8%A1%8C%E5%88%97%E5%BC%8F",
+              "note": "整体结构与几何直观兼备，善解抽象证明题"
+            }
+          ]
+        },
+        {
+          "id": "les-13-02",
+          "chapterId": "ch-13",
+          "order": 2,
+          "title": "特殊高阶行列式计算技巧与克拉默法则",
+          "subtitle": "秒杀爪形、行和相等、三对角递推、范德蒙与分块对角行列式",
+          "syllabusRequirement": "掌握",
+          "examFreq": "A",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-13-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "lin-det",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《线性代数》高清经典全集（行列式）",
+              "teacher": "宋浩",
+              "bvid": "BV1aW411Q7x1",
+              "url": "https://www.bilibili.com/video/BV1aW411Q7x1",
+              "note": "零基础首选：概念拆解透彻，适合建立矩阵与向量组直觉"
+            },
+            {
+              "kind": "search",
+              "title": "李永乐线代权威精讲：行列式",
+              "teacher": "李永乐",
+              "searchQuery": "李永乐 线性代数 行列式 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%9D%8E%E6%B0%B8%E4%B9%90%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E8%A1%8C%E5%88%97%E5%BC%8F%20%E8%80%83%E7%A0%94",
+              "note": "考研线代主流首选，知识点前后串联极密"
+            },
+            {
+              "kind": "search",
+              "title": "方浩线代几何视角：行列式",
+              "teacher": "方浩",
+              "searchQuery": "方浩 线性代数 行列式",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E8%A1%8C%E5%88%97%E5%BC%8F",
+              "note": "整体结构与几何直观兼备，善解抽象证明题"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-14",
+      "order": 14,
+      "courseSubject": "linear_algebra",
+      "subject": "linear",
+      "title": "矩阵",
+      "subtitle": "线性变换的代数载体：逆矩阵、伴随矩阵、初等变换与秩",
+      "examWeightNote": "线代选填高频重镇（约 5–10 分），后四章所有变形的通用语言",
+      "math1Exclusive": false,
+      "overview": "掌握矩阵运算规则、可逆判定与求逆、伴随矩阵全部恒等式、分块矩阵运算、初等矩阵左行右列规律以及矩阵秩核心不等式。",
+      "lessons": [
+        {
+          "id": "les-14-01",
+          "chapterId": "ch-14",
+          "order": 1,
+          "title": "矩阵乘法、转置与可逆矩阵计算",
+          "subtitle": "把矩阵看作线性变换，掌握初等行变换求逆与抽象矩阵配凑求逆",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 45,
+          "prerequisites": [
+            "les-13-01"
+          ],
+          "visualLabIds": [
+            "matrix-eigen"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "lin-matrix",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《线性代数》高清经典全集（矩阵）",
+              "teacher": "宋浩",
+              "bvid": "BV1aW411Q7x1",
+              "url": "https://www.bilibili.com/video/BV1aW411Q7x1",
+              "note": "零基础首选：概念拆解透彻，适合建立矩阵与向量组直觉"
+            },
+            {
+              "kind": "bvid",
+              "bvid": "BV1ys411472E",
+              "title": "3Blue1Brown《线性代数的本质》官方双语合集",
+              "teacher": "3Blue1Brown",
+              "url": "https://www.bilibili.com/video/BV1ys411472E",
+              "note": "几何直觉启蒙：把矩阵、行列式、秩与特征向量看成空间变换"
+            },
+            {
+              "kind": "search",
+              "title": "李永乐线代权威精讲：矩阵",
+              "teacher": "李永乐",
+              "searchQuery": "李永乐 线性代数 矩阵 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%9D%8E%E6%B0%B8%E4%B9%90%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E7%9F%A9%E9%98%B5%20%E8%80%83%E7%A0%94",
+              "note": "考研线代主流首选，知识点前后串联极密"
+            },
+            {
+              "kind": "search",
+              "title": "方浩线代几何视角：矩阵",
+              "teacher": "方浩",
+              "searchQuery": "方浩 线性代数 矩阵",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E7%9F%A9%E9%98%B5",
+              "note": "整体结构与几何直观兼备，善解抽象证明题"
+            }
+          ]
+        },
+        {
+          "id": "les-14-02",
+          "chapterId": "ch-14",
+          "order": 2,
+          "title": "伴随矩阵核心公式、分块矩阵与矩阵方程",
+          "subtitle": "吃透 AA*=|A|E 派生公式链、分块求逆与 AX=B / XA=B 求解套路",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-14-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [
+            "matrix-det-adj"
+          ],
+          "knowledgeNodeId": "lin-matrix",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《线性代数》高清经典全集（矩阵）",
+              "teacher": "宋浩",
+              "bvid": "BV1aW411Q7x1",
+              "url": "https://www.bilibili.com/video/BV1aW411Q7x1",
+              "note": "零基础首选：概念拆解透彻，适合建立矩阵与向量组直觉"
+            },
+            {
+              "kind": "search",
+              "title": "李永乐线代权威精讲：矩阵",
+              "teacher": "李永乐",
+              "searchQuery": "李永乐 线性代数 矩阵 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%9D%8E%E6%B0%B8%E4%B9%90%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E7%9F%A9%E9%98%B5%20%E8%80%83%E7%A0%94",
+              "note": "考研线代主流首选，知识点前后串联极密"
+            },
+            {
+              "kind": "search",
+              "title": "方浩线代几何视角：矩阵",
+              "teacher": "方浩",
+              "searchQuery": "方浩 线性代数 矩阵",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E7%9F%A9%E9%98%B5",
+              "note": "整体结构与几何直观兼备，善解抽象证明题"
+            }
+          ]
+        },
+        {
+          "id": "les-14-03",
+          "chapterId": "ch-14",
+          "order": 3,
+          "title": "初等变换、初等矩阵与矩阵的秩",
+          "subtitle": "牢记“左行右列”与秩的八大高频不等式（特别是秩 1 矩阵与 AB=0）",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 55,
+          "prerequisites": [
+            "les-14-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "lin-matrix",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《线性代数》高清经典全集（矩阵）",
+              "teacher": "宋浩",
+              "bvid": "BV1aW411Q7x1",
+              "url": "https://www.bilibili.com/video/BV1aW411Q7x1",
+              "note": "零基础首选：概念拆解透彻，适合建立矩阵与向量组直觉"
+            },
+            {
+              "kind": "bvid",
+              "bvid": "BV1ys411472E",
+              "title": "3Blue1Brown《线性代数的本质》官方双语合集",
+              "teacher": "3Blue1Brown",
+              "url": "https://www.bilibili.com/video/BV1ys411472E",
+              "note": "几何直觉启蒙：把矩阵、行列式、秩与特征向量看成空间变换"
+            },
+            {
+              "kind": "search",
+              "title": "李永乐线代权威精讲：矩阵",
+              "teacher": "李永乐",
+              "searchQuery": "李永乐 线性代数 矩阵 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%9D%8E%E6%B0%B8%E4%B9%90%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E7%9F%A9%E9%98%B5%20%E8%80%83%E7%A0%94",
+              "note": "考研线代主流首选，知识点前后串联极密"
+            },
+            {
+              "kind": "search",
+              "title": "方浩线代几何视角：矩阵",
+              "teacher": "方浩",
+              "searchQuery": "方浩 线性代数 矩阵",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E7%9F%A9%E9%98%B5",
+              "note": "整体结构与几何直观兼备，善解抽象证明题"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-15",
+      "order": 15,
+      "courseSubject": "linear_algebra",
+      "subject": "linear",
+      "title": "向量与向量空间",
+      "subtitle": "线性相关性、极大无关组、秩与数一专属基变换",
+      "examWeightNote": "线代概念选择题重灾区（5–10 分）；向量空间与过渡矩阵为数一专属",
+      "math1Exclusive": false,
+      "overview": "把向量组问题翻译成矩阵秩与线性方程组问题，吃透线性相关/无关判定、等价向量组，以及数一专属基变换、过渡矩阵与施密特正交化。",
+      "lessons": [
+        {
+          "id": "les-15-01",
+          "chapterId": "ch-15",
+          "order": 1,
+          "title": "向量组线性表示与线性相关/无关判定",
+          "subtitle": "掌握“以多表少必相关、局部相关整体必相关”等概念秒判法",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-14-03"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "lin-vector",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《线性代数》高清经典全集（向量与向量空间）",
+              "teacher": "宋浩",
+              "bvid": "BV1aW411Q7x1",
+              "url": "https://www.bilibili.com/video/BV1aW411Q7x1",
+              "note": "零基础首选：概念拆解透彻，适合建立矩阵与向量组直觉"
+            },
+            {
+              "kind": "bvid",
+              "bvid": "BV1ys411472E",
+              "title": "3Blue1Brown《线性代数的本质》官方双语合集",
+              "teacher": "3Blue1Brown",
+              "url": "https://www.bilibili.com/video/BV1ys411472E",
+              "note": "几何直觉启蒙：把矩阵、行列式、秩与特征向量看成空间变换"
+            },
+            {
+              "kind": "search",
+              "title": "李永乐线代权威精讲：向量与向量空间",
+              "teacher": "李永乐",
+              "searchQuery": "李永乐 线性代数 向量与向量空间 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%9D%8E%E6%B0%B8%E4%B9%90%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E5%90%91%E9%87%8F%E4%B8%8E%E5%90%91%E9%87%8F%E7%A9%BA%E9%97%B4%20%E8%80%83%E7%A0%94",
+              "note": "考研线代主流首选，知识点前后串联极密"
+            },
+            {
+              "kind": "search",
+              "title": "方浩线代几何视角：向量与向量空间",
+              "teacher": "方浩",
+              "searchQuery": "方浩 线性代数 向量与向量空间",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E5%90%91%E9%87%8F%E4%B8%8E%E5%90%91%E9%87%8F%E7%A9%BA%E9%97%B4",
+              "note": "整体结构与几何直观兼备，善解抽象证明题"
+            }
+          ]
+        },
+        {
+          "id": "les-15-02",
+          "chapterId": "ch-15",
+          "order": 2,
+          "title": "极大线性无关组、向量组的秩与等价向量组",
+          "subtitle": "打通列向量组初等行变换不改变线性关系的本质，辨析向量组等价与矩阵等价",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 45,
+          "prerequisites": [
+            "les-15-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "lin-vector",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《线性代数》高清经典全集（向量与向量空间）",
+              "teacher": "宋浩",
+              "bvid": "BV1aW411Q7x1",
+              "url": "https://www.bilibili.com/video/BV1aW411Q7x1",
+              "note": "零基础首选：概念拆解透彻，适合建立矩阵与向量组直觉"
+            },
+            {
+              "kind": "search",
+              "title": "李永乐线代权威精讲：向量与向量空间",
+              "teacher": "李永乐",
+              "searchQuery": "李永乐 线性代数 向量与向量空间 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%9D%8E%E6%B0%B8%E4%B9%90%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E5%90%91%E9%87%8F%E4%B8%8E%E5%90%91%E9%87%8F%E7%A9%BA%E9%97%B4%20%E8%80%83%E7%A0%94",
+              "note": "考研线代主流首选，知识点前后串联极密"
+            },
+            {
+              "kind": "search",
+              "title": "方浩线代几何视角：向量与向量空间",
+              "teacher": "方浩",
+              "searchQuery": "方浩 线性代数 向量与向量空间",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E5%90%91%E9%87%8F%E4%B8%8E%E5%90%91%E9%87%8F%E7%A9%BA%E9%97%B4",
+              "note": "整体结构与几何直观兼备，善解抽象证明题"
+            }
+          ]
+        },
+        {
+          "id": "les-15-03",
+          "chapterId": "ch-15",
+          "order": 3,
+          "title": "向量空间、基变换、过渡矩阵与施密特正交化（数一专属）",
+          "subtitle": "牢记坐标变换公式 x=Cy（防反写！），熟练规范正交化计算",
+          "syllabusRequirement": "理解",
+          "examFreq": "A",
+          "math1Exclusive": true,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-15-02"
+          ],
+          "visualLabIds": [
+            "matrix-eigen"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "lin-vector",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《线性代数》高清经典全集（向量与向量空间）",
+              "teacher": "宋浩",
+              "bvid": "BV1aW411Q7x1",
+              "url": "https://www.bilibili.com/video/BV1aW411Q7x1",
+              "note": "零基础首选：概念拆解透彻，适合建立矩阵与向量组直觉"
+            },
+            {
+              "kind": "bvid",
+              "bvid": "BV1ys411472E",
+              "title": "3Blue1Brown《线性代数的本质》官方双语合集",
+              "teacher": "3Blue1Brown",
+              "url": "https://www.bilibili.com/video/BV1ys411472E",
+              "note": "几何直觉启蒙：把矩阵、行列式、秩与特征向量看成空间变换"
+            },
+            {
+              "kind": "search",
+              "title": "李永乐线代权威精讲：向量与向量空间",
+              "teacher": "李永乐",
+              "searchQuery": "李永乐 线性代数 向量与向量空间 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%9D%8E%E6%B0%B8%E4%B9%90%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E5%90%91%E9%87%8F%E4%B8%8E%E5%90%91%E9%87%8F%E7%A9%BA%E9%97%B4%20%E8%80%83%E7%A0%94",
+              "note": "考研线代主流首选，知识点前后串联极密"
+            },
+            {
+              "kind": "search",
+              "title": "方浩线代几何视角：向量与向量空间",
+              "teacher": "方浩",
+              "searchQuery": "方浩 线性代数 向量与向量空间",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E5%90%91%E9%87%8F%E4%B8%8E%E5%90%91%E9%87%8F%E7%A9%BA%E9%97%B4",
+              "note": "整体结构与几何直观兼备，善解抽象证明题"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-16",
+      "order": 16,
+      "courseSubject": "linear_algebra",
+      "subject": "linear",
+      "title": "线性方程组",
+      "subtitle": "解的判定、基础解系结构、公共解与同解方程组",
+      "examWeightNote": "线代大题两大高频阵地之一（常与向量/秩联考，占 5–12 分）",
+      "math1Exclusive": false,
+      "overview": "精通齐次与非齐次方程组有解判定、基础解系维数 n-r(A) 与通解结构，攻克含参讨论、公共解与同解方程组综合题。",
+      "lessons": [
+        {
+          "id": "les-16-01",
+          "chapterId": "ch-16",
+          "order": 1,
+          "title": "齐次与非齐次线性方程组解的结构与通解",
+          "subtitle": "熟练求行最简形与基础解系，理解“非齐次通解 = 特解 + 导出组通解”",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-14-03",
+            "les-15-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "lin-system",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《线性代数》高清经典全集（线性方程组）",
+              "teacher": "宋浩",
+              "bvid": "BV1aW411Q7x1",
+              "url": "https://www.bilibili.com/video/BV1aW411Q7x1",
+              "note": "零基础首选：概念拆解透彻，适合建立矩阵与向量组直觉"
+            },
+            {
+              "kind": "bvid",
+              "bvid": "BV1ys411472E",
+              "title": "3Blue1Brown《线性代数的本质》官方双语合集",
+              "teacher": "3Blue1Brown",
+              "url": "https://www.bilibili.com/video/BV1ys411472E",
+              "note": "几何直觉启蒙：把矩阵、行列式、秩与特征向量看成空间变换"
+            },
+            {
+              "kind": "search",
+              "title": "李永乐线代权威精讲：线性方程组",
+              "teacher": "李永乐",
+              "searchQuery": "李永乐 线性代数 线性方程组 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%9D%8E%E6%B0%B8%E4%B9%90%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E7%BA%BF%E6%80%A7%E6%96%B9%E7%A8%8B%E7%BB%84%20%E8%80%83%E7%A0%94",
+              "note": "考研线代主流首选，知识点前后串联极密"
+            },
+            {
+              "kind": "search",
+              "title": "方浩线代几何视角：线性方程组",
+              "teacher": "方浩",
+              "searchQuery": "方浩 线性代数 线性方程组",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E7%BA%BF%E6%80%A7%E6%96%B9%E7%A8%8B%E7%BB%84",
+              "note": "整体结构与几何直观兼备，善解抽象证明题"
+            }
+          ]
+        },
+        {
+          "id": "les-16-02",
+          "chapterId": "ch-16",
+          "order": 2,
+          "title": "含参方程组讨论、公共解与同解方程组",
+          "subtitle": "攻克参数分类讨论、两方程组公共解联立与同解充要条件 r(A)=r(B)=r([A;B])",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 55,
+          "prerequisites": [
+            "les-16-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "lin-system",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《线性代数》高清经典全集（线性方程组）",
+              "teacher": "宋浩",
+              "bvid": "BV1aW411Q7x1",
+              "url": "https://www.bilibili.com/video/BV1aW411Q7x1",
+              "note": "零基础首选：概念拆解透彻，适合建立矩阵与向量组直觉"
+            },
+            {
+              "kind": "search",
+              "title": "李永乐线代权威精讲：线性方程组",
+              "teacher": "李永乐",
+              "searchQuery": "李永乐 线性代数 线性方程组 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%9D%8E%E6%B0%B8%E4%B9%90%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E7%BA%BF%E6%80%A7%E6%96%B9%E7%A8%8B%E7%BB%84%20%E8%80%83%E7%A0%94",
+              "note": "考研线代主流首选，知识点前后串联极密"
+            },
+            {
+              "kind": "search",
+              "title": "方浩线代几何视角：线性方程组",
+              "teacher": "方浩",
+              "searchQuery": "方浩 线性代数 线性方程组",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E7%BA%BF%E6%80%A7%E6%96%B9%E7%A8%8B%E7%BB%84",
+              "note": "整体结构与几何直观兼备，善解抽象证明题"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-17",
+      "order": 17,
+      "courseSubject": "linear_algebra",
+      "subject": "linear",
+      "title": "特征值、特征向量与相似对角化",
+      "subtitle": "线代核心引擎：不变方向、相似不变量与实对称矩阵正交对角化",
+      "examWeightNote": "线代压轴必考核心（约 12–17 分），直接决定线代能否拿满分",
+      "math1Exclusive": false,
+      "overview": "理解特征向量的几何不变方向，精通特征值性质、一般矩阵相似对角化判定、实对称矩阵正交对角化与已知特征信息反求矩阵 A。",
+      "lessons": [
+        {
+          "id": "les-17-01",
+          "chapterId": "ch-17",
+          "order": 1,
+          "title": "特征值与特征向量的定义、求解与核心性质",
+          "subtitle": "熟记迹等于特征值和、行列式等于特征值积，掌握矩阵多项式 f(A) 特征值",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-14-02",
+            "les-16-01"
+          ],
+          "visualLabIds": [
+            "matrix-eigen"
+          ],
+          "generatorIds": [
+            "eigen-symmetric"
+          ],
+          "knowledgeNodeId": "lin-eigen",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《线性代数》高清经典全集（特征值、特征向量与相似对角化）",
+              "teacher": "宋浩",
+              "bvid": "BV1aW411Q7x1",
+              "url": "https://www.bilibili.com/video/BV1aW411Q7x1",
+              "note": "零基础首选：概念拆解透彻，适合建立矩阵与向量组直觉"
+            },
+            {
+              "kind": "bvid",
+              "bvid": "BV1ys411472E",
+              "title": "3Blue1Brown《线性代数的本质》官方双语合集",
+              "teacher": "3Blue1Brown",
+              "url": "https://www.bilibili.com/video/BV1ys411472E",
+              "note": "几何直觉启蒙：把矩阵、行列式、秩与特征向量看成空间变换"
+            },
+            {
+              "kind": "search",
+              "title": "李永乐线代权威精讲：特征值、特征向量与相似对角化",
+              "teacher": "李永乐",
+              "searchQuery": "李永乐 线性代数 特征值、特征向量与相似对角化 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%9D%8E%E6%B0%B8%E4%B9%90%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E7%89%B9%E5%BE%81%E5%80%BC%E3%80%81%E7%89%B9%E5%BE%81%E5%90%91%E9%87%8F%E4%B8%8E%E7%9B%B8%E4%BC%BC%E5%AF%B9%E8%A7%92%E5%8C%96%20%E8%80%83%E7%A0%94",
+              "note": "考研线代主流首选，知识点前后串联极密"
+            },
+            {
+              "kind": "search",
+              "title": "方浩线代几何视角：特征值、特征向量与相似对角化",
+              "teacher": "方浩",
+              "searchQuery": "方浩 线性代数 特征值、特征向量与相似对角化",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E7%89%B9%E5%BE%81%E5%80%BC%E3%80%81%E7%89%B9%E5%BE%81%E5%90%91%E9%87%8F%E4%B8%8E%E7%9B%B8%E4%BC%BC%E5%AF%B9%E8%A7%92%E5%8C%96",
+              "note": "整体结构与几何直观兼备，善解抽象证明题"
+            }
+          ]
+        },
+        {
+          "id": "les-17-02",
+          "chapterId": "ch-17",
+          "order": 2,
+          "title": "相似矩阵性质与一般矩阵相似对角化",
+          "subtitle": "掌握“四同”相似必要条件，精准判断重特征值对应的线性无关特征向量个数",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 55,
+          "prerequisites": [
+            "les-17-01"
+          ],
+          "visualLabIds": [
+            "matrix-eigen"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "lin-eigen",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《线性代数》高清经典全集（特征值、特征向量与相似对角化）",
+              "teacher": "宋浩",
+              "bvid": "BV1aW411Q7x1",
+              "url": "https://www.bilibili.com/video/BV1aW411Q7x1",
+              "note": "零基础首选：概念拆解透彻，适合建立矩阵与向量组直觉"
+            },
+            {
+              "kind": "bvid",
+              "bvid": "BV1ys411472E",
+              "title": "3Blue1Brown《线性代数的本质》官方双语合集",
+              "teacher": "3Blue1Brown",
+              "url": "https://www.bilibili.com/video/BV1ys411472E",
+              "note": "几何直觉启蒙：把矩阵、行列式、秩与特征向量看成空间变换"
+            },
+            {
+              "kind": "search",
+              "title": "李永乐线代权威精讲：特征值、特征向量与相似对角化",
+              "teacher": "李永乐",
+              "searchQuery": "李永乐 线性代数 特征值、特征向量与相似对角化 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%9D%8E%E6%B0%B8%E4%B9%90%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E7%89%B9%E5%BE%81%E5%80%BC%E3%80%81%E7%89%B9%E5%BE%81%E5%90%91%E9%87%8F%E4%B8%8E%E7%9B%B8%E4%BC%BC%E5%AF%B9%E8%A7%92%E5%8C%96%20%E8%80%83%E7%A0%94",
+              "note": "考研线代主流首选，知识点前后串联极密"
+            },
+            {
+              "kind": "search",
+              "title": "方浩线代几何视角：特征值、特征向量与相似对角化",
+              "teacher": "方浩",
+              "searchQuery": "方浩 线性代数 特征值、特征向量与相似对角化",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E7%89%B9%E5%BE%81%E5%80%BC%E3%80%81%E7%89%B9%E5%BE%81%E5%90%91%E9%87%8F%E4%B8%8E%E7%9B%B8%E4%BC%BC%E5%AF%B9%E8%A7%92%E5%8C%96",
+              "note": "整体结构与几何直观兼备，善解抽象证明题"
+            }
+          ]
+        },
+        {
+          "id": "les-17-03",
+          "chapterId": "ch-17",
+          "order": 3,
+          "title": "实对称矩阵正交相似对角化与反求矩阵 A",
+          "subtitle": "利用“不同特征值特征向量必正交”补全正交阵 Q，反算 A=QΛQ^T 与高次幂 A^n",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 55,
+          "prerequisites": [
+            "les-17-02",
+            "les-15-03"
+          ],
+          "visualLabIds": [
+            "matrix-eigen"
+          ],
+          "generatorIds": [
+            "eigen-symmetric"
+          ],
+          "knowledgeNodeId": "lin-eigen",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《线性代数》高清经典全集（特征值、特征向量与相似对角化）",
+              "teacher": "宋浩",
+              "bvid": "BV1aW411Q7x1",
+              "url": "https://www.bilibili.com/video/BV1aW411Q7x1",
+              "note": "零基础首选：概念拆解透彻，适合建立矩阵与向量组直觉"
+            },
+            {
+              "kind": "search",
+              "title": "李永乐线代权威精讲：特征值、特征向量与相似对角化",
+              "teacher": "李永乐",
+              "searchQuery": "李永乐 线性代数 特征值、特征向量与相似对角化 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%9D%8E%E6%B0%B8%E4%B9%90%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E7%89%B9%E5%BE%81%E5%80%BC%E3%80%81%E7%89%B9%E5%BE%81%E5%90%91%E9%87%8F%E4%B8%8E%E7%9B%B8%E4%BC%BC%E5%AF%B9%E8%A7%92%E5%8C%96%20%E8%80%83%E7%A0%94",
+              "note": "考研线代主流首选，知识点前后串联极密"
+            },
+            {
+              "kind": "search",
+              "title": "方浩线代几何视角：特征值、特征向量与相似对角化",
+              "teacher": "方浩",
+              "searchQuery": "方浩 线性代数 特征值、特征向量与相似对角化",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E7%89%B9%E5%BE%81%E5%80%BC%E3%80%81%E7%89%B9%E5%BE%81%E5%90%91%E9%87%8F%E4%B8%8E%E7%9B%B8%E4%BC%BC%E5%AF%B9%E8%A7%92%E5%8C%96",
+              "note": "整体结构与几何直观兼备，善解抽象证明题"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-18",
+      "order": 18,
+      "courseSubject": "linear_algebra",
+      "subject": "linear",
+      "title": "二次型",
+      "subtitle": "化标准形、惯性指数、矩阵合同与正定判定",
+      "examWeightNote": "与第 17 章高度绑定出 12 分综合大题，步骤高度规范、稳拿满分",
+      "math1Exclusive": false,
+      "overview": "掌握二次型对称矩阵写法、配方法与正交变换法化标准形、惯性定理与合同判定，以及正定矩阵五大等价充要条件。",
+      "lessons": [
+        {
+          "id": "les-18-01",
+          "chapterId": "ch-18",
+          "order": 1,
+          "title": "二次型矩阵表示、配方法与正交变换化标准形",
+          "subtitle": "防漏除 2 写交叉项，精通无平方项先换元配方与正交变换标准规范步",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 55,
+          "prerequisites": [
+            "les-17-03"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "lin-quad",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《线性代数》高清经典全集（二次型）",
+              "teacher": "宋浩",
+              "bvid": "BV1aW411Q7x1",
+              "url": "https://www.bilibili.com/video/BV1aW411Q7x1",
+              "note": "零基础首选：概念拆解透彻，适合建立矩阵与向量组直觉"
+            },
+            {
+              "kind": "search",
+              "title": "李永乐线代权威精讲：二次型",
+              "teacher": "李永乐",
+              "searchQuery": "李永乐 线性代数 二次型 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%9D%8E%E6%B0%B8%E4%B9%90%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E4%BA%8C%E6%AC%A1%E5%9E%8B%20%E8%80%83%E7%A0%94",
+              "note": "考研线代主流首选，知识点前后串联极密"
+            },
+            {
+              "kind": "search",
+              "title": "方浩线代几何视角：二次型",
+              "teacher": "方浩",
+              "searchQuery": "方浩 线性代数 二次型",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E4%BA%8C%E6%AC%A1%E5%9E%8B",
+              "note": "整体结构与几何直观兼备，善解抽象证明题"
+            }
+          ]
+        },
+        {
+          "id": "les-18-02",
+          "chapterId": "ch-18",
+          "order": 2,
+          "title": "惯性定理、矩阵合同判定与正定二次型",
+          "subtitle": "厘清等价/相似/合同三层关系，熟记正定性的顺序主子式与特征值全正判法",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-18-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "lin-quad",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《线性代数》高清经典全集（二次型）",
+              "teacher": "宋浩",
+              "bvid": "BV1aW411Q7x1",
+              "url": "https://www.bilibili.com/video/BV1aW411Q7x1",
+              "note": "零基础首选：概念拆解透彻，适合建立矩阵与向量组直觉"
+            },
+            {
+              "kind": "search",
+              "title": "李永乐线代权威精讲：二次型",
+              "teacher": "李永乐",
+              "searchQuery": "李永乐 线性代数 二次型 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E6%9D%8E%E6%B0%B8%E4%B9%90%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E4%BA%8C%E6%AC%A1%E5%9E%8B%20%E8%80%83%E7%A0%94",
+              "note": "考研线代主流首选，知识点前后串联极密"
+            },
+            {
+              "kind": "search",
+              "title": "方浩线代几何视角：二次型",
+              "teacher": "方浩",
+              "searchQuery": "方浩 线性代数 二次型",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%20%E4%BA%8C%E6%AC%A1%E5%9E%8B",
+              "note": "整体结构与几何直观兼备，善解抽象证明题"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-19",
+      "order": 19,
+      "courseSubject": "probability_stats",
+      "subject": "probability",
+      "title": "随机事件与概率",
+      "subtitle": "样本空间直觉、条件概率、全概率与贝叶斯逆概率推理",
+      "examWeightNote": "概率论选填首题常客（约 5 分），建立随机建模思维的起点",
+      "math1Exclusive": false,
+      "overview": "掌握事件运算、容斥公式与五大概率性质，吃透条件概率、全概率“由因推果”与贝叶斯“由果溯因”以及事件独立性辨析。",
+      "lessons": [
+        {
+          "id": "les-19-01",
+          "chapterId": "ch-19",
+          "order": 1,
+          "title": "随机事件关系、概率性质与古典/几何概型",
+          "subtitle": "用文氏图理清和差积补与德摩根律，熟练应用加法/减法公式",
+          "syllabusRequirement": "掌握",
+          "examFreq": "A",
+          "math1Exclusive": false,
+          "estimatedMinutes": 40,
+          "prerequisites": [],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "prob-event",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《概率论与数理统计》系统精讲（随机事件与概率）",
+              "teacher": "宋浩",
+              "bvid": "BV1ot411y7mU",
+              "url": "https://www.bilibili.com/video/BV1ot411y7mU",
+              "note": "零基础首选：例题梯度平缓，覆盖大纲核心公式与统计计算"
+            },
+            {
+              "kind": "search",
+              "title": "余丙森概率统计精讲：随机事件与概率",
+              "teacher": "余丙森",
+              "searchQuery": "余丙森 概率论 随机事件与概率 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E4%BD%99%E4%B8%99%E6%A3%AE%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E9%9A%8F%E6%9C%BA%E4%BA%8B%E4%BB%B6%E4%B8%8E%E6%A6%82%E7%8E%87%20%E8%80%83%E7%A0%94",
+              "note": "考研概率主流首选，数理统计与大题步骤规范透彻"
+            },
+            {
+              "kind": "search",
+              "title": "方浩概率建模精讲：随机事件与概率",
+              "teacher": "方浩",
+              "searchQuery": "方浩 概率论 随机事件与概率",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E9%9A%8F%E6%9C%BA%E4%BA%8B%E4%BB%B6%E4%B8%8E%E6%A6%82%E7%8E%87",
+              "note": "大白话拆解随机建模，善讲二维分布与数字特征"
+            }
+          ]
+        },
+        {
+          "id": "les-19-02",
+          "chapterId": "ch-19",
+          "order": 2,
+          "title": "条件概率、全概率公式、贝叶斯公式与独立性",
+          "subtitle": "用完备事件组画概率树秒杀全概率与贝叶斯，分清互不相容与相互独立",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-19-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "prob-event",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《概率论与数理统计》系统精讲（随机事件与概率）",
+              "teacher": "宋浩",
+              "bvid": "BV1ot411y7mU",
+              "url": "https://www.bilibili.com/video/BV1ot411y7mU",
+              "note": "零基础首选：例题梯度平缓，覆盖大纲核心公式与统计计算"
+            },
+            {
+              "kind": "bvid",
+              "bvid": "BV1R7411a76a",
+              "title": "3Blue1Brown《贝叶斯定理：改变观念的几何学》",
+              "teacher": "3Blue1Brown",
+              "url": "https://www.bilibili.com/video/BV1R7411a76a",
+              "note": "几何直觉启蒙：用面积比例一眼看穿条件概率与后验更新"
+            },
+            {
+              "kind": "search",
+              "title": "余丙森概率统计精讲：随机事件与概率",
+              "teacher": "余丙森",
+              "searchQuery": "余丙森 概率论 随机事件与概率 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E4%BD%99%E4%B8%99%E6%A3%AE%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E9%9A%8F%E6%9C%BA%E4%BA%8B%E4%BB%B6%E4%B8%8E%E6%A6%82%E7%8E%87%20%E8%80%83%E7%A0%94",
+              "note": "考研概率主流首选，数理统计与大题步骤规范透彻"
+            },
+            {
+              "kind": "search",
+              "title": "方浩概率建模精讲：随机事件与概率",
+              "teacher": "方浩",
+              "searchQuery": "方浩 概率论 随机事件与概率",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E9%9A%8F%E6%9C%BA%E4%BA%8B%E4%BB%B6%E4%B8%8E%E6%A6%82%E7%8E%87",
+              "note": "大白话拆解随机建模，善讲二维分布与数字特征"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-20",
+      "order": 20,
+      "courseSubject": "probability_stats",
+      "subject": "probability",
+      "title": "一维随机变量及其分布",
+      "subtitle": "分布函数、概率密度、考研八大分布与随机变量函数分布",
+      "examWeightNote": "概率统计全篇工具箱（约 5–10 分），八大分布必须滚瓜烂熟",
+      "math1Exclusive": false,
+      "overview": "掌握分布函数充要条件、离散分布律与连续密度函数性质，熟记八大核心分布（含正态标准化与指数无记忆性）及函数分布求法。",
+      "lessons": [
+        {
+          "id": "les-20-01",
+          "chapterId": "ch-20",
+          "order": 1,
+          "title": "分布函数、离散型分布律与连续型概率密度",
+          "subtitle": "牢记 F(x) 单调右连续与归一性，攻克混合型随机变量分段求概率",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 45,
+          "prerequisites": [
+            "les-19-01",
+            "les-05-02"
+          ],
+          "visualLabIds": [
+            "prob-dist"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "prob-1d",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《概率论与数理统计》系统精讲（一维随机变量及其分布）",
+              "teacher": "宋浩",
+              "bvid": "BV1ot411y7mU",
+              "url": "https://www.bilibili.com/video/BV1ot411y7mU",
+              "note": "零基础首选：例题梯度平缓，覆盖大纲核心公式与统计计算"
+            },
+            {
+              "kind": "search",
+              "title": "余丙森概率统计精讲：一维随机变量及其分布",
+              "teacher": "余丙森",
+              "searchQuery": "余丙森 概率论 一维随机变量及其分布 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E4%BD%99%E4%B8%99%E6%A3%AE%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E4%B8%80%E7%BB%B4%E9%9A%8F%E6%9C%BA%E5%8F%98%E9%87%8F%E5%8F%8A%E5%85%B6%E5%88%86%E5%B8%83%20%E8%80%83%E7%A0%94",
+              "note": "考研概率主流首选，数理统计与大题步骤规范透彻"
+            },
+            {
+              "kind": "search",
+              "title": "方浩概率建模精讲：一维随机变量及其分布",
+              "teacher": "方浩",
+              "searchQuery": "方浩 概率论 一维随机变量及其分布",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E4%B8%80%E7%BB%B4%E9%9A%8F%E6%9C%BA%E5%8F%98%E9%87%8F%E5%8F%8A%E5%85%B6%E5%88%86%E5%B8%83",
+              "note": "大白话拆解随机建模，善讲二维分布与数字特征"
+            }
+          ]
+        },
+        {
+          "id": "les-20-02",
+          "chapterId": "ch-20",
+          "order": 2,
+          "title": "考研八大核心分布与正态标准化",
+          "subtitle": "一眼识别二项/泊松/几何/均匀/指数/正态分布及对称标准化公式",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-20-01"
+          ],
+          "visualLabIds": [
+            "prob-dist"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "prob-1d",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《概率论与数理统计》系统精讲（一维随机变量及其分布）",
+              "teacher": "宋浩",
+              "bvid": "BV1ot411y7mU",
+              "url": "https://www.bilibili.com/video/BV1ot411y7mU",
+              "note": "零基础首选：例题梯度平缓，覆盖大纲核心公式与统计计算"
+            },
+            {
+              "kind": "search",
+              "title": "余丙森概率统计精讲：一维随机变量及其分布",
+              "teacher": "余丙森",
+              "searchQuery": "余丙森 概率论 一维随机变量及其分布 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E4%BD%99%E4%B8%99%E6%A3%AE%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E4%B8%80%E7%BB%B4%E9%9A%8F%E6%9C%BA%E5%8F%98%E9%87%8F%E5%8F%8A%E5%85%B6%E5%88%86%E5%B8%83%20%E8%80%83%E7%A0%94",
+              "note": "考研概率主流首选，数理统计与大题步骤规范透彻"
+            },
+            {
+              "kind": "search",
+              "title": "方浩概率建模精讲：一维随机变量及其分布",
+              "teacher": "方浩",
+              "searchQuery": "方浩 概率论 一维随机变量及其分布",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E4%B8%80%E7%BB%B4%E9%9A%8F%E6%9C%BA%E5%8F%98%E9%87%8F%E5%8F%8A%E5%85%B6%E5%88%86%E5%B8%83",
+              "note": "大白话拆解随机建模，善讲二维分布与数字特征"
+            }
+          ]
+        },
+        {
+          "id": "les-20-03",
+          "chapterId": "ch-20",
+          "order": 3,
+          "title": "一维随机变量函数的分布",
+          "subtitle": "精通万能分布函数法（画单调区间求反函数）与分段/非单调函数分布",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 45,
+          "prerequisites": [
+            "les-20-01",
+            "les-05-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "prob-1d",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《概率论与数理统计》系统精讲（一维随机变量及其分布）",
+              "teacher": "宋浩",
+              "bvid": "BV1ot411y7mU",
+              "url": "https://www.bilibili.com/video/BV1ot411y7mU",
+              "note": "零基础首选：例题梯度平缓，覆盖大纲核心公式与统计计算"
+            },
+            {
+              "kind": "search",
+              "title": "余丙森概率统计精讲：一维随机变量及其分布",
+              "teacher": "余丙森",
+              "searchQuery": "余丙森 概率论 一维随机变量及其分布 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E4%BD%99%E4%B8%99%E6%A3%AE%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E4%B8%80%E7%BB%B4%E9%9A%8F%E6%9C%BA%E5%8F%98%E9%87%8F%E5%8F%8A%E5%85%B6%E5%88%86%E5%B8%83%20%E8%80%83%E7%A0%94",
+              "note": "考研概率主流首选，数理统计与大题步骤规范透彻"
+            },
+            {
+              "kind": "search",
+              "title": "方浩概率建模精讲：一维随机变量及其分布",
+              "teacher": "方浩",
+              "searchQuery": "方浩 概率论 一维随机变量及其分布",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E4%B8%80%E7%BB%B4%E9%9A%8F%E6%9C%BA%E5%8F%98%E9%87%8F%E5%8F%8A%E5%85%B6%E5%88%86%E5%B8%83",
+              "note": "大白话拆解随机建模，善讲二维分布与数字特征"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-21",
+      "order": 21,
+      "courseSubject": "probability_stats",
+      "subject": "probability",
+      "title": "多维随机变量及其分布",
+      "subtitle": "二维联合/边缘/条件分布、独立性与卷积/最值函数分布",
+      "examWeightNote": "概率大题第一高频出题阵地（常占 10–12 分），重在画区域定积分限",
+      "math1Exclusive": false,
+      "overview": "熟练计算二维联合、边缘与条件分布，掌握独立性判定与二维正态性质，攻克 Z=X+Y 卷积、max/min 及混合型二维函数分布。",
+      "lessons": [
+        {
+          "id": "les-21-01",
+          "chapterId": "ch-21",
+          "order": 1,
+          "title": "二维联合分布、边缘分布与条件分布",
+          "subtitle": "熟练画二维支撑区域求边缘密度，掌握连续与离散混合条件分布",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 55,
+          "prerequisites": [
+            "les-20-01",
+            "les-09-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "prob-2d",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《概率论与数理统计》系统精讲（多维随机变量及其分布）",
+              "teacher": "宋浩",
+              "bvid": "BV1ot411y7mU",
+              "url": "https://www.bilibili.com/video/BV1ot411y7mU",
+              "note": "零基础首选：例题梯度平缓，覆盖大纲核心公式与统计计算"
+            },
+            {
+              "kind": "search",
+              "title": "余丙森概率统计精讲：多维随机变量及其分布",
+              "teacher": "余丙森",
+              "searchQuery": "余丙森 概率论 多维随机变量及其分布 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E4%BD%99%E4%B8%99%E6%A3%AE%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E5%A4%9A%E7%BB%B4%E9%9A%8F%E6%9C%BA%E5%8F%98%E9%87%8F%E5%8F%8A%E5%85%B6%E5%88%86%E5%B8%83%20%E8%80%83%E7%A0%94",
+              "note": "考研概率主流首选，数理统计与大题步骤规范透彻"
+            },
+            {
+              "kind": "search",
+              "title": "方浩概率建模精讲：多维随机变量及其分布",
+              "teacher": "方浩",
+              "searchQuery": "方浩 概率论 多维随机变量及其分布",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E5%A4%9A%E7%BB%B4%E9%9A%8F%E6%9C%BA%E5%8F%98%E9%87%8F%E5%8F%8A%E5%85%B6%E5%88%86%E5%B8%83",
+              "note": "大白话拆解随机建模，善讲二维分布与数字特征"
+            }
+          ]
+        },
+        {
+          "id": "les-21-02",
+          "chapterId": "ch-21",
+          "order": 2,
+          "title": "随机变量独立性判定与二维均匀/二维正态分布",
+          "subtitle": "熟记二维正态五参数含义：边缘正态、独立等价于 ρ=0 与线性组合仍正态",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-21-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "prob-2d",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《概率论与数理统计》系统精讲（多维随机变量及其分布）",
+              "teacher": "宋浩",
+              "bvid": "BV1ot411y7mU",
+              "url": "https://www.bilibili.com/video/BV1ot411y7mU",
+              "note": "零基础首选：例题梯度平缓，覆盖大纲核心公式与统计计算"
+            },
+            {
+              "kind": "search",
+              "title": "余丙森概率统计精讲：多维随机变量及其分布",
+              "teacher": "余丙森",
+              "searchQuery": "余丙森 概率论 多维随机变量及其分布 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E4%BD%99%E4%B8%99%E6%A3%AE%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E5%A4%9A%E7%BB%B4%E9%9A%8F%E6%9C%BA%E5%8F%98%E9%87%8F%E5%8F%8A%E5%85%B6%E5%88%86%E5%B8%83%20%E8%80%83%E7%A0%94",
+              "note": "考研概率主流首选，数理统计与大题步骤规范透彻"
+            },
+            {
+              "kind": "search",
+              "title": "方浩概率建模精讲：多维随机变量及其分布",
+              "teacher": "方浩",
+              "searchQuery": "方浩 概率论 多维随机变量及其分布",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E5%A4%9A%E7%BB%B4%E9%9A%8F%E6%9C%BA%E5%8F%98%E9%87%8F%E5%8F%8A%E5%85%B6%E5%88%86%E5%B8%83",
+              "note": "大白话拆解随机建模，善讲二维分布与数字特征"
+            }
+          ]
+        },
+        {
+          "id": "les-21-03",
+          "chapterId": "ch-21",
+          "order": 3,
+          "title": "两个随机变量函数的分布（卷积、最值与商积）",
+          "subtitle": "精通 Z=X+Y 卷积限确定、max(X,Y)/min(X,Y) 秒算公式与全概率分解法",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 55,
+          "prerequisites": [
+            "les-21-02",
+            "les-20-03"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "prob-2d",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《概率论与数理统计》系统精讲（多维随机变量及其分布）",
+              "teacher": "宋浩",
+              "bvid": "BV1ot411y7mU",
+              "url": "https://www.bilibili.com/video/BV1ot411y7mU",
+              "note": "零基础首选：例题梯度平缓，覆盖大纲核心公式与统计计算"
+            },
+            {
+              "kind": "search",
+              "title": "余丙森概率统计精讲：多维随机变量及其分布",
+              "teacher": "余丙森",
+              "searchQuery": "余丙森 概率论 多维随机变量及其分布 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E4%BD%99%E4%B8%99%E6%A3%AE%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E5%A4%9A%E7%BB%B4%E9%9A%8F%E6%9C%BA%E5%8F%98%E9%87%8F%E5%8F%8A%E5%85%B6%E5%88%86%E5%B8%83%20%E8%80%83%E7%A0%94",
+              "note": "考研概率主流首选，数理统计与大题步骤规范透彻"
+            },
+            {
+              "kind": "search",
+              "title": "方浩概率建模精讲：多维随机变量及其分布",
+              "teacher": "方浩",
+              "searchQuery": "方浩 概率论 多维随机变量及其分布",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E5%A4%9A%E7%BB%B4%E9%9A%8F%E6%9C%BA%E5%8F%98%E9%87%8F%E5%8F%8A%E5%85%B6%E5%88%86%E5%B8%83",
+              "note": "大白话拆解随机建模，善讲二维分布与数字特征"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-22",
+      "order": 22,
+      "courseSubject": "probability_stats",
+      "subject": "probability",
+      "title": "随机变量的数字特征",
+      "subtitle": "期望、方差、协方差与相关系数全套运算体系",
+      "examWeightNote": "贯穿选择、填空与大题的超高频核心（占 5–12 分）",
+      "math1Exclusive": false,
+      "overview": "掌握期望与方差的计算与分解技巧、八大分布数字特征速查、协方差双线性性以及“不相关 vs 独立”的深度辨析。",
+      "lessons": [
+        {
+          "id": "les-22-01",
+          "chapterId": "ch-22",
+          "order": 1,
+          "title": "数学期望、方差性质与常见分布数字特征",
+          "subtitle": "善用 E(g(X)) 无须先求分布、D(X)=E(X²)-[E(X)]² 与指示变量拆解法",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-20-02",
+            "les-21-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [
+            "prob-expect-var"
+          ],
+          "knowledgeNodeId": "prob-moments",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《概率论与数理统计》系统精讲（随机变量的数字特征）",
+              "teacher": "宋浩",
+              "bvid": "BV1ot411y7mU",
+              "url": "https://www.bilibili.com/video/BV1ot411y7mU",
+              "note": "零基础首选：例题梯度平缓，覆盖大纲核心公式与统计计算"
+            },
+            {
+              "kind": "search",
+              "title": "余丙森概率统计精讲：随机变量的数字特征",
+              "teacher": "余丙森",
+              "searchQuery": "余丙森 概率论 随机变量的数字特征 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E4%BD%99%E4%B8%99%E6%A3%AE%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E9%9A%8F%E6%9C%BA%E5%8F%98%E9%87%8F%E7%9A%84%E6%95%B0%E5%AD%97%E7%89%B9%E5%BE%81%20%E8%80%83%E7%A0%94",
+              "note": "考研概率主流首选，数理统计与大题步骤规范透彻"
+            },
+            {
+              "kind": "search",
+              "title": "方浩概率建模精讲：随机变量的数字特征",
+              "teacher": "方浩",
+              "searchQuery": "方浩 概率论 随机变量的数字特征",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E9%9A%8F%E6%9C%BA%E5%8F%98%E9%87%8F%E7%9A%84%E6%95%B0%E5%AD%97%E7%89%B9%E5%BE%81",
+              "note": "大白话拆解随机建模，善讲二维分布与数字特征"
+            }
+          ]
+        },
+        {
+          "id": "les-22-02",
+          "chapterId": "ch-22",
+          "order": 2,
+          "title": "协方差、相关系数与不相关 vs 独立性辨析",
+          "subtitle": "严防 D(aX+bY) 交叉项漏写 2abCov，牢记仅二维正态下不相关等价于独立",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 45,
+          "prerequisites": [
+            "les-22-01",
+            "les-21-02"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [
+            "prob-expect-var"
+          ],
+          "knowledgeNodeId": "prob-moments",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《概率论与数理统计》系统精讲（随机变量的数字特征）",
+              "teacher": "宋浩",
+              "bvid": "BV1ot411y7mU",
+              "url": "https://www.bilibili.com/video/BV1ot411y7mU",
+              "note": "零基础首选：例题梯度平缓，覆盖大纲核心公式与统计计算"
+            },
+            {
+              "kind": "search",
+              "title": "余丙森概率统计精讲：随机变量的数字特征",
+              "teacher": "余丙森",
+              "searchQuery": "余丙森 概率论 随机变量的数字特征 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E4%BD%99%E4%B8%99%E6%A3%AE%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E9%9A%8F%E6%9C%BA%E5%8F%98%E9%87%8F%E7%9A%84%E6%95%B0%E5%AD%97%E7%89%B9%E5%BE%81%20%E8%80%83%E7%A0%94",
+              "note": "考研概率主流首选，数理统计与大题步骤规范透彻"
+            },
+            {
+              "kind": "search",
+              "title": "方浩概率建模精讲：随机变量的数字特征",
+              "teacher": "方浩",
+              "searchQuery": "方浩 概率论 随机变量的数字特征",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E9%9A%8F%E6%9C%BA%E5%8F%98%E9%87%8F%E7%9A%84%E6%95%B0%E5%AD%97%E7%89%B9%E5%BE%81",
+              "note": "大白话拆解随机建模，善讲二维分布与数字特征"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-23",
+      "order": 23,
+      "courseSubject": "probability_stats",
+      "subject": "probability",
+      "title": "大数定律与中心极限定理",
+      "subtitle": "从频率稳定性到样本均值的渐近正态性",
+      "examWeightNote": "选填稳定得分点（约 5 分），概念清晰、计算套路明确",
+      "math1Exclusive": false,
+      "overview": "掌握切比雪夫不等式估界、三大数定律成立条件与依概率收敛，以及中心极限定理对大量独立同分布随机变量和的概率近似。",
+      "lessons": [
+        {
+          "id": "les-23-01",
+          "chapterId": "ch-23",
+          "order": 1,
+          "title": "切比雪夫不等式与三大数定律",
+          "subtitle": "分清切比雪夫/伯努利/辛钦大数定律的条件差异与依概率收敛计算",
+          "syllabusRequirement": "理解",
+          "examFreq": "A",
+          "math1Exclusive": false,
+          "estimatedMinutes": 40,
+          "prerequisites": [
+            "les-22-01"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "prob-clt",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《概率论与数理统计》系统精讲（大数定律与中心极限定理）",
+              "teacher": "宋浩",
+              "bvid": "BV1ot411y7mU",
+              "url": "https://www.bilibili.com/video/BV1ot411y7mU",
+              "note": "零基础首选：例题梯度平缓，覆盖大纲核心公式与统计计算"
+            },
+            {
+              "kind": "search",
+              "title": "余丙森概率统计精讲：大数定律与中心极限定理",
+              "teacher": "余丙森",
+              "searchQuery": "余丙森 概率论 大数定律与中心极限定理 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E4%BD%99%E4%B8%99%E6%A3%AE%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E5%A4%A7%E6%95%B0%E5%AE%9A%E5%BE%8B%E4%B8%8E%E4%B8%AD%E5%BF%83%E6%9E%81%E9%99%90%E5%AE%9A%E7%90%86%20%E8%80%83%E7%A0%94",
+              "note": "考研概率主流首选，数理统计与大题步骤规范透彻"
+            },
+            {
+              "kind": "search",
+              "title": "方浩概率建模精讲：大数定律与中心极限定理",
+              "teacher": "方浩",
+              "searchQuery": "方浩 概率论 大数定律与中心极限定理",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E5%A4%A7%E6%95%B0%E5%AE%9A%E5%BE%8B%E4%B8%8E%E4%B8%AD%E5%BF%83%E6%9E%81%E9%99%90%E5%AE%9A%E7%90%86",
+              "note": "大白话拆解随机建模，善讲二维分布与数字特征"
+            }
+          ]
+        },
+        {
+          "id": "les-23-02",
+          "chapterId": "ch-23",
+          "order": 2,
+          "title": "中心极限定理及概率近似计算",
+          "subtitle": "标准化样本和/样本均值查 Φ(z)，直观看到非正态总体均值如何趋于正态钟形曲线",
+          "syllabusRequirement": "掌握",
+          "examFreq": "A",
+          "math1Exclusive": false,
+          "estimatedMinutes": 45,
+          "prerequisites": [
+            "les-23-01",
+            "les-20-02"
+          ],
+          "visualLabIds": [
+            "prob-dist"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "prob-clt",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《概率论与数理统计》系统精讲（大数定律与中心极限定理）",
+              "teacher": "宋浩",
+              "bvid": "BV1ot411y7mU",
+              "url": "https://www.bilibili.com/video/BV1ot411y7mU",
+              "note": "零基础首选：例题梯度平缓，覆盖大纲核心公式与统计计算"
+            },
+            {
+              "kind": "search",
+              "title": "余丙森概率统计精讲：大数定律与中心极限定理",
+              "teacher": "余丙森",
+              "searchQuery": "余丙森 概率论 大数定律与中心极限定理 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E4%BD%99%E4%B8%99%E6%A3%AE%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E5%A4%A7%E6%95%B0%E5%AE%9A%E5%BE%8B%E4%B8%8E%E4%B8%AD%E5%BF%83%E6%9E%81%E9%99%90%E5%AE%9A%E7%90%86%20%E8%80%83%E7%A0%94",
+              "note": "考研概率主流首选，数理统计与大题步骤规范透彻"
+            },
+            {
+              "kind": "search",
+              "title": "方浩概率建模精讲：大数定律与中心极限定理",
+              "teacher": "方浩",
+              "searchQuery": "方浩 概率论 大数定律与中心极限定理",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E5%A4%A7%E6%95%B0%E5%AE%9A%E5%BE%8B%E4%B8%8E%E4%B8%AD%E5%BF%83%E6%9E%81%E9%99%90%E5%AE%9A%E7%90%86",
+              "note": "大白话拆解随机建模，善讲二维分布与数字特征"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-24",
+      "order": 24,
+      "courseSubject": "probability_stats",
+      "subject": "probability",
+      "title": "数理统计的基本概念与抽样分布",
+      "subtitle": "样本统计量、χ² / t / F 三大抽样分布与正态总体核心定理",
+      "examWeightNote": "选填超高频必考点（5–10 分），区间估计与假设检验的直接底座",
+      "math1Exclusive": false,
+      "overview": "熟练构造卡方、t、F 三大抽样分布（牢记独立性与自由度！），掌握单/双正态总体样本均值与样本方差的四大抽样分布定理。",
+      "lessons": [
+        {
+          "id": "les-24-01",
+          "chapterId": "ch-24",
+          "order": 1,
+          "title": "统计量概念与 χ²、t、F 三大抽样分布",
+          "subtitle": "背牢三大分布的构造定义、自由度、期望方差与上 α 分位数对称性",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-22-01",
+            "les-20-02"
+          ],
+          "visualLabIds": [
+            "prob-dist"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "prob-stat-est",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《概率论与数理统计》系统精讲（数理统计的基本概念与抽样分布）",
+              "teacher": "宋浩",
+              "bvid": "BV1ot411y7mU",
+              "url": "https://www.bilibili.com/video/BV1ot411y7mU",
+              "note": "零基础首选：例题梯度平缓，覆盖大纲核心公式与统计计算"
+            },
+            {
+              "kind": "search",
+              "title": "余丙森概率统计精讲：数理统计的基本概念与抽样分布",
+              "teacher": "余丙森",
+              "searchQuery": "余丙森 概率论 数理统计的基本概念与抽样分布 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E4%BD%99%E4%B8%99%E6%A3%AE%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E6%95%B0%E7%90%86%E7%BB%9F%E8%AE%A1%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%8A%BD%E6%A0%B7%E5%88%86%E5%B8%83%20%E8%80%83%E7%A0%94",
+              "note": "考研概率主流首选，数理统计与大题步骤规范透彻"
+            },
+            {
+              "kind": "search",
+              "title": "方浩概率建模精讲：数理统计的基本概念与抽样分布",
+              "teacher": "方浩",
+              "searchQuery": "方浩 概率论 数理统计的基本概念与抽样分布",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E6%95%B0%E7%90%86%E7%BB%9F%E8%AE%A1%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%8A%BD%E6%A0%B7%E5%88%86%E5%B8%83",
+              "note": "大白话拆解随机建模，善讲二维分布与数字特征"
+            }
+          ]
+        },
+        {
+          "id": "les-24-02",
+          "chapterId": "ch-24",
+          "order": 2,
+          "title": "正态总体抽样分布定理与分位数",
+          "subtitle": "精通样本均值与样本方差独立性、(n-1)S²/σ²~χ²(n-1) 及混合统计量识别",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 50,
+          "prerequisites": [
+            "les-24-01"
+          ],
+          "visualLabIds": [
+            "prob-dist"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "prob-stat-est",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《概率论与数理统计》系统精讲（数理统计的基本概念与抽样分布）",
+              "teacher": "宋浩",
+              "bvid": "BV1ot411y7mU",
+              "url": "https://www.bilibili.com/video/BV1ot411y7mU",
+              "note": "零基础首选：例题梯度平缓，覆盖大纲核心公式与统计计算"
+            },
+            {
+              "kind": "search",
+              "title": "余丙森概率统计精讲：数理统计的基本概念与抽样分布",
+              "teacher": "余丙森",
+              "searchQuery": "余丙森 概率论 数理统计的基本概念与抽样分布 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E4%BD%99%E4%B8%99%E6%A3%AE%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E6%95%B0%E7%90%86%E7%BB%9F%E8%AE%A1%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%8A%BD%E6%A0%B7%E5%88%86%E5%B8%83%20%E8%80%83%E7%A0%94",
+              "note": "考研概率主流首选，数理统计与大题步骤规范透彻"
+            },
+            {
+              "kind": "search",
+              "title": "方浩概率建模精讲：数理统计的基本概念与抽样分布",
+              "teacher": "方浩",
+              "searchQuery": "方浩 概率论 数理统计的基本概念与抽样分布",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E6%95%B0%E7%90%86%E7%BB%9F%E8%AE%A1%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%8A%BD%E6%A0%B7%E5%88%86%E5%B8%83",
+              "note": "大白话拆解随机建模，善讲二维分布与数字特征"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-25",
+      "order": 25,
+      "courseSubject": "probability_stats",
+      "subject": "probability",
+      "title": "参数估计与假设检验",
+      "subtitle": "矩估计、极大似然估计（MLE）与数一专属区间估计/假设检验",
+      "examWeightNote": "数理统计压轴大题核心（10–12 分）；区间估计与假设检验为数一专属",
+      "math1Exclusive": false,
+      "overview": "练熟矩估计与极大似然估计（含边界极值情形）、无偏性/有效性/一致性验证，以及数一专属正态总体置信区间与显著性假设检验。",
+      "lessons": [
+        {
+          "id": "les-25-01",
+          "chapterId": "ch-25",
+          "order": 1,
+          "title": "矩估计、极大似然估计（MLE）与估计量评选标准",
+          "subtitle": "精通似然函数取对数求驻点与单调边界取极值，熟练检验无偏性与方差比较",
+          "syllabusRequirement": "掌握",
+          "examFreq": "S",
+          "math1Exclusive": false,
+          "estimatedMinutes": 55,
+          "prerequisites": [
+            "les-24-02",
+            "les-03-03"
+          ],
+          "visualLabIds": [],
+          "generatorIds": [],
+          "knowledgeNodeId": "prob-stat-est",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《概率论与数理统计》系统精讲（参数估计与假设检验）",
+              "teacher": "宋浩",
+              "bvid": "BV1ot411y7mU",
+              "url": "https://www.bilibili.com/video/BV1ot411y7mU",
+              "note": "零基础首选：例题梯度平缓，覆盖大纲核心公式与统计计算"
+            },
+            {
+              "kind": "search",
+              "title": "余丙森概率统计精讲：参数估计与假设检验",
+              "teacher": "余丙森",
+              "searchQuery": "余丙森 概率论 参数估计与假设检验 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E4%BD%99%E4%B8%99%E6%A3%AE%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E5%8F%82%E6%95%B0%E4%BC%B0%E8%AE%A1%E4%B8%8E%E5%81%87%E8%AE%BE%E6%A3%80%E9%AA%8C%20%E8%80%83%E7%A0%94",
+              "note": "考研概率主流首选，数理统计与大题步骤规范透彻"
+            },
+            {
+              "kind": "search",
+              "title": "方浩概率建模精讲：参数估计与假设检验",
+              "teacher": "方浩",
+              "searchQuery": "方浩 概率论 参数估计与假设检验",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E5%8F%82%E6%95%B0%E4%BC%B0%E8%AE%A1%E4%B8%8E%E5%81%87%E8%AE%BE%E6%A3%80%E9%AA%8C",
+              "note": "大白话拆解随机建模，善讲二维分布与数字特征"
+            }
+          ]
+        },
+        {
+          "id": "les-25-02",
+          "chapterId": "ch-25",
+          "order": 2,
+          "title": "区间估计与显著性假设检验（数一专属）",
+          "subtitle": "用枢轴量法统一记忆单/双正态置信区间与 U/t/χ² 检验拒绝域，分清两类错误",
+          "syllabusRequirement": "理解",
+          "examFreq": "A",
+          "math1Exclusive": true,
+          "estimatedMinutes": 55,
+          "prerequisites": [
+            "les-24-02",
+            "les-25-01"
+          ],
+          "visualLabIds": [
+            "prob-dist"
+          ],
+          "generatorIds": [],
+          "knowledgeNodeId": "prob-stat-est",
+          "videoRefs": [
+            {
+              "kind": "bvid",
+              "title": "宋浩《概率论与数理统计》系统精讲（参数估计与假设检验）",
+              "teacher": "宋浩",
+              "bvid": "BV1ot411y7mU",
+              "url": "https://www.bilibili.com/video/BV1ot411y7mU",
+              "note": "零基础首选：例题梯度平缓，覆盖大纲核心公式与统计计算"
+            },
+            {
+              "kind": "search",
+              "title": "余丙森概率统计精讲：参数估计与假设检验",
+              "teacher": "余丙森",
+              "searchQuery": "余丙森 概率论 参数估计与假设检验 考研",
+              "url": "https://search.bilibili.com/all?keyword=%E4%BD%99%E4%B8%99%E6%A3%AE%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E5%8F%82%E6%95%B0%E4%BC%B0%E8%AE%A1%E4%B8%8E%E5%81%87%E8%AE%BE%E6%A3%80%E9%AA%8C%20%E8%80%83%E7%A0%94",
+              "note": "考研概率主流首选，数理统计与大题步骤规范透彻"
+            },
+            {
+              "kind": "search",
+              "title": "方浩概率建模精讲：参数估计与假设检验",
+              "teacher": "方浩",
+              "searchQuery": "方浩 概率论 参数估计与假设检验",
+              "url": "https://search.bilibili.com/all?keyword=%E6%96%B9%E6%B5%A9%20%E6%A6%82%E7%8E%87%E8%AE%BA%20%E5%8F%82%E6%95%B0%E4%BC%B0%E8%AE%A1%E4%B8%8E%E5%81%87%E8%AE%BE%E6%A3%80%E9%AA%8C",
+              "note": "大白话拆解随机建模，善讲二维分布与数字特征"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "teachers": [
+    {
+      "id": "wuzhongxiang",
+      "name": "武忠祥",
+      "subject": "calculus",
+      "styleTag": "稳健题型派（主流首选）",
+      "description": "条理极清晰，紧扣真题题型与易错点，基础与强化衔接极顺滑",
+      "searchTemplate": "武忠祥 高数 {chapterTitle} 考研"
+    },
+    {
+      "id": "zhangyu",
+      "name": "张宇",
+      "subject": "calculus",
+      "styleTag": "直观概念拔高派",
+      "description": "善于讲清几何背景与概念本质，适合冲击 125+ 高分的思维拔高",
+      "searchTemplate": "张宇 考研高数 {chapterTitle}"
+    },
+    {
+      "id": "tangjiafeng",
+      "name": "汤家凤",
+      "subject": "calculus",
+      "styleTag": "地毯式零基础计算派",
+      "description": "计算过程步步手写展开，极适合零基础补齐微积分演算基本功",
+      "searchTemplate": "汤家凤 高数基础 {chapterTitle}"
+    },
+    {
+      "id": "songhao",
+      "name": "宋浩",
+      "subject": "calculus",
+      "styleTag": "大学教材系统精讲",
+      "description": "B站 2 亿播放同济版教材精讲（BV1Eb411u7Fw），最适合从零系统打底",
+      "searchTemplate": "宋浩 高等数学 {chapterTitle}"
+    },
+    {
+      "id": "liyongle",
+      "name": "李永乐",
+      "subject": "linear",
+      "styleTag": "线代权威首选",
+      "description": "把行列式、矩阵、秩、方程组与特征值串成一张网，应试提分极稳",
+      "searchTemplate": "李永乐 线性代数 {chapterTitle} 考研"
+    },
+    {
+      "id": "fanghao",
+      "name": "方浩",
+      "subject": "linear",
+      "styleTag": "几何整体结构派",
+      "description": "善于从线性空间与几何映射讲透抽象概念，解题思路轻巧",
+      "searchTemplate": "方浩 线性代数 {chapterTitle}"
+    },
+    {
+      "id": "songhao",
+      "name": "宋浩",
+      "subject": "linear",
+      "styleTag": "教材精讲零基础打底",
+      "description": "B站经典线代公开课（BV1aW411Q7x1），节奏友好、零基础无痛入门",
+      "searchTemplate": "宋浩 线性代数 {chapterTitle}"
+    },
+    {
+      "id": "yubingsen",
+      "name": "余丙森",
+      "subject": "probability",
+      "styleTag": "数一统计透彻（主流首选）",
+      "description": "讲透二维分布、三大抽样分布、MLE 与假设检验，规范度极高",
+      "searchTemplate": "余丙森 概率论 {chapterTitle} 考研"
+    },
+    {
+      "id": "fanghao",
+      "name": "方浩",
+      "subject": "probability",
+      "styleTag": "大白话建模派",
+      "description": "直觉拆解贝叶斯、卷积与数字特征，化繁为简",
+      "searchTemplate": "方浩 概率论 {chapterTitle}"
+    },
+    {
+      "id": "songhao",
+      "name": "宋浩",
+      "subject": "probability",
+      "styleTag": "教材系统精讲",
+      "description": "B站概率统计经典公开课（BV1ot411y7mU），从零平滑构建完整框架",
+      "searchTemplate": "宋浩 概率论与数理统计 {chapterTitle}"
+    }
+  ],
+  "examTimePlan": [
+    {
+      "section": "选择题（第 1–10 题）",
+      "questions": "10 题 × 5 分（高数 4 / 线代 3 / 概率 3）",
+      "points": 50,
+      "minutes": 45,
+      "tactic": "善用特值法、反例法、几何对称性与量纲排除；单题超 5 分钟立即标记跳过，绝不纠缠"
+    },
+    {
+      "section": "填空题（第 11–16 题）",
+      "questions": "6 题 × 5 分（高数 4 / 线代 1 / 概率 1）",
+      "points": 30,
+      "minutes": 25,
+      "tactic": "核心考查计算准确度与二级结论，草稿纸分区标号书写，算完立刻代入特值或奇偶性验算"
+    },
+    {
+      "section": "高等数学解答题（第 17–20 题）",
+      "questions": "4 题共 46 分（常考微积分/微分方程/多元极值/线面积分/级数/中值证明）",
+      "points": 46,
+      "minutes": 60,
+      "tactic": "先稳拿计算型大题（重积分、微分方程、级数、线面积分），证明题至少写出辅助函数与定理前提抢步骤分"
+    },
+    {
+      "section": "线性代数解答题（第 21 题）",
+      "questions": "1 题 × 12 分（常考方程组/特征值对角化/二次型）",
+      "points": 12,
+      "minutes": 20,
+      "tactic": "线代大题套路最稳定，第一问通常送分；正交化与特征值求完务必检验迹、行列式与正交内积"
+    },
+    {
+      "section": "概率统计解答题（第 22 题）",
+      "questions": "1 题 × 12 分（常考二维函数分布/数字特征/矩估计与 MLE）",
+      "points": 12,
+      "minutes": 20,
+      "tactic": "画清支撑区域定积分限，写明联合密度与独立性依据；MLE 别忘检验边界极值与无偏性"
+    },
+    {
+      "section": "全卷复查与答题卡核对",
+      "questions": "核对选填涂卡、负号系数与标记难题回攻",
+      "points": 0,
+      "minutes": 10,
+      "tactic": "优先检查填空题符号、常数项与条件遗漏，绝不在最后 3 分钟推翻未经严格验算的选择题"
+    }
+  ]
+}

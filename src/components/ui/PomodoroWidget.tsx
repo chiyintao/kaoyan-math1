@@ -50,7 +50,7 @@ export function PomodoroWidget({ compact = false, className = '' }: PomodoroWidg
             setPhase('break');
             return settings.breakMinutes * 60;
           }
-          showToast('休息结束，继续冲刺深大数一', 'info');
+          showToast('休息结束，继续专心攻克数学一！', 'info');
           setPhase('focus');
           return settings.pomodoroMinutes * 60;
         }

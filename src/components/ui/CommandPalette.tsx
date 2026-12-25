@@ -2,40 +2,45 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowRight,
-  Compass,
+  BookOpen,
+  FileText,
   GraduationCap,
-  LineChart,
   NotebookPen,
   PenTool,
+  RotateCcw,
   Search,
-  ShieldAlert,
   Sigma,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { MathTex, RichMathText } from '@/components/math/MathTex';
-import { SubjectBadge } from '@/components/ui/primitives';
+import { ExclusiveBadge, SubjectBadge } from '@/components/ui/primitives';
 import { useMathStore } from '@/stores/useMathStore';
 import type { MathSubject } from '@/types';
 
 interface PaletteResult {
   id: string;
-  kind: 'command' | 'formula' | 'method' | 'pitfall';
+  kind: 'command' | 'lesson' | 'formula';
   title: string;
   subtitle: string;
   subject?: MathSubject;
+  math1Exclusive?: boolean;
   previewLatex?: string;
   run: () => void;
 }
 
 /**
- * Global `Ctrl+K` / `Cmd+K` Command Palette & instant KaTeX formula/method/pitfall search.
+ * Global `Ctrl+K` / `Cmd+K` Command Palette & instant search across all 70 lessons,
+ * loaded Handbook formulas/theorems, and workspace controls.
  */
 export function CommandPalette(): React.ReactElement | null {
-  const formulas = useMathStore((s) => s.formulas);
-  const methods = useMathStore((s) => s.methods);
-  const pitfalls = useMathStore((s) => s.pitfalls);
+  const manifest = useMathStore((s) => s.manifest);
+  const loadedCourses = useMathStore((s) => s.loadedCourses);
   const navigate = useMathStore((s) => s.navigate);
+  const openLesson = useMathStore((s) => s.openLesson);
+  const setRightPaneMode = useMathStore((s) => s.setRightPaneMode);
+  const rightPaneMode = useMathStore((s) => s.rightPaneMode);
+  const getHandbookFormulas = useMathStore((s) => s.getHandbookFormulas);
+  const ensureAllCoursesLoaded = useMathStore((s) => s.ensureAllCoursesLoaded);
 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -65,70 +70,104 @@ export function CommandPalette(): React.ReactElement | null {
     if (open) {
       setQuery('');
       setSelectedIdx(0);
+      // Warm remaining course JSONs silently so formula search covers the whole textbook
+      void ensureAllCoursesLoaded();
       window.setTimeout(() => inputRef.current?.focus(), 20);
     }
-  }, [open]);
+  }, [open, ensureAllCoursesLoaded]);
+
+  const formulas = useMemo(
+    () => getHandbookFormulas(),
+    [getHandbookFormulas, loadedCourses, manifest],
+  );
+
+  const allLessons = useMemo(() => {
+    if (!manifest) return [];
+    const list: Array<{
+      id: string;
+      title: string;
+      subtitle: string;
+      chapterTitle: string;
+      subject: MathSubject;
+      math1Exclusive: boolean;
+      orderLabel: string;
+    }> = [];
+    for (const ch of manifest.chapters) {
+      for (const les of ch.lessons) {
+        list.push({
+          id: les.id,
+          title: les.title,
+          subtitle: les.subtitle,
+          chapterTitle: `第 ${ch.order} 章 · ${ch.title}`,
+          subject: ch.subject,
+          math1Exclusive: les.math1Exclusive,
+          orderLabel: `${ch.order}.${les.order}`,
+        });
+      }
+    }
+    return list;
+  }, [manifest]);
 
   const results = useMemo<PaletteResult[]>(() => {
     const close = (): void => setOpen(false);
     const commands: PaletteResult[] = [
       {
-        id: 'cmd-icebreak',
-        kind: 'command',
-        title: '3 分钟破冰 · 先背 5 条核心公式',
-        subtitle: '从 S 级真题必考结论开启轻松微回合',
-        run: () => {
-          navigate('formulas', { deck: 'tier-s', sessionLimit: 5 });
-          close();
-        },
-      },
-      {
         id: 'cmd-scratchpad',
         kind: 'command',
-        title: '打开演算草稿纸（D）',
-        subtitle: '支持鼠标 / 触控 / Apple Pencil 自由推导',
+        title: rightPaneMode === 'scratchpad' ? '收起分屏草稿纸（D）' : '打开分屏草稿纸（D）',
+        subtitle: '桌面/iPad 右侧并排手写演算，不遮挡题干与推导',
         run: () => {
-          close();
-          window.dispatchEvent(new CustomEvent('kaoyanmath:open-scratchpad'));
-        },
-      },
-      {
-        id: 'cmd-szu',
-        kind: 'command',
-        title: '深大数一备考路线与 180 分钟考场配速器',
-        subtitle: '查看深圳大学热门学院参考与 105/120/135 分档规划',
-        run: () => {
-          navigate('szu');
+          setRightPaneMode(rightPaneMode === 'scratchpad' ? 'closed' : 'scratchpad');
           close();
         },
       },
       {
-        id: 'cmd-visuals',
+        id: 'cmd-notes',
         kind: 'command',
-        title: '打开交互式可视化实验室',
-        subtitle: '泰勒展开 · 黎曼和 · 矩阵特征向量 · 概率分布尾概率',
+        title: '打开本节 Markdown + LaTeX 笔记',
+        subtitle: '在右侧分屏实时记录个人心得与易错点',
         run: () => {
-          navigate('visuals');
+          setRightPaneMode('notes');
           close();
         },
       },
       {
-        id: 'cmd-mistakes',
+        id: 'cmd-practice',
         kind: 'command',
-        title: '专攻错题攻坚本',
-        subtitle: '直达未攻克错题与错因复盘',
+        title: '进入专项刷题 · 12 类无限计算训练营',
+        subtitle: '按章节组卷、盲刷混测与 180 分钟真题配速',
         run: () => {
-          navigate('drill');
+          navigate('practice', { practiceTab: 'infinite' });
           close();
         },
       },
       {
-        id: 'cmd-pitfalls',
+        id: 'cmd-review',
         kind: 'command',
-        title: '概念陷阱真假闪电战',
-        subtitle: '反例秒杀高数 / 线代 / 概率高频易错概念',
+        title: '进入错题复盘中心（FSRS 重做调度）',
+        subtitle: '重做待复习错题、管理薄弱定理与录入纸质错题',
         run: () => {
-          navigate('pitfalls');
+          navigate('review', { reviewTab: 'mistakes' });
+          close();
+        },
+      },
+      {
+        id: 'cmd-handbook',
+        kind: 'command',
+        title: '打开公式手册与前置知识图谱',
+        subtitle: '检索全部定理公式并一键跳回原精讲教室看推导',
+        run: () => {
+          navigate('handbook');
+          close();
+        },
+      },
+      {
+        id: 'cmd-curriculum',
+        kind: 'command',
+        title: '回到 25 章课程大纲',
+        subtitle: '按高数上 → 高数下 → 线代 → 概率顺序推进',
+        run: () => {
+          navigate('curriculum');
           close();
         },
       },
@@ -137,91 +176,69 @@ export function CommandPalette(): React.ReactElement | null {
     const q = query.trim().toLowerCase();
     if (!q) {
       return [
-        ...commands,
-        ...formulas.slice(0, 5).map((f) => ({
-          id: `f-${f.id}`,
-          kind: 'formula' as const,
-          title: f.title,
-          subtitle: f.chapter,
-          subject: f.subject,
-          previewLatex: f.answerLatex,
+        ...commands.slice(0, 4),
+        ...allLessons.slice(0, 6).map((l) => ({
+          id: `les-${l.id}`,
+          kind: 'lesson' as const,
+          title: `${l.orderLabel} ${l.title}`,
+          subtitle: l.chapterTitle,
+          subject: l.subject,
+          math1Exclusive: l.math1Exclusive,
           run: () => {
-            navigate('explorer', { focusItemId: f.id });
+            void openLesson(l.id);
             close();
           },
         })),
       ];
     }
 
-    const matchedCmds = commands.filter(
-      (c) => c.title.toLowerCase().includes(q) || c.subtitle.toLowerCase().includes(q),
-    );
+    const tokens = q.split(/\s+/).filter(Boolean);
+    const matchAll = (haystack: string): boolean => {
+      const h = haystack.toLowerCase();
+      return tokens.every((t) => h.includes(t));
+    };
+
+    const matchedCmds = commands.filter((c) => matchAll(`${c.title} ${c.subtitle}`));
+
+    const matchedLessons = allLessons
+      .filter((l) => matchAll(`${l.orderLabel} ${l.title} ${l.subtitle} ${l.chapterTitle} ${l.id}`))
+      .slice(0, 10)
+      .map((l) => ({
+        id: `les-${l.id}`,
+        kind: 'lesson' as const,
+        title: `${l.orderLabel} ${l.title}`,
+        subtitle: `${l.chapterTitle} · ${l.subtitle}`,
+        subject: l.subject,
+        math1Exclusive: l.math1Exclusive,
+        run: () => {
+          void openLesson(l.id);
+          close();
+        },
+      }));
 
     const matchedFormulas = formulas
-      .filter(
-        (f) =>
-          f.title.toLowerCase().includes(q) ||
-          f.chapter.toLowerCase().includes(q) ||
-          f.tags.some((t) => t.toLowerCase().includes(q)) ||
-          f.intuition.toLowerCase().includes(q) ||
-          f.answerLatex.toLowerCase().includes(q),
+      .filter((f) =>
+        matchAll(
+          `${f.title} ${f.chapterTitle} ${f.lessonTitle} ${f.latex} ${f.intuition} ${f.conditions.join(' ')}`,
+        ),
       )
-      .slice(0, 8)
+      .slice(0, 10)
       .map((f) => ({
         id: `f-${f.id}`,
         kind: 'formula' as const,
         title: f.title,
-        subtitle: f.chapter,
+        subtitle: `${f.chapterTitle} › ${f.lessonTitle}`,
         subject: f.subject,
-        previewLatex: f.answerLatex,
+        math1Exclusive: f.math1Exclusive,
+        previewLatex: f.latex,
         run: () => {
-          navigate('explorer', { focusItemId: f.id });
+          void openLesson(f.lessonId, { conceptId: f.id, section: 'concepts' });
           close();
         },
       }));
 
-    const matchedMethods = methods
-      .filter(
-        (m) =>
-          m.title.toLowerCase().includes(q) ||
-          m.chapter.toLowerCase().includes(q) ||
-          m.tags.some((t) => t.toLowerCase().includes(q)),
-      )
-      .slice(0, 5)
-      .map((m) => ({
-        id: `m-${m.id}`,
-        kind: 'method' as const,
-        title: m.title,
-        subtitle: `母题套路 · ${m.chapter}`,
-        subject: m.subject,
-        run: () => {
-          navigate('methods', { focusItemId: m.id });
-          close();
-        },
-      }));
-
-    const matchedPitfalls = pitfalls
-      .filter(
-        (p) =>
-          p.title.toLowerCase().includes(q) ||
-          p.chapter.toLowerCase().includes(q) ||
-          p.statement.toLowerCase().includes(q),
-      )
-      .slice(0, 5)
-      .map((p) => ({
-        id: `p-${p.id}`,
-        kind: 'pitfall' as const,
-        title: p.title,
-        subtitle: `概念排雷 · ${p.chapter}`,
-        subject: p.subject,
-        run: () => {
-          navigate('explorer', { focusItemId: p.id });
-          close();
-        },
-      }));
-
-    return [...matchedCmds, ...matchedFormulas, ...matchedMethods, ...matchedPitfalls];
-  }, [query, formulas, methods, pitfalls, navigate]);
+    return [...matchedLessons, ...matchedFormulas, ...matchedCmds];
+  }, [query, allLessons, formulas, navigate, openLesson, setRightPaneMode, rightPaneMode]);
 
   useEffect(() => {
     setSelectedIdx(0);
@@ -244,24 +261,24 @@ export function CommandPalette(): React.ReactElement | null {
 
   const renderIcon = (item: PaletteResult): React.ReactElement => {
     if (item.id === 'cmd-scratchpad') return <NotebookPen className="h-4 w-4 text-accent" />;
-    if (item.id === 'cmd-szu') return <GraduationCap className="h-4 w-4 text-vermilion" />;
-    if (item.id === 'cmd-visuals') return <LineChart className="h-4 w-4 text-emerald-ink" />;
-    if (item.id === 'cmd-icebreak') return <Sparkles className="h-4 w-4 text-amber-ink" />;
-    if (item.id === 'cmd-mistakes') return <PenTool className="h-4 w-4 text-vermilion" />;
-    if (item.kind === 'formula') return <Sigma className="h-4 w-4 text-accent" />;
-    if (item.kind === 'method') return <Compass className="h-4 w-4 text-emerald-ink" />;
-    return <ShieldAlert className="h-4 w-4 text-amber-ink" />;
+    if (item.id === 'cmd-notes') return <FileText className="h-4 w-4 text-emerald-ink" />;
+    if (item.id === 'cmd-practice') return <PenTool className="h-4 w-4 text-vermilion" />;
+    if (item.id === 'cmd-review') return <RotateCcw className="h-4 w-4 text-amber-ink" />;
+    if (item.id === 'cmd-handbook') return <BookOpen className="h-4 w-4 text-accent" />;
+    if (item.kind === 'lesson') return <GraduationCap className="h-4 w-4 text-accent" />;
+    if (item.kind === 'formula') return <Sigma className="h-4 w-4 text-emerald-ink" />;
+    return <ArrowRight className="h-4 w-4 text-ink-muted" />;
   };
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 px-4 pt-[12vh] backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 px-4 pt-[10vh] backdrop-blur-[2px]"
       onClick={() => setOpen(false)}
     >
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="快捷指令与公式检索"
+        aria-label="快捷搜索课程与公式"
         className="w-full max-w-2xl overflow-hidden rounded-3xl ky-card-elevated animate-pop-in"
         onClick={(e) => e.stopPropagation()}
       >
@@ -274,7 +291,7 @@ export function CommandPalette(): React.ReactElement | null {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleInputKeyDown}
-            placeholder="搜索泰勒、格林、特征值、中心极限定理，或输入指令…"
+            placeholder="搜索课程节名、泰勒、格林、斯托克斯、特征值、贝叶斯…"
             className="flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted sm:text-base"
           />
           {query && (
@@ -297,10 +314,10 @@ export function CommandPalette(): React.ReactElement | null {
         </div>
 
         {/* Results */}
-        <div className="max-h-[60vh] overflow-y-auto p-2">
+        <div className="max-h-[62vh] overflow-y-auto p-2">
           {results.length === 0 ? (
             <div className="px-4 py-10 text-center text-sm text-ink-muted">
-              未找到与「{query}」匹配的公式、母题或指令
+              未找到与「{query}」匹配的课程、公式或快捷指令
             </div>
           ) : (
             results.map((item, idx) => {
@@ -323,18 +340,19 @@ export function CommandPalette(): React.ReactElement | null {
                       {renderIcon(item)}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span className="truncate text-sm font-medium text-ink">
                           <RichMathText text={item.title} />
                         </span>
                         {item.subject && <SubjectBadge subject={item.subject} />}
+                        {item.math1Exclusive && <ExclusiveBadge />}
                       </div>
                       <div className="truncate text-xs text-ink-muted">{item.subtitle}</div>
                     </div>
                   </div>
 
                   {item.previewLatex ? (
-                    <div className="hidden max-w-[200px] overflow-hidden text-xs text-ink-secondary sm:block">
+                    <div className="hidden max-w-[190px] overflow-hidden text-xs text-ink-secondary sm:block">
                       <MathTex tex={item.previewLatex} />
                     </div>
                   ) : (
@@ -353,7 +371,9 @@ export function CommandPalette(): React.ReactElement | null {
             <span>Enter 跳转</span>
             <span>Esc 关闭</span>
           </div>
-          <span className="font-mono-tech">共索引 {formulas.length} 公式 · {methods.length} 母题 · {pitfalls.length} 排雷</span>
+          <span className="font-mono-tech">
+            {allLessons.length} 节课程 · {formulas.length} 条公式定理
+          </span>
         </div>
       </div>
     </div>,

@@ -1,69 +1,59 @@
 import { create } from 'zustand';
 import { soundEngine } from '@/audio/soundEngine';
-import { dbService, getLocalDateKey, sanitizeSettings } from '@/db/database';
-import { corpusLoader } from '@/engine/corpusLoader';
-import { filterFormulasByDeck, fsrsEngine } from '@/engine/fsrsEngine';
+import {
+  createEmptyDailyStats,
+  createEmptyLessonProgress,
+  dbService,
+  getLocalDateKey,
+  sanitizeSettings,
+} from '@/db/database';
+import {
+  corpusLoader,
+  COURSE_SUBJECT_ORDER,
+  parseBilibiliInput,
+} from '@/engine/corpusLoader';
+import { fsrsEngine } from '@/engine/fsrsEngine';
+import {
+  computeKnowledgeGraphStatus,
+  computeLessonMasteryStatus,
+  propagateLessonFireCredit,
+} from '@/engine/knowledgeGraph';
 import {
   DEFAULT_USER_SETTINGS,
-  type AchievementBadge,
   type AnkiExportScope,
   type AppRoute,
   type BackupImportMode,
   type BackupPayload,
-  type BookmarkEntry,
-  type BookmarkItemType,
-  type CelebrationEvent,
-  type ConfidenceLevel,
+  type CourseProgressSummary,
+  type CourseSubject,
+  type CurriculumManifest,
   type DailyStats,
-  type DeckId,
-  type DrillQuestion,
   type EffectiveStreakInfo,
-  type ExamQuotaRecommendation,
+  type ErrorCause,
+  type ExamPaperRecord,
   type ForecastDay,
-  type ForgettingCurvePoint,
-  type FormulaCard,
-  type FormulaProgress,
+  type GeneratorId,
+  type HandbookFormula,
+  type KnowledgeNodeStatus,
+  type LessonNote,
+  type LessonProgress,
+  type LessonVideoBinding,
   type MathStore,
   type MathSubject,
-  type MethodPlaybook,
-  type MistakeItemType,
-  type MistakeReason,
   type MistakeRecord,
   type NavigationOptions,
-  type PacePreset,
-  type PendingSessionConfig,
-  type PitfallTrap,
   type ReviewLogEntry,
+  type ReviewQueueSummary,
   type ReviewRating,
-  type StudyMode,
-  type StudyQueueSummary,
+  type RightPaneMode,
   type SubjectMasterySummary,
-  type UndoReviewSnapshot,
   type UserSettings,
+  type WeakTheoremRecord,
 } from '@/types';
 
-const MAX_UNDO_STACK = 20;
 const MAX_SINGLE_ITEM_MS = 180_000;
 const MAX_FREEZE_SHIELDS = 3;
-const MS_PER_DAY = 86_400_000;
-
-const PACE_PRESETS: Record<PacePreset, Partial<UserSettings>> = {
-  gentle: {
-    dailyNewLimit: 8,
-    dailyReviewLimit: 40,
-    microGoalItems: 3,
-  },
-  steady: {
-    dailyNewLimit: 15,
-    dailyReviewLimit: 80,
-    microGoalItems: 5,
-  },
-  sprint: {
-    dailyNewLimit: 25,
-    dailyReviewLimit: 120,
-    microGoalItems: 8,
-  },
-};
+const LAST_LESSON_STORAGE_KEY = 'kaoyanmath_last_lesson_id';
 
 let initInFlight: Promise<void> | null = null;
 let eventSeq = 1;
@@ -79,42 +69,44 @@ function applyThemeToDom(theme: UserSettings['theme']): void {
   }
 }
 
-export function createEmptyDailyStats(date: string): DailyStats {
-  return {
-    date,
-    newFormulasCount: 0,
-    reviewedFormulasCount: 0,
-    drillsCompletedCount: 0,
-    drillsCorrectCount: 0,
-    pitfallsCompletedCount: 0,
-    pitfallsCorrectCount: 0,
-    methodsStudiedCount: 0,
-    correctCount: 0,
-    wrongCount: 0,
-    studyDurationMs: 0,
-    pomodoroCount: 0,
-    streakActive: false,
-    sureCorrectCount: 0,
-    sureWrongCount: 0,
-    generatedSolvedCount: 0,
-  };
+function readLastLessonId(): string | null {
+  if (typeof localStorage === 'undefined') return null;
+  try {
+    const val = localStorage.getItem(LAST_LESSON_STORAGE_KEY);
+    return val && val.trim() ? val.trim() : null;
+  } catch {
+    return null;
+  }
 }
 
-function getDailyTotalItems(stats?: DailyStats): number {
+function writeLastLessonId(lessonId: string | null): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    if (lessonId) {
+      localStorage.setItem(LAST_LESSON_STORAGE_KEY, lessonId);
+    } else {
+      localStorage.removeItem(LAST_LESSON_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore restricted storage
+  }
+}
+
+function getDailyActionsCount(stats?: DailyStats): number {
   if (!stats) return 0;
   return (
-    stats.newFormulasCount +
-    stats.reviewedFormulasCount +
-    stats.drillsCompletedCount +
+    stats.lessonsTouchedCount +
+    stats.exercisesAttemptedCount +
+    stats.mistakesReviewedCount +
+    stats.weakTheoremsReviewedCount +
     stats.pitfallsCompletedCount +
-    stats.methodsStudiedCount +
-    (stats.generatedSolvedCount ?? 0)
+    stats.generatedSolvedCount
   );
 }
 
 function isDayActive(stats?: DailyStats): boolean {
   if (!stats) return false;
-  return stats.streakActive || getDailyTotalItems(stats) > 0;
+  return stats.streakActive || getDailyActionsCount(stats) > 0;
 }
 
 function getDateKeyOffset(baseDate: Date, deltaDays: number): string {
@@ -130,16 +122,14 @@ function computeStreakMetrics(
   const todayKey = getLocalDateKey(now);
   const yesterdayKey = getDateKeyOffset(now, -1);
   const todayStats = dailyStatsMap[todayKey];
-  const todayItemsDone = getDailyTotalItems(todayStats);
-  const microGoal = Math.max(1, settings.microGoalItems);
-  const todayMicroDone = todayItemsDone >= microGoal;
+  const todayActionsDone = getDailyActionsCount(todayStats);
+  const dailyGoal = Math.max(1, settings.dailyGoalItems);
+  const todayGoalDone = todayActionsDone >= dailyGoal;
   const todayActive = isDayActive(todayStats);
 
   let streakDays = 0;
   let frozeYesterday = false;
   let freezeBudget = settings.streakFreezes;
-
-  // Walk backwards starting from today (if active) or yesterday (if today hasn't started yet)
   let offset = todayActive ? 0 : -1;
 
   for (let step = 0; step < 3650; step++) {
@@ -152,7 +142,6 @@ function computeStreakMetrics(
       continue;
     }
 
-    // Already consumed a freeze shield for this exact gap date
     if (settings.lastFreezeUsedDate === key) {
       const prevKey = getDateKeyOffset(now, offset - 1);
       if (isDayActive(dailyStatsMap[prevKey])) {
@@ -163,7 +152,6 @@ function computeStreakMetrics(
       break;
     }
 
-    // Soft-bridge a single missed yesterday if a freeze shield is available and day before was active
     if (key === yesterdayKey && freezeBudget > 0) {
       const twoDaysAgoKey = getDateKeyOffset(now, offset - 1);
       if (isDayActive(dailyStatsMap[twoDaysAgoKey])) {
@@ -183,33 +171,62 @@ function computeStreakMetrics(
     streakDays,
     freezesAvailable: settings.streakFreezes,
     frozeYesterday,
-    todayMicroDone,
-    todayItemsDone,
-    microGoal,
+    todayGoalDone,
+    todayActionsDone,
+    dailyGoal,
     nextShieldInDays,
   };
 }
 
-function buildRecordById<T extends { id: string }>(items: T[]): Record<string, T> {
-  const map: Record<string, T> = {};
-  for (const item of items) {
-    map[item.id] = item;
+function findLessonMetaInManifest(
+  manifest: CurriculumManifest | null,
+  lessonId: string,
+): {
+  courseSubject: CourseSubject;
+  subject: MathSubject;
+  chapterId: string;
+  chapterTitle: string;
+  lessonTitle: string;
+} | null {
+  if (!manifest) return null;
+  for (const ch of manifest.chapters) {
+    const entry = ch.lessons.find((l) => l.id === lessonId);
+    if (entry) {
+      return {
+        courseSubject: ch.courseSubject,
+        subject: ch.subject,
+        chapterId: ch.id,
+        chapterTitle: ch.title,
+        lessonTitle: entry.title,
+      };
+    }
   }
-  return map;
+  return null;
 }
 
-function hydrateMapsFromDb(
-  progressArr: FormulaProgress[],
+function hydrateDbMaps(
+  lessonProgressArr: LessonProgress[],
+  videoBindingsArr: LessonVideoBinding[],
   mistakesArr: MistakeRecord[],
+  weakTheoremsArr: WeakTheoremRecord[],
+  examPapersArr: ExamPaperRecord[],
   dailyStatsArr: DailyStats[],
-  notesArr: { itemId: string; content: string }[],
-  bookmarksArr: BookmarkEntry[],
+  notesArr: LessonNote[],
 ) {
-  const progressMap: Record<string, FormulaProgress> = {};
-  for (const p of progressArr) progressMap[p.formulaId] = p;
+  const lessonProgressMap: Record<string, LessonProgress> = {};
+  for (const p of lessonProgressArr) lessonProgressMap[p.lessonId] = p;
+
+  const videoBindingsMap: Record<string, LessonVideoBinding> = {};
+  for (const v of videoBindingsArr) videoBindingsMap[v.lessonId] = v;
 
   const mistakesMap: Record<string, MistakeRecord> = {};
-  for (const m of mistakesArr) mistakesMap[m.itemId] = m;
+  for (const m of mistakesArr) mistakesMap[m.id] = m;
+
+  const weakTheoremsMap: Record<string, WeakTheoremRecord> = {};
+  for (const wt of weakTheoremsArr) weakTheoremsMap[wt.conceptId] = wt;
+
+  const examPapersMap: Record<string, ExamPaperRecord> = {};
+  for (const ep of examPapersArr) examPapersMap[ep.paperId] = ep;
 
   const dailyStatsMap: Record<string, DailyStats> = {};
   for (const d of dailyStatsArr) dailyStatsMap[d.date] = d;
@@ -217,17 +234,24 @@ function hydrateMapsFromDb(
   const notesMap: Record<string, string> = {};
   for (const n of notesArr) notesMap[n.itemId] = n.content;
 
-  const bookmarksMap: Record<string, BookmarkEntry> = {};
-  for (const b of bookmarksArr) bookmarksMap[b.itemId] = b;
-
-  return { progressMap, mistakesMap, dailyStatsMap, notesMap, bookmarksMap };
+  return {
+    lessonProgressMap,
+    videoBindingsMap,
+    mistakesMap,
+    weakTheoremsMap,
+    examPapersMap,
+    dailyStatsMap,
+    notesMap,
+  };
 }
 
+export { createEmptyDailyStats, createEmptyLessonProgress };
+
 export const useMathStore = create<MathStore>((set, get) => {
-  const maybeConsumeAndRewardStreakShields = async (
+  const maybeUpdateStreakShields = async (
     updatedDailyStatsMap: Record<string, DailyStats>,
-    prevTodayItems: number,
-    nextTodayItems: number,
+    prevTodayActions: number,
+    nextTodayActions: number,
   ): Promise<void> => {
     const state = get();
     const now = new Date();
@@ -236,10 +260,10 @@ export const useMathStore = create<MathStore>((set, get) => {
     let nextSettings = state.settings;
     let settingsChanged = false;
 
-    // 1. If user just completed first item today after missing ONLY yesterday, lock in the freeze shield
+    // 1. Activate freeze shield automatically when bridging a single missed yesterday
     if (
-      prevTodayItems === 0 &&
-      nextTodayItems > 0 &&
+      prevTodayActions === 0 &&
+      nextTodayActions > 0 &&
       !isDayActive(updatedDailyStatsMap[yesterdayKey]) &&
       isDayActive(updatedDailyStatsMap[twoDaysAgoKey]) &&
       nextSettings.lastFreezeUsedDate !== yesterdayKey &&
@@ -251,23 +275,16 @@ export const useMathStore = create<MathStore>((set, get) => {
         lastFreezeUsedDate: yesterdayKey,
       });
       settingsChanged = true;
-      get().showToast('🛡️ 连击守护盾已自动激活，昨日断点已成功守护！', 'info');
+      get().showToast('连击守护盾已自动激活，昨日断点已成功守护', 'info');
     }
 
-    // 2. Check micro-goal celebration crossing
-    const microGoal = Math.max(1, nextSettings.microGoalItems);
-    if (prevTodayItems < microGoal && nextTodayItems >= microGoal) {
-      if (nextSettings.celebrationEffects) {
-        get().triggerCelebration(
-          '今日微习惯打卡达成！',
-          `已完成 ${nextTodayItems} 项数一核心训练，保持手感比盲目熬夜更有效。`,
-          'daily',
-        );
-      }
+    // 2. Daily goal completion chime
+    const goal = Math.max(1, nextSettings.dailyGoalItems);
+    if (prevTodayActions < goal && nextTodayActions >= goal) {
       soundEngine.playEffect('complete', nextSettings.soundEffects);
     }
 
-    // 3. Award a bonus freeze shield for every 7-day streak milestone (capped at MAX_FREEZE_SHIELDS)
+    // 3. Award a bonus shield every 7 consecutive study days
     const streakInfo = computeStreakMetrics(updatedDailyStatsMap, nextSettings, now);
     const milestone = Math.floor(streakInfo.streakDays / 7) * 7;
     if (milestone >= 7 && milestone > nextSettings.lastFreezeEarnedStreak) {
@@ -278,13 +295,7 @@ export const useMathStore = create<MathStore>((set, get) => {
         lastFreezeEarnedStreak: milestone,
       });
       settingsChanged = true;
-      if (nextSettings.celebrationEffects) {
-        get().triggerCelebration(
-          `连续备考 ${milestone} 天！`,
-          `获赠 1 枚连击守护盾（当前持有 ${nextShields} 枚），稳步向深圳大学进发！`,
-          'streak',
-        );
-      }
+      get().showToast(`连续备考 ${milestone} 天！获赠 1 枚连击守护盾`, 'success');
     }
 
     if (settingsChanged) {
@@ -299,37 +310,33 @@ export const useMathStore = create<MathStore>((set, get) => {
     isLoading: false,
     loadError: null,
 
-    // Navigation
-    route: 'dashboard',
-    focusedItemId: null,
-    activeSubjectFilter: 'all',
+    // Navigation & workspace focus
+    route: 'curriculum',
+    activeCourseSubject: 'calculus_upper',
+    activeLessonId: null,
+    focusedConceptId: null,
+    focusedSection: null,
+    practiceTab: 'tiered',
+    reviewTab: 'mistakes',
+    activeGeneratorId: null,
+    rightPaneMode: 'closed',
 
-    // Loaded static corpus
-    formulas: [],
-    formulaById: {},
-    methods: [],
-    methodById: {},
-    drills: [],
-    drillById: {},
-    pitfalls: [],
-    pitfallById: {},
-    szuRoadmap: null,
+    // Loaded curriculum spine & lazy-loaded course modules
+    manifest: null,
+    loadedCourses: {},
+    lessonsById: {},
+    loadingCourseSubjects: {},
 
     // Persisted user learning state
-    progressMap: {},
+    lessonProgressMap: {},
+    videoBindingsMap: {},
     mistakesMap: {},
+    weakTheoremsMap: {},
+    examPapersMap: {},
     dailyStatsMap: {},
     recentLogs: [],
     notesMap: {},
-    bookmarksMap: {},
     settings: { ...DEFAULT_USER_SETTINGS },
-
-    // Session undo stack
-    undoStack: [],
-
-    // One-shot launch & celebration
-    pendingSessionConfig: null,
-    celebrationEvent: null,
 
     // Toast notification
     toastMessage: null,
@@ -342,49 +349,59 @@ export const useMathStore = create<MathStore>((set, get) => {
       initInFlight = (async () => {
         try {
           const [
-            corpus,
+            manifest,
             settings,
-            progressArr,
+            lessonProgressArr,
+            videoBindingsArr,
             mistakesArr,
+            weakTheoremsArr,
+            examPapersArr,
             dailyStatsArr,
             recentLogs,
             notesArr,
-            bookmarksArr,
           ] = await Promise.all([
-            corpusLoader.loadAllCorpus(),
+            corpusLoader.loadManifest(),
             dbService.getSettings(),
-            dbService.getAllProgress(),
+            dbService.getAllLessonProgress(),
+            dbService.getAllVideoBindings(),
             dbService.getAllMistakes(),
+            dbService.getAllWeakTheorems(),
+            dbService.getAllExamPapers(),
             dbService.getAllDailyStats(),
             dbService.getRecentReviewLogs(120),
             dbService.getAllNotes(),
-            dbService.getAllBookmarks(),
           ]);
 
           const safeSettings = sanitizeSettings(settings);
           applyThemeToDom(safeSettings.theme);
 
-          const hydrated = hydrateMapsFromDb(
-            progressArr,
+          const hydrated = hydrateDbMaps(
+            lessonProgressArr,
+            videoBindingsArr,
             mistakesArr,
+            weakTheoremsArr,
+            examPapersArr,
             dailyStatsArr,
             notesArr,
-            bookmarksArr,
           );
+
+          const savedLastLesson = readLastLessonId();
+          const validSavedLesson =
+            savedLastLesson && findLessonMetaInManifest(manifest, savedLastLesson)
+              ? savedLastLesson
+              : null;
+          const activeCourseSubject = validSavedLesson
+            ? (findLessonMetaInManifest(manifest, validSavedLesson)?.courseSubject ??
+              'calculus_upper')
+            : 'calculus_upper';
 
           set({
             initialized: true,
             isLoading: false,
             loadError: null,
-            formulas: corpus.formulas,
-            formulaById: buildRecordById<FormulaCard>(corpus.formulas),
-            methods: corpus.methods,
-            methodById: buildRecordById<MethodPlaybook>(corpus.methods),
-            drills: corpus.drills,
-            drillById: buildRecordById<DrillQuestion>(corpus.drills),
-            pitfalls: corpus.pitfalls,
-            pitfallById: buildRecordById<PitfallTrap>(corpus.pitfalls),
-            szuRoadmap: corpus.szuRoadmap,
+            manifest,
+            activeLessonId: validSavedLesson,
+            activeCourseSubject,
             settings: safeSettings,
             recentLogs,
             ...hydrated,
@@ -392,7 +409,7 @@ export const useMathStore = create<MathStore>((set, get) => {
         } catch (err) {
           set({
             isLoading: false,
-            loadError: err instanceof Error ? err.message : '加载数学一语料与本地数据失败',
+            loadError: err instanceof Error ? err.message : '加载数学一课程大纲与本地数据失败',
           });
         } finally {
           initInFlight = null;
@@ -403,51 +420,105 @@ export const useMathStore = create<MathStore>((set, get) => {
     },
 
     retryInitialize: async () => {
-      corpusLoader.clearCorpusCache();
+      corpusLoader.clearCache();
       set({ initialized: false, loadError: null });
       await get().initializeApp();
     },
 
-    navigate: (route: AppRoute, options?: NavigationOptions) => {
-      const updates: Partial<MathStore> = { route };
+    ensureCourseLoaded: async (courseSubject: CourseSubject) => {
+      const existing = get().loadedCourses[courseSubject];
+      if (existing) return existing;
 
-      if (options?.subject !== undefined) {
-        updates.activeSubjectFilter = options.subject;
-      }
-      if (options?.focusItemId !== undefined) {
-        updates.focusedItemId = options.focusItemId;
-      }
-      if (
-        options?.sessionLimit !== undefined ||
-        options?.rescueMode !== undefined ||
-        options?.subject !== undefined
-      ) {
-        if (options.sessionLimit !== undefined || options.rescueMode !== undefined) {
-          const pending: PendingSessionConfig = {
-            limit: options.sessionLimit,
-            rescueMode: options.rescueMode,
-            subject: options.subject,
-            label: options.rescueMode
-              ? '复习债救援模式'
-              : options.sessionLimit
-                ? `破冰微练 · ${options.sessionLimit} 题`
-                : undefined,
-            nonce: nextEventId(),
+      set((s) => ({
+        loadingCourseSubjects: { ...s.loadingCourseSubjects, [courseSubject]: true },
+      }));
+
+      try {
+        const mod = await corpusLoader.loadCourseModule(courseSubject);
+        set((s) => {
+          const nextLessonsById = { ...s.lessonsById };
+          for (const lesson of mod.lessons) {
+            nextLessonsById[lesson.id] = lesson;
+          }
+          return {
+            loadedCourses: { ...s.loadedCourses, [courseSubject]: mod },
+            lessonsById: nextLessonsById,
+            loadingCourseSubjects: { ...s.loadingCourseSubjects, [courseSubject]: false },
           };
-          updates.pendingSessionConfig = pending;
-        }
-      }
-
-      set(updates);
-
-      if (options?.deck) {
-        void get().setActiveDeck(options.deck);
+        });
+        return mod;
+      } catch (err) {
+        set((s) => ({
+          loadingCourseSubjects: { ...s.loadingCourseSubjects, [courseSubject]: false },
+        }));
+        get().showToast(
+          err instanceof Error ? err.message : `加载课程模块失败（${courseSubject}）`,
+          'error',
+        );
+        return null;
       }
     },
 
-    setFocusedItemId: (itemId) => set({ focusedItemId: itemId }),
+    ensureAllCoursesLoaded: async () => {
+      await Promise.allSettled(
+        COURSE_SUBJECT_ORDER.map((cs) => get().ensureCourseLoaded(cs)),
+      );
+    },
 
-    setActiveSubjectFilter: (subject) => set({ activeSubjectFilter: subject }),
+    openLesson: async (
+      lessonId: string,
+      options?: Pick<NavigationOptions, 'conceptId' | 'section'>,
+    ) => {
+      const state = get();
+      const meta = findLessonMetaInManifest(state.manifest, lessonId);
+      const targetCourse = meta?.courseSubject ?? state.activeCourseSubject;
+
+      writeLastLessonId(lessonId);
+      set({
+        route: 'lesson',
+        activeLessonId: lessonId,
+        activeCourseSubject: targetCourse,
+        focusedConceptId: options?.conceptId ?? null,
+        focusedSection: options?.section ?? null,
+      });
+
+      if (!get().lessonsById[lessonId]) {
+        await get().ensureCourseLoaded(targetCourse);
+      }
+    },
+
+    navigate: (route: AppRoute, options?: NavigationOptions) => {
+      const state = get();
+
+      if (route === 'lesson') {
+        const targetLessonId =
+          options?.lessonId ??
+          state.activeLessonId ??
+          state.getNextRecommendedLessonId() ??
+          'les-01-01';
+        void get().openLesson(targetLessonId, {
+          conceptId: options?.conceptId,
+          section: options?.section,
+        });
+        return;
+      }
+
+      const updates: Partial<MathStore> = { route };
+      if (options?.courseSubject) updates.activeCourseSubject = options.courseSubject;
+      if (options?.lessonId) {
+        updates.activeLessonId = options.lessonId;
+        writeLastLessonId(options.lessonId);
+      }
+      if (options?.conceptId !== undefined) updates.focusedConceptId = options.conceptId;
+      if (options?.section !== undefined) updates.focusedSection = options.section;
+      if (options?.practiceTab) updates.practiceTab = options.practiceTab;
+      if (options?.reviewTab) updates.reviewTab = options.reviewTab;
+      if (options?.generatorId !== undefined) updates.activeGeneratorId = options.generatorId;
+
+      set(updates);
+    },
+
+    setRightPaneMode: (mode: RightPaneMode) => set({ rightPaneMode: mode }),
 
     showToast: (text, tone = 'info') =>
       set({
@@ -455,26 +526,6 @@ export const useMathStore = create<MathStore>((set, get) => {
       }),
 
     dismissToast: () => set({ toastMessage: null }),
-
-    consumePendingSessionConfig: () => {
-      const current = get().pendingSessionConfig;
-      if (current) {
-        set({ pendingSessionConfig: null });
-      }
-      return current;
-    },
-
-    triggerCelebration: (title, subtitle, kind = 'capsule') => {
-      const event: CelebrationEvent = {
-        id: nextEventId(),
-        title,
-        subtitle,
-        kind,
-      };
-      set({ celebrationEvent: event });
-    },
-
-    dismissCelebration: () => set({ celebrationEvent: null }),
 
     updateSettings: async (patch) => {
       const next = sanitizeSettings({
@@ -486,14 +537,6 @@ export const useMathStore = create<MathStore>((set, get) => {
       await dbService.saveSettings(next);
     },
 
-    setActiveDeck: async (deck: DeckId) => {
-      await get().updateSettings({ activeDeck: deck });
-    },
-
-    applyPacePreset: async (preset: PacePreset) => {
-      await get().updateSettings(PACE_PRESETS[preset]);
-    },
-
     completeOnboarding: async (patch?: Partial<UserSettings>) => {
       await get().updateSettings({
         ...patch,
@@ -501,343 +544,410 @@ export const useMathStore = create<MathStore>((set, get) => {
       });
     },
 
-    recordFormulaReview: async (
-      formulaId: string,
-      rating: ReviewRating,
-      mode: StudyMode = 'formula',
-      elapsedMs: number = 0,
-    ) => {
+    /* =========================================================================
+     * Lesson Learning Actions (Video / Reading / Examples / Pitfalls / Exercises)
+     * ======================================================================= */
+
+    toggleLessonVideoWatched: async (lessonId: string) => {
       const state = get();
-      const prevProgress = state.progressMap[formulaId] ?? null;
       const now = Date.now();
       const dateKey = getLocalDateKey(now);
-      const wasNewToday =
-        !prevProgress ||
-        (prevProgress.state === 0 && prevProgress.status === 'new' && prevProgress.reps === 0);
+      const prev = state.lessonProgressMap[lessonId] ?? createEmptyLessonProgress(lessonId, now);
+      const lessonSpec = state.lessonsById[lessonId];
 
-      const clampedElapsed = Math.max(0, Math.min(MAX_SINGLE_ITEM_MS, Math.round(elapsedMs)));
-
-      const { nextProgress, reviewLog } = fsrsEngine.applyReview(
-        prevProgress,
-        formulaId,
-        rating,
-        mode,
-        clampedElapsed,
-        state.settings.requestRetention,
-        state.settings.leechThreshold,
-        now,
-      );
-
-      const isCorrect = rating >= 2;
-      const prevDaily = state.dailyStatsMap[dateKey] ?? createEmptyDailyStats(dateKey);
-      const prevItems = getDailyTotalItems(prevDaily);
-
-      const nextDaily: DailyStats = {
-        ...prevDaily,
-        newFormulasCount: prevDaily.newFormulasCount + (wasNewToday ? 1 : 0),
-        reviewedFormulasCount: prevDaily.reviewedFormulasCount + (wasNewToday ? 0 : 1),
-        correctCount: prevDaily.correctCount + (isCorrect ? 1 : 0),
-        wrongCount: prevDaily.wrongCount + (isCorrect ? 0 : 1),
-        studyDurationMs: prevDaily.studyDurationMs + clampedElapsed,
-        streakActive: true,
-      };
-      const nextItems = getDailyTotalItems(nextDaily);
-
-      const [reviewLogId] = await Promise.all([
-        dbService.addReviewLog(reviewLog),
-        dbService.saveProgress(nextProgress),
-        dbService.upsertDailyStats(nextDaily),
-      ]);
-
-      const storedLog: ReviewLogEntry = { ...reviewLog, id: reviewLogId };
-      const undoEntry: UndoReviewSnapshot = {
-        formulaId,
-        previousProgress: prevProgress ? { ...prevProgress } : null,
-        reviewLogId,
-        wasNewToday,
-        wasCorrect: isCorrect,
-        mode,
-        dateKey,
-      };
-
-      const nextDailyStatsMap = {
-        ...state.dailyStatsMap,
-        [dateKey]: nextDaily,
-      };
-
-      set({
-        progressMap: {
-          ...state.progressMap,
-          [formulaId]: nextProgress,
-        },
-        dailyStatsMap: nextDailyStatsMap,
-        recentLogs: [storedLog, ...state.recentLogs].slice(0, 120),
-        undoStack: [...state.undoStack.slice(-(MAX_UNDO_STACK - 1)), undoEntry],
-      });
-
-      soundEngine.playEffect(isCorrect ? 'correct' : 'wrong', state.settings.soundEffects);
-
-      if (!prevProgress?.leech && nextProgress.leech) {
-        get().showToast(
-          '已自动标记为「顽固公式」，可在顽固公式攻坚本中集中突破',
-          'warning',
-        );
-      }
-
-      await maybeConsumeAndRewardStreakShields(nextDailyStatsMap, prevItems, nextItems);
-      return nextProgress;
-    },
-
-    undoLastReview: async () => {
-      const state = get();
-      if (state.undoStack.length === 0) return false;
-
-      const snapshot = state.undoStack[state.undoStack.length - 1];
-      const nextUndoStack = state.undoStack.slice(0, -1);
-
-      const nextProgressMap = { ...state.progressMap };
-      if (snapshot.previousProgress) {
-        nextProgressMap[snapshot.formulaId] = snapshot.previousProgress;
-        await dbService.saveProgress(snapshot.previousProgress);
-      } else {
-        delete nextProgressMap[snapshot.formulaId];
-        await dbService.deleteProgress(snapshot.formulaId);
-      }
-
-      if (snapshot.reviewLogId !== undefined) {
-        await dbService.deleteReviewLog(snapshot.reviewLogId);
-      }
-
-      const existingDaily = state.dailyStatsMap[snapshot.dateKey];
-      const nextDailyStatsMap = { ...state.dailyStatsMap };
-      if (existingDaily) {
-        const updatedDaily: DailyStats = {
-          ...existingDaily,
-          newFormulasCount: Math.max(
-            0,
-            existingDaily.newFormulasCount - (snapshot.wasNewToday ? 1 : 0),
-          ),
-          reviewedFormulasCount: Math.max(
-            0,
-            existingDaily.reviewedFormulasCount - (snapshot.wasNewToday ? 0 : 1),
-          ),
-          correctCount: Math.max(0, existingDaily.correctCount - (snapshot.wasCorrect ? 1 : 0)),
-          wrongCount: Math.max(0, existingDaily.wrongCount - (snapshot.wasCorrect ? 0 : 1)),
-        };
-        updatedDaily.streakActive = getDailyTotalItems(updatedDaily) > 0;
-        nextDailyStatsMap[snapshot.dateKey] = updatedDaily;
-        await dbService.upsertDailyStats(updatedDaily);
-      }
-
-      const nextRecentLogs =
-        snapshot.reviewLogId !== undefined
-          ? state.recentLogs.filter((l) => l.id !== snapshot.reviewLogId)
-          : state.recentLogs;
-
-      set({
-        progressMap: nextProgressMap,
-        dailyStatsMap: nextDailyStatsMap,
-        recentLogs: nextRecentLogs,
-        undoStack: nextUndoStack,
-      });
-
-      return true;
-    },
-
-    toggleStarred: async (formulaId: string) => {
-      const state = get();
-      const base = state.progressMap[formulaId] ?? fsrsEngine.createInitialProgress(formulaId);
-      const nextStarred = !base.starred;
-      const updated: FormulaProgress = {
-        ...base,
-        starred: nextStarred,
-        updatedAt: Date.now(),
-      };
-      await dbService.saveProgress(updated);
-      set({
-        progressMap: {
-          ...state.progressMap,
-          [formulaId]: updated,
-        },
-      });
-      return nextStarred;
-    },
-
-    toggleMastered: async (formulaId: string) => {
-      const state = get();
-      const base = state.progressMap[formulaId] ?? fsrsEngine.createInitialProgress(formulaId);
-      const nextMastered = !base.mastered;
-      const restoredStatus: FormulaProgress['status'] =
-        base.state === 0
-          ? 'new'
-          : base.state === 1
-            ? 'learning'
-            : base.state === 2
-              ? 'review'
-              : 'relearning';
-      const updated: FormulaProgress = {
-        ...base,
-        mastered: nextMastered,
-        status: nextMastered ? 'mastered' : restoredStatus,
-        updatedAt: Date.now(),
-      };
-      await dbService.saveProgress(updated);
-      set({
-        progressMap: {
-          ...state.progressMap,
-          [formulaId]: updated,
-        },
-      });
-      return nextMastered;
-    },
-
-    pushFormulaToStudy: async (formulaId: string) => {
-      const state = get();
-      const now = Date.now();
-      const base = state.progressMap[formulaId] ?? fsrsEngine.createInitialProgress(formulaId, now);
-      const nextState = base.state === 0 ? 1 : base.state;
-      const nextStatus: FormulaProgress['status'] =
-        nextState === 1 ? 'learning' : nextState === 2 ? 'review' : 'relearning';
-
-      const updated: FormulaProgress = {
-        ...base,
-        due: now,
-        mastered: false,
-        state: nextState,
-        status: nextStatus,
+      const draft: LessonProgress = {
+        ...prev,
+        videoWatched: !prev.videoWatched,
+        lastStudiedAt: now,
         updatedAt: now,
       };
-      await dbService.saveProgress(updated);
-      set({
-        progressMap: {
-          ...state.progressMap,
-          [formulaId]: updated,
-        },
-      });
-      return updated;
-    },
-
-    resetFormulaProgress: async (formulaId: string) => {
-      await dbService.deleteProgress(formulaId);
-      const nextMap = { ...get().progressMap };
-      delete nextMap[formulaId];
-      set({ progressMap: nextMap });
-    },
-
-    recordDrillAttempt: async (
-      drillId: string,
-      isCorrect: boolean,
-      reason: MistakeReason = 'concept',
-      elapsedMs: number = 0,
-    ) => {
-      const state = get();
-      const now = Date.now();
-      const dateKey = getLocalDateKey(now);
-      const clampedElapsed = Math.max(0, Math.min(MAX_SINGLE_ITEM_MS, Math.round(elapsedMs)));
+      draft.masteryStatus = computeLessonMasteryStatus(draft, lessonSpec);
 
       const prevDaily = state.dailyStatsMap[dateKey] ?? createEmptyDailyStats(dateKey);
-      const prevItems = getDailyTotalItems(prevDaily);
+      const prevActions = getDailyActionsCount(prevDaily);
+      const touchedDelta = !prev.videoWatched && draft.videoWatched ? 1 : 0;
+      const masteredDelta =
+        prev.masteryStatus !== 'mastered' && draft.masteryStatus === 'mastered' ? 1 : 0;
+
       const nextDaily: DailyStats = {
         ...prevDaily,
-        drillsCompletedCount: prevDaily.drillsCompletedCount + 1,
-        drillsCorrectCount: prevDaily.drillsCorrectCount + (isCorrect ? 1 : 0),
-        correctCount: prevDaily.correctCount + (isCorrect ? 1 : 0),
-        wrongCount: prevDaily.wrongCount + (isCorrect ? 0 : 1),
-        studyDurationMs: prevDaily.studyDurationMs + clampedElapsed,
-        streakActive: true,
-      };
-      const nextItems = getDailyTotalItems(nextDaily);
-
-      const logEntry = {
-        itemId: drillId,
-        rating: (isCorrect ? 3 : 1) as ReviewRating,
-        mode: 'drill' as const,
-        reviewedAt: now,
-        elapsedMs: clampedElapsed,
-        prevState: 0 as const,
-        nextState: (isCorrect ? 2 : 1) as 1 | 2,
-        prevDue: now,
-        nextDue: now,
-        prevStability: 0,
-        nextStability: 0,
-        prevDifficulty: 0,
-        nextDifficulty: 0,
-        scheduledDays: 0,
-        learningSteps: 0,
-        isCorrect,
+        lessonsTouchedCount: prevDaily.lessonsTouchedCount + touchedDelta,
+        lessonsMasteredCount: prevDaily.lessonsMasteredCount + masteredDelta,
+        streakActive: prevDaily.streakActive || touchedDelta > 0,
       };
 
-      const [logId] = await Promise.all([
-        dbService.addReviewLog(logEntry),
+      const fireUpdates =
+        masteredDelta > 0
+          ? propagateLessonFireCredit(lessonId, 24, state.manifest, state.lessonProgressMap, now)
+          : [];
+
+      await Promise.all([
+        dbService.bulkSaveLessonProgress([draft, ...fireUpdates]),
         dbService.upsertDailyStats(nextDaily),
       ]);
 
-      const nextDailyStatsMap = {
-        ...state.dailyStatsMap,
-        [dateKey]: nextDaily,
-      };
+      const nextProgressMap = { ...state.lessonProgressMap, [lessonId]: draft };
+      for (const fp of fireUpdates) nextProgressMap[fp.lessonId] = fp;
+      const nextDailyStatsMap = { ...state.dailyStatsMap, [dateKey]: nextDaily };
 
       set({
+        lessonProgressMap: nextProgressMap,
         dailyStatsMap: nextDailyStatsMap,
-        recentLogs: [{ ...logEntry, id: logId }, ...state.recentLogs].slice(0, 120),
       });
 
-      soundEngine.playEffect(isCorrect ? 'correct' : 'wrong', state.settings.soundEffects);
-
-      if (!isCorrect) {
-        const drill = state.drillById[drillId];
-        await get().logMistake(
-          drillId,
-          'drill',
-          drill?.subject ?? 'calculus',
-          drill?.chapter ?? '综合',
-          reason,
-        );
-      }
-
-      await maybeConsumeAndRewardStreakShields(nextDailyStatsMap, prevItems, nextItems);
+      await maybeUpdateStreakShields(nextDailyStatsMap, prevActions, getDailyActionsCount(nextDaily));
+      return draft;
     },
 
-    recordPitfallAttempt: async (
+    toggleLessonReadingDone: async (lessonId: string) => {
+      const state = get();
+      const now = Date.now();
+      const dateKey = getLocalDateKey(now);
+      const prev = state.lessonProgressMap[lessonId] ?? createEmptyLessonProgress(lessonId, now);
+      const lessonSpec = state.lessonsById[lessonId];
+
+      const draft: LessonProgress = {
+        ...prev,
+        readingDone: !prev.readingDone,
+        lastStudiedAt: now,
+        updatedAt: now,
+      };
+      draft.masteryStatus = computeLessonMasteryStatus(draft, lessonSpec);
+
+      const prevDaily = state.dailyStatsMap[dateKey] ?? createEmptyDailyStats(dateKey);
+      const prevActions = getDailyActionsCount(prevDaily);
+      const touchedDelta = !prev.readingDone && draft.readingDone ? 1 : 0;
+      const masteredDelta =
+        prev.masteryStatus !== 'mastered' && draft.masteryStatus === 'mastered' ? 1 : 0;
+
+      const nextDaily: DailyStats = {
+        ...prevDaily,
+        lessonsTouchedCount: prevDaily.lessonsTouchedCount + touchedDelta,
+        lessonsMasteredCount: prevDaily.lessonsMasteredCount + masteredDelta,
+        streakActive: prevDaily.streakActive || touchedDelta > 0,
+      };
+
+      const fireUpdates =
+        masteredDelta > 0
+          ? propagateLessonFireCredit(lessonId, 24, state.manifest, state.lessonProgressMap, now)
+          : [];
+
+      await Promise.all([
+        dbService.bulkSaveLessonProgress([draft, ...fireUpdates]),
+        dbService.upsertDailyStats(nextDaily),
+      ]);
+
+      const nextProgressMap = { ...state.lessonProgressMap, [lessonId]: draft };
+      for (const fp of fireUpdates) nextProgressMap[fp.lessonId] = fp;
+      const nextDailyStatsMap = { ...state.dailyStatsMap, [dateKey]: nextDaily };
+
+      set({
+        lessonProgressMap: nextProgressMap,
+        dailyStatsMap: nextDailyStatsMap,
+      });
+
+      await maybeUpdateStreakShields(nextDailyStatsMap, prevActions, getDailyActionsCount(nextDaily));
+      return draft;
+    },
+
+    markExampleCompleted: async (lessonId: string, exampleId: string) => {
+      const state = get();
+      const now = Date.now();
+      const dateKey = getLocalDateKey(now);
+      const prev = state.lessonProgressMap[lessonId] ?? createEmptyLessonProgress(lessonId, now);
+      const lessonSpec = state.lessonsById[lessonId];
+
+      const alreadyDone = prev.examplesCompleted.includes(exampleId);
+      const examplesCompleted = alreadyDone
+        ? prev.examplesCompleted
+        : [...prev.examplesCompleted, exampleId];
+
+      const draft: LessonProgress = {
+        ...prev,
+        examplesCompleted,
+        lastStudiedAt: now,
+        updatedAt: now,
+      };
+      draft.masteryStatus = computeLessonMasteryStatus(draft, lessonSpec);
+
+      const prevDaily = state.dailyStatsMap[dateKey] ?? createEmptyDailyStats(dateKey);
+      const prevActions = getDailyActionsCount(prevDaily);
+      const touchedDelta = !alreadyDone ? 1 : 0;
+      const masteredDelta =
+        prev.masteryStatus !== 'mastered' && draft.masteryStatus === 'mastered' ? 1 : 0;
+
+      const nextDaily: DailyStats = {
+        ...prevDaily,
+        lessonsTouchedCount: prevDaily.lessonsTouchedCount + touchedDelta,
+        lessonsMasteredCount: prevDaily.lessonsMasteredCount + masteredDelta,
+        streakActive: prevDaily.streakActive || touchedDelta > 0,
+      };
+
+      const fireUpdates =
+        masteredDelta > 0
+          ? propagateLessonFireCredit(lessonId, 24, state.manifest, state.lessonProgressMap, now)
+          : [];
+
+      await Promise.all([
+        dbService.bulkSaveLessonProgress([draft, ...fireUpdates]),
+        dbService.upsertDailyStats(nextDaily),
+      ]);
+
+      const nextProgressMap = { ...state.lessonProgressMap, [lessonId]: draft };
+      for (const fp of fireUpdates) nextProgressMap[fp.lessonId] = fp;
+      const nextDailyStatsMap = { ...state.dailyStatsMap, [dateKey]: nextDaily };
+
+      set({
+        lessonProgressMap: nextProgressMap,
+        dailyStatsMap: nextDailyStatsMap,
+      });
+
+      if (!alreadyDone) {
+        soundEngine.playEffect('correct', state.settings.soundEffects);
+      }
+
+      await maybeUpdateStreakShields(nextDailyStatsMap, prevActions, getDailyActionsCount(nextDaily));
+      return draft;
+    },
+
+    recordPitfallResult: async (
+      lessonId: string,
       pitfallId: string,
       isCorrect: boolean,
-      reason: MistakeReason = 'concept',
-      elapsedMs: number = 0,
+      errorCause: ErrorCause = 'concept',
     ) => {
       const state = get();
       const now = Date.now();
       const dateKey = getLocalDateKey(now);
-      const clampedElapsed = Math.max(0, Math.min(MAX_SINGLE_ITEM_MS, Math.round(elapsedMs)));
+      const prev = state.lessonProgressMap[lessonId] ?? createEmptyLessonProgress(lessonId, now);
+      const lessonSpec = state.lessonsById[lessonId];
+      const meta = findLessonMetaInManifest(state.manifest, lessonId);
+
+      const pitfallsCleared =
+        isCorrect && !prev.pitfallsCleared.includes(pitfallId)
+          ? [...prev.pitfallsCleared, pitfallId]
+          : prev.pitfallsCleared;
+
+      const draft: LessonProgress = {
+        ...prev,
+        pitfallsCleared,
+        lastStudiedAt: now,
+        updatedAt: now,
+      };
+      draft.masteryStatus = computeLessonMasteryStatus(draft, lessonSpec);
 
       const prevDaily = state.dailyStatsMap[dateKey] ?? createEmptyDailyStats(dateKey);
-      const prevItems = getDailyTotalItems(prevDaily);
+      const prevActions = getDailyActionsCount(prevDaily);
       const nextDaily: DailyStats = {
         ...prevDaily,
         pitfallsCompletedCount: prevDaily.pitfallsCompletedCount + 1,
-        pitfallsCorrectCount: prevDaily.pitfallsCorrectCount + (isCorrect ? 1 : 0),
-        correctCount: prevDaily.correctCount + (isCorrect ? 1 : 0),
-        wrongCount: prevDaily.wrongCount + (isCorrect ? 0 : 1),
-        studyDurationMs: prevDaily.studyDurationMs + clampedElapsed,
         streakActive: true,
       };
-      const nextItems = getDailyTotalItems(nextDaily);
 
-      const logEntry = {
+      const logEntry: ReviewLogEntry = {
         itemId: pitfallId,
-        rating: (isCorrect ? 3 : 1) as ReviewRating,
-        mode: 'pitfall' as const,
+        kind: 'pitfall',
+        lessonId,
+        reviewedAt: now,
+        elapsedMs: 0,
+        isCorrect,
+        errorCause: isCorrect ? undefined : errorCause,
+      };
+
+      let mistakeToSave: MistakeRecord | null = null;
+      if (!isCorrect) {
+        const pitfallObj = lessonSpec?.pitfalls.find((p) => p.id === pitfallId);
+        const existingMistake = state.mistakesMap[pitfallId];
+        mistakeToSave = {
+          id: pitfallId,
+          source: 'pitfall',
+          subject: lessonSpec?.subject ?? meta?.subject ?? 'calculus',
+          lessonId,
+          chapterId: lessonSpec?.chapterId ?? meta?.chapterId,
+          chapterTitle: meta?.chapterTitle ?? '概念辨析',
+          stemSummary: pitfallObj
+            ? `${pitfallObj.title}：${pitfallObj.statement}`
+            : existingMistake?.stemSummary ?? pitfallId,
+          errorCause,
+          wrongCount: (existingMistake?.wrongCount ?? 0) + 1,
+          resolved: false,
+          note: existingMistake?.note ?? '',
+          fsrs: existingMistake
+            ? { ...existingMistake.fsrs, due: now }
+            : fsrsEngine.createInitialSchedule(now),
+          firstWrongAt: existingMistake?.firstWrongAt ?? now,
+          lastWrongAt: now,
+          updatedAt: now,
+        };
+      }
+
+      const [logId] = await Promise.all([
+        dbService.addReviewLog(logEntry),
+        dbService.saveLessonProgress(draft),
+        dbService.upsertDailyStats(nextDaily),
+        mistakeToSave ? dbService.saveMistake(mistakeToSave) : Promise.resolve(),
+      ]);
+
+      const nextDailyStatsMap = { ...state.dailyStatsMap, [dateKey]: nextDaily };
+      set((s) => ({
+        lessonProgressMap: { ...s.lessonProgressMap, [lessonId]: draft },
+        mistakesMap: mistakeToSave
+          ? { ...s.mistakesMap, [mistakeToSave.id]: mistakeToSave }
+          : s.mistakesMap,
+        dailyStatsMap: nextDailyStatsMap,
+        recentLogs: [{ ...logEntry, id: logId }, ...s.recentLogs].slice(0, 120),
+      }));
+
+      soundEngine.playEffect(isCorrect ? 'correct' : 'wrong', state.settings.soundEffects);
+      await maybeUpdateStreakShields(nextDailyStatsMap, prevActions, getDailyActionsCount(nextDaily));
+    },
+
+    recordExerciseAttempt: async ({
+      lessonId,
+      exercise,
+      isCorrect,
+      confidence,
+      errorCause,
+      note,
+      elapsedMs = 0,
+    }) => {
+      const state = get();
+      const now = Date.now();
+      const dateKey = getLocalDateKey(now);
+      const clampedElapsed = Math.max(0, Math.min(MAX_SINGLE_ITEM_MS, Math.round(elapsedMs)));
+
+      const prev = state.lessonProgressMap[lessonId] ?? createEmptyLessonProgress(lessonId, now);
+      const lessonSpec = state.lessonsById[lessonId];
+      const meta = findLessonMetaInManifest(state.manifest, lessonId);
+
+      const exercisesAttempted = prev.exercisesAttempted.includes(exercise.id)
+        ? prev.exercisesAttempted
+        : [...prev.exercisesAttempted, exercise.id];
+      const exercisesSolved =
+        isCorrect && !prev.exercisesSolved.includes(exercise.id)
+          ? [...prev.exercisesSolved, exercise.id]
+          : prev.exercisesSolved;
+
+      const draft: LessonProgress = {
+        ...prev,
+        exercisesAttempted,
+        exercisesSolved,
+        timeSpentMs: prev.timeSpentMs + clampedElapsed,
+        lastStudiedAt: now,
+        updatedAt: now,
+      };
+      draft.masteryStatus = computeLessonMasteryStatus(draft, lessonSpec);
+
+      const newlyMastered = prev.masteryStatus !== 'mastered' && draft.masteryStatus === 'mastered';
+      const illusionFlag = confidence === 'sure' && !isCorrect;
+
+      // Math Academy FIRe: propagate fractional implicit credit when mastering a lesson or solving exam-tier exercise
+      const fireDelta = newlyMastered ? 24 : isCorrect && exercise.tier === 'exam' ? 16 : 0;
+      const fireUpdates =
+        fireDelta > 0
+          ? propagateLessonFireCredit(lessonId, fireDelta, state.manifest, state.lessonProgressMap, now)
+          : [];
+
+      const prevDaily = state.dailyStatsMap[dateKey] ?? createEmptyDailyStats(dateKey);
+      const prevActions = getDailyActionsCount(prevDaily);
+      const nextDaily: DailyStats = {
+        ...prevDaily,
+        lessonsMasteredCount: prevDaily.lessonsMasteredCount + (newlyMastered ? 1 : 0),
+        exercisesAttemptedCount: prevDaily.exercisesAttemptedCount + 1,
+        exercisesCorrectCount: prevDaily.exercisesCorrectCount + (isCorrect ? 1 : 0),
+        studyDurationMs: prevDaily.studyDurationMs + clampedElapsed,
+        streakActive: true,
+        sureCorrectCount: prevDaily.sureCorrectCount + (confidence === 'sure' && isCorrect ? 1 : 0),
+        sureWrongCount: prevDaily.sureWrongCount + (illusionFlag ? 1 : 0),
+      };
+
+      let mistakeToSave: MistakeRecord | null = null;
+      if (!isCorrect) {
+        const existingMistake = state.mistakesMap[exercise.id];
+        const stemSummary =
+          exercise.stem.length > 140 ? `${exercise.stem.slice(0, 140)}…` : exercise.stem;
+        mistakeToSave = {
+          id: exercise.id,
+          source: 'lesson_exercise',
+          subject: lessonSpec?.subject ?? meta?.subject ?? 'calculus',
+          lessonId,
+          chapterId: lessonSpec?.chapterId ?? meta?.chapterId,
+          chapterTitle: meta?.chapterTitle ?? '课后练习',
+          stemSummary,
+          errorCause: errorCause ?? existingMistake?.errorCause ?? 'concept',
+          relatedConceptIds: exercise.relatedConceptIds,
+          wrongCount: (existingMistake?.wrongCount ?? 0) + 1,
+          resolved: false,
+          note: note !== undefined ? note : existingMistake?.note ?? '',
+          confidence: confidence ?? existingMistake?.confidence,
+          illusionFlag: Boolean(existingMistake?.illusionFlag || illusionFlag),
+          fsrs: existingMistake
+            ? { ...existingMistake.fsrs, due: now }
+            : fsrsEngine.createInitialSchedule(now),
+          firstWrongAt: existingMistake?.firstWrongAt ?? now,
+          lastWrongAt: now,
+          updatedAt: now,
+        };
+      }
+
+      const logEntry: ReviewLogEntry = {
+        itemId: exercise.id,
+        kind: 'exercise',
+        lessonId,
         reviewedAt: now,
         elapsedMs: clampedElapsed,
-        prevState: 0 as const,
-        nextState: (isCorrect ? 2 : 1) as 1 | 2,
-        prevDue: now,
-        nextDue: now,
-        prevStability: 0,
-        nextStability: 0,
-        prevDifficulty: 0,
-        nextDifficulty: 0,
-        scheduledDays: 0,
-        learningSteps: 0,
+        isCorrect,
+        confidence,
+        illusionFlag: illusionFlag || undefined,
+        errorCause: isCorrect ? undefined : (errorCause ?? 'concept'),
+      };
+
+      const [logId] = await Promise.all([
+        dbService.addReviewLog(logEntry),
+        dbService.bulkSaveLessonProgress([draft, ...fireUpdates]),
+        dbService.upsertDailyStats(nextDaily),
+        mistakeToSave ? dbService.saveMistake(mistakeToSave) : Promise.resolve(),
+      ]);
+
+      const nextProgressMap = { ...state.lessonProgressMap, [lessonId]: draft };
+      for (const fp of fireUpdates) nextProgressMap[fp.lessonId] = fp;
+      const nextDailyStatsMap = { ...state.dailyStatsMap, [dateKey]: nextDaily };
+
+      set((s) => ({
+        lessonProgressMap: nextProgressMap,
+        mistakesMap: mistakeToSave
+          ? { ...s.mistakesMap, [mistakeToSave.id]: mistakeToSave }
+          : s.mistakesMap,
+        dailyStatsMap: nextDailyStatsMap,
+        recentLogs: [{ ...logEntry, id: logId }, ...s.recentLogs].slice(0, 120),
+      }));
+
+      soundEngine.playEffect(isCorrect ? 'correct' : 'wrong', state.settings.soundEffects);
+      await maybeUpdateStreakShields(nextDailyStatsMap, prevActions, getDailyActionsCount(nextDaily));
+    },
+
+    recordGeneratedProblemSolved: async (
+      generatorId: GeneratorId,
+      _subject: MathSubject,
+      isCorrect: boolean,
+    ) => {
+      const state = get();
+      const now = Date.now();
+      const dateKey = getLocalDateKey(now);
+      const prevDaily = state.dailyStatsMap[dateKey] ?? createEmptyDailyStats(dateKey);
+      const prevActions = getDailyActionsCount(prevDaily);
+
+      const nextDaily: DailyStats = {
+        ...prevDaily,
+        generatedSolvedCount: prevDaily.generatedSolvedCount + (isCorrect ? 1 : 0),
+        streakActive: true,
+      };
+
+      const logEntry: ReviewLogEntry = {
+        itemId: generatorId,
+        kind: 'generated',
+        reviewedAt: now,
+        elapsedMs: 0,
         isCorrect,
       };
 
@@ -846,159 +956,370 @@ export const useMathStore = create<MathStore>((set, get) => {
         dbService.upsertDailyStats(nextDaily),
       ]);
 
-      const nextDailyStatsMap = {
-        ...state.dailyStatsMap,
-        [dateKey]: nextDaily,
-      };
-
-      set({
+      const nextDailyStatsMap = { ...state.dailyStatsMap, [dateKey]: nextDaily };
+      set((s) => ({
         dailyStatsMap: nextDailyStatsMap,
-        recentLogs: [{ ...logEntry, id: logId }, ...state.recentLogs].slice(0, 120),
-      });
+        recentLogs: [{ ...logEntry, id: logId }, ...s.recentLogs].slice(0, 120),
+      }));
 
       soundEngine.playEffect(isCorrect ? 'correct' : 'wrong', state.settings.soundEffects);
-
-      if (!isCorrect) {
-        const pitfall = state.pitfallById[pitfallId];
-        await get().logMistake(
-          pitfallId,
-          'pitfall',
-          pitfall?.subject ?? 'calculus',
-          pitfall?.chapter ?? '概念辨析',
-          reason,
-        );
-      }
-
-      await maybeConsumeAndRewardStreakShields(nextDailyStatsMap, prevItems, nextItems);
+      await maybeUpdateStreakShields(nextDailyStatsMap, prevActions, getDailyActionsCount(nextDaily));
     },
 
-    recordMethodStudied: async (_methodId: string) => {
-      const state = get();
-      const dateKey = getLocalDateKey();
-      const prevDaily = state.dailyStatsMap[dateKey] ?? createEmptyDailyStats(dateKey);
-      const prevItems = getDailyTotalItems(prevDaily);
-      const nextDaily: DailyStats = {
-        ...prevDaily,
-        methodsStudiedCount: prevDaily.methodsStudiedCount + 1,
-        streakActive: true,
-      };
-      const nextItems = getDailyTotalItems(nextDaily);
-      await dbService.upsertDailyStats(nextDaily);
-      const nextDailyStatsMap = {
-        ...state.dailyStatsMap,
-        [dateKey]: nextDaily,
-      };
-      set({ dailyStatsMap: nextDailyStatsMap });
-      await maybeConsumeAndRewardStreakShields(nextDailyStatsMap, prevItems, nextItems);
-    },
+    /* =========================================================================
+     * Custom Bilibili BV Bindings & Personal Notes
+     * ======================================================================= */
 
-    logMistake: async (
-      itemId: string,
-      itemType: MistakeItemType,
-      subject: MathSubject,
-      chapter: string,
-      reason: MistakeReason,
-      note?: string,
+    saveVideoBinding: async (
+      lessonId: string,
+      bvidOrUrl: string,
+      page?: number,
+      customTitle?: string,
+      teacherName?: string,
     ) => {
-      const state = get();
-      const existing = state.mistakesMap[itemId];
+      const parsed = parseBilibiliInput(bvidOrUrl);
+      const normalizedBvid = parsed ? parsed.bvid : bvidOrUrl.trim();
+      const resolvedPage = page ?? parsed?.page;
+      const binding: LessonVideoBinding = {
+        lessonId,
+        bvid: normalizedBvid,
+        page: resolvedPage && resolvedPage >= 1 ? Math.trunc(resolvedPage) : undefined,
+        customTitle: customTitle?.trim() || undefined,
+        teacherName: teacherName?.trim() || undefined,
+        updatedAt: Date.now(),
+      };
+      await dbService.saveVideoBinding(binding);
+      set((s) => ({
+        videoBindingsMap: { ...s.videoBindingsMap, [lessonId]: binding },
+      }));
+    },
+
+    removeVideoBinding: async (lessonId: string) => {
+      await dbService.deleteVideoBinding(lessonId);
+      set((s) => {
+        const next = { ...s.videoBindingsMap };
+        delete next[lessonId];
+        return { videoBindingsMap: next };
+      });
+    },
+
+    saveNote: async (itemId: string, content: string, lessonId?: string) => {
+      const trimmed = content.trim();
+      await dbService.saveNote(itemId, trimmed, lessonId);
+      set((s) => {
+        const next = { ...s.notesMap };
+        if (!trimmed) delete next[itemId];
+        else next[itemId] = trimmed;
+        return { notesMap: next };
+      });
+    },
+
+    /* =========================================================================
+     * Mistake Re-solving & Weak-Theorem FSRS Actions
+     * ======================================================================= */
+
+    logManualPaperMistake: async ({
+      subject,
+      chapterTitle,
+      lessonId,
+      stemSummary,
+      errorCause,
+      note,
+      customSolution,
+    }) => {
       const now = Date.now();
+      const id = `paper-${now}-${nextEventId() % 1000}`;
+      const meta = lessonId ? findLessonMetaInManifest(get().manifest, lessonId) : null;
+
       const record: MistakeRecord = {
-        itemId,
-        itemType,
+        id,
+        source: 'manual_paper',
         subject,
-        chapter,
-        reason,
-        wrongCount: (existing?.wrongCount ?? 0) + 1,
+        lessonId,
+        chapterId: meta?.chapterId,
+        chapterTitle: chapterTitle.trim() || meta?.chapterTitle || '纸质习题集',
+        stemSummary: stemSummary.trim(),
+        customSolution: customSolution?.trim() || undefined,
+        errorCause,
+        wrongCount: 1,
         resolved: false,
-        note: note !== undefined ? note : existing?.note ?? '',
-        firstWrongAt: existing?.firstWrongAt ?? now,
+        note: note.trim(),
+        fsrs: fsrsEngine.createInitialSchedule(now),
+        firstWrongAt: now,
         lastWrongAt: now,
         updatedAt: now,
       };
 
       await dbService.saveMistake(record);
-      set({
-        mistakesMap: {
-          ...state.mistakesMap,
-          [itemId]: record,
-        },
-      });
+      set((s) => ({
+        mistakesMap: { ...s.mistakesMap, [record.id]: record },
+      }));
       return record;
     },
 
-    updateMistakeReason: async (itemId: string, reason: MistakeReason, note?: string) => {
+    reviewMistake: async (
+      mistakeId: string,
+      rating: ReviewRating,
+      elapsedMs: number = 0,
+    ) => {
       const state = get();
-      const existing = state.mistakesMap[itemId];
+      const existing = state.mistakesMap[mistakeId];
+      if (!existing) return null;
+
+      const now = Date.now();
+      const dateKey = getLocalDateKey(now);
+      const clampedElapsed = Math.max(0, Math.min(MAX_SINGLE_ITEM_MS, Math.round(elapsedMs)));
+
+      const { nextFsrs, prevState, prevDue } = fsrsEngine.applyReview(
+        existing.fsrs,
+        rating,
+        state.settings.requestRetention,
+        now,
+      );
+
+      const isCorrect = rating >= 2;
+      const updated: MistakeRecord = {
+        ...existing,
+        fsrs: nextFsrs,
+        resolved: rating === 1 ? false : existing.resolved,
+        wrongCount: existing.wrongCount + (rating === 1 ? 1 : 0),
+        lastWrongAt: rating === 1 ? now : existing.lastWrongAt,
+        updatedAt: now,
+      };
+
+      const prevDaily = state.dailyStatsMap[dateKey] ?? createEmptyDailyStats(dateKey);
+      const prevActions = getDailyActionsCount(prevDaily);
+      const nextDaily: DailyStats = {
+        ...prevDaily,
+        mistakesReviewedCount: prevDaily.mistakesReviewedCount + 1,
+        studyDurationMs: prevDaily.studyDurationMs + clampedElapsed,
+        streakActive: true,
+      };
+
+      const logEntry: ReviewLogEntry = {
+        itemId: mistakeId,
+        kind: 'mistake',
+        lessonId: existing.lessonId,
+        rating,
+        reviewedAt: now,
+        elapsedMs: clampedElapsed,
+        isCorrect,
+        errorCause: existing.errorCause,
+        prevState,
+        nextState: nextFsrs.state,
+        prevDue,
+        nextDue: nextFsrs.due,
+        scheduledDays: nextFsrs.scheduledDays,
+      };
+
+      const [logId] = await Promise.all([
+        dbService.addReviewLog(logEntry),
+        dbService.saveMistake(updated),
+        dbService.upsertDailyStats(nextDaily),
+      ]);
+
+      const nextDailyStatsMap = { ...state.dailyStatsMap, [dateKey]: nextDaily };
+      set((s) => ({
+        mistakesMap: { ...s.mistakesMap, [mistakeId]: updated },
+        dailyStatsMap: nextDailyStatsMap,
+        recentLogs: [{ ...logEntry, id: logId }, ...s.recentLogs].slice(0, 120),
+      }));
+
+      soundEngine.playEffect(isCorrect ? 'correct' : 'wrong', state.settings.soundEffects);
+      await maybeUpdateStreakShields(nextDailyStatsMap, prevActions, getDailyActionsCount(nextDaily));
+      return updated;
+    },
+
+    updateMistake: async (mistakeId, patch) => {
+      const state = get();
+      const existing = state.mistakesMap[mistakeId];
       if (!existing) return;
+
+      const now = Date.now();
       const updated: MistakeRecord = {
         ...existing,
-        reason,
-        note: note !== undefined ? note : existing.note,
-        updatedAt: Date.now(),
+        ...patch,
+        updatedAt: now,
       };
-      await dbService.saveMistake(updated);
-      set({
-        mistakesMap: {
-          ...state.mistakesMap,
-          [itemId]: updated,
-        },
-      });
-    },
 
-    toggleMistakeResolved: async (itemId: string) => {
-      const state = get();
-      const existing = state.mistakesMap[itemId];
-      if (!existing) return false;
-      const nextResolved = !existing.resolved;
-      const updated: MistakeRecord = {
-        ...existing,
-        resolved: nextResolved,
-        updatedAt: Date.now(),
-      };
-      await dbService.saveMistake(updated);
-      set({
-        mistakesMap: {
-          ...state.mistakesMap,
-          [itemId]: updated,
-        },
-      });
-      return nextResolved;
-    },
+      const newlyResolved = !existing.resolved && Boolean(patch.resolved);
+      const dateKey = getLocalDateKey(now);
+      let nextDailyStatsMap = state.dailyStatsMap;
 
-    removeMistake: async (itemId: string) => {
-      await dbService.deleteMistake(itemId);
-      const next = { ...get().mistakesMap };
-      delete next[itemId];
-      set({ mistakesMap: next });
-    },
-
-    saveItemNote: async (itemId: string, content: string) => {
-      const trimmed = content.trim();
-      await dbService.saveNote(itemId, trimmed);
-      const nextNotes = { ...get().notesMap };
-      if (!trimmed) {
-        delete nextNotes[itemId];
-      } else {
-        nextNotes[itemId] = trimmed;
-      }
-      set({ notesMap: nextNotes });
-    },
-
-    toggleBookmark: async (itemId: string, itemType: BookmarkItemType) => {
-      const isNowBookmarked = await dbService.toggleBookmark(itemId, itemType);
-      const nextBookmarks = { ...get().bookmarksMap };
-      if (isNowBookmarked) {
-        nextBookmarks[itemId] = {
-          itemId,
-          itemType,
-          createdAt: Date.now(),
+      if (newlyResolved) {
+        const prevDaily = state.dailyStatsMap[dateKey] ?? createEmptyDailyStats(dateKey);
+        const nextDaily: DailyStats = {
+          ...prevDaily,
+          mistakesResolvedCount: prevDaily.mistakesResolvedCount + 1,
+          streakActive: true,
         };
+        nextDailyStatsMap = { ...state.dailyStatsMap, [dateKey]: nextDaily };
+        await Promise.all([dbService.saveMistake(updated), dbService.upsertDailyStats(nextDaily)]);
       } else {
-        delete nextBookmarks[itemId];
+        await dbService.saveMistake(updated);
       }
-      set({ bookmarksMap: nextBookmarks });
-      return isNowBookmarked;
+
+      set((s) => ({
+        mistakesMap: { ...s.mistakesMap, [mistakeId]: updated },
+        dailyStatsMap: nextDailyStatsMap,
+      }));
+    },
+
+    deleteMistake: async (mistakeId: string) => {
+      await dbService.deleteMistake(mistakeId);
+      set((s) => {
+        const next = { ...s.mistakesMap };
+        delete next[mistakeId];
+        return { mistakesMap: next };
+      });
+    },
+
+    toggleWeakTheorem: async ({
+      conceptId,
+      lessonId,
+      chapterId,
+      subject,
+      title,
+      reasonNote = '',
+    }) => {
+      const existing = get().weakTheoremsMap[conceptId];
+      if (existing) {
+        await dbService.deleteWeakTheorem(conceptId);
+        set((s) => {
+          const next = { ...s.weakTheoremsMap };
+          delete next[conceptId];
+          return { weakTheoremsMap: next };
+        });
+        return false;
+      }
+
+      const now = Date.now();
+      const record: WeakTheoremRecord = {
+        conceptId,
+        lessonId,
+        chapterId,
+        subject,
+        title,
+        reasonNote: reasonNote.trim(),
+        mastered: false,
+        fsrs: fsrsEngine.createInitialSchedule(now),
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      await dbService.saveWeakTheorem(record);
+      set((s) => ({
+        weakTheoremsMap: { ...s.weakTheoremsMap, [conceptId]: record },
+      }));
+      return true;
+    },
+
+    reviewWeakTheorem: async (
+      conceptId: string,
+      rating: ReviewRating,
+      elapsedMs: number = 0,
+    ) => {
+      const state = get();
+      const existing = state.weakTheoremsMap[conceptId];
+      if (!existing) return null;
+
+      const now = Date.now();
+      const dateKey = getLocalDateKey(now);
+      const clampedElapsed = Math.max(0, Math.min(MAX_SINGLE_ITEM_MS, Math.round(elapsedMs)));
+
+      const { nextFsrs, prevState, prevDue } = fsrsEngine.applyReview(
+        existing.fsrs,
+        rating,
+        state.settings.requestRetention,
+        now,
+      );
+
+      const isCorrect = rating >= 2;
+      const updated: WeakTheoremRecord = {
+        ...existing,
+        fsrs: nextFsrs,
+        mastered: rating === 1 ? false : existing.mastered,
+        updatedAt: now,
+      };
+
+      const prevDaily = state.dailyStatsMap[dateKey] ?? createEmptyDailyStats(dateKey);
+      const prevActions = getDailyActionsCount(prevDaily);
+      const nextDaily: DailyStats = {
+        ...prevDaily,
+        weakTheoremsReviewedCount: prevDaily.weakTheoremsReviewedCount + 1,
+        studyDurationMs: prevDaily.studyDurationMs + clampedElapsed,
+        streakActive: true,
+      };
+
+      const logEntry: ReviewLogEntry = {
+        itemId: conceptId,
+        kind: 'weak_theorem',
+        lessonId: existing.lessonId,
+        rating,
+        reviewedAt: now,
+        elapsedMs: clampedElapsed,
+        isCorrect,
+        prevState,
+        nextState: nextFsrs.state,
+        prevDue,
+        nextDue: nextFsrs.due,
+        scheduledDays: nextFsrs.scheduledDays,
+      };
+
+      const [logId] = await Promise.all([
+        dbService.addReviewLog(logEntry),
+        dbService.saveWeakTheorem(updated),
+        dbService.upsertDailyStats(nextDaily),
+      ]);
+
+      const nextDailyStatsMap = { ...state.dailyStatsMap, [dateKey]: nextDaily };
+      set((s) => ({
+        weakTheoremsMap: { ...s.weakTheoremsMap, [conceptId]: updated },
+        dailyStatsMap: nextDailyStatsMap,
+        recentLogs: [{ ...logEntry, id: logId }, ...s.recentLogs].slice(0, 120),
+      }));
+
+      soundEngine.playEffect(isCorrect ? 'correct' : 'wrong', state.settings.soundEffects);
+      await maybeUpdateStreakShields(nextDailyStatsMap, prevActions, getDailyActionsCount(nextDaily));
+      return updated;
+    },
+
+    markWeakTheoremMastered: async (conceptId: string, mastered: boolean) => {
+      const existing = get().weakTheoremsMap[conceptId];
+      if (!existing) return;
+      const updated: WeakTheoremRecord = {
+        ...existing,
+        mastered,
+        updatedAt: Date.now(),
+      };
+      await dbService.saveWeakTheorem(updated);
+      set((s) => ({
+        weakTheoremsMap: { ...s.weakTheoremsMap, [conceptId]: updated },
+      }));
+    },
+
+    /* =========================================================================
+     * Real Exam Papers, Focus Timer & Backup/Export
+     * ======================================================================= */
+
+    saveExamPaper: async (record: ExamPaperRecord) => {
+      const normalized: ExamPaperRecord = {
+        ...record,
+        updatedAt: record.updatedAt || Date.now(),
+      };
+      await dbService.saveExamPaper(normalized);
+      set((s) => ({
+        examPapersMap: { ...s.examPapersMap, [normalized.paperId]: normalized },
+      }));
+    },
+
+    deleteExamPaper: async (paperId: string) => {
+      await dbService.deleteExamPaper(paperId);
+      set((s) => {
+        const next = { ...s.examPapersMap };
+        delete next[paperId];
+        return { examPapersMap: next };
+      });
     },
 
     recordPomodoroComplete: async (durationMs: number) => {
@@ -1013,31 +1334,47 @@ export const useMathStore = create<MathStore>((set, get) => {
         streakActive: true,
       };
       await dbService.upsertDailyStats(nextDaily);
-      set({
-        dailyStatsMap: {
-          ...state.dailyStatsMap,
-          [dateKey]: nextDaily,
-        },
-      });
+      set((s) => ({
+        dailyStatsMap: { ...s.dailyStatsMap, [dateKey]: nextDaily },
+      }));
     },
 
-    recordStudyTime: async (durationMs: number) => {
+    recordStudyTime: async (durationMs: number, lessonId?: string) => {
       const safeDuration = Math.max(0, Math.min(3_600_000, Math.round(durationMs)));
       if (safeDuration === 0) return;
+
       const state = get();
-      const dateKey = getLocalDateKey();
+      const now = Date.now();
+      const dateKey = getLocalDateKey(now);
       const prevDaily = state.dailyStatsMap[dateKey] ?? createEmptyDailyStats(dateKey);
       const nextDaily: DailyStats = {
         ...prevDaily,
         studyDurationMs: prevDaily.studyDurationMs + safeDuration,
       };
-      await dbService.upsertDailyStats(nextDaily);
-      set({
-        dailyStatsMap: {
-          ...state.dailyStatsMap,
-          [dateKey]: nextDaily,
-        },
-      });
+
+      if (lessonId) {
+        const prevLesson =
+          state.lessonProgressMap[lessonId] ?? createEmptyLessonProgress(lessonId, now);
+        const nextLesson: LessonProgress = {
+          ...prevLesson,
+          timeSpentMs: prevLesson.timeSpentMs + safeDuration,
+          lastStudiedAt: now,
+          updatedAt: now,
+        };
+        await Promise.all([
+          dbService.upsertDailyStats(nextDaily),
+          dbService.saveLessonProgress(nextLesson),
+        ]);
+        set((s) => ({
+          dailyStatsMap: { ...s.dailyStatsMap, [dateKey]: nextDaily },
+          lessonProgressMap: { ...s.lessonProgressMap, [lessonId]: nextLesson },
+        }));
+      } else {
+        await dbService.upsertDailyStats(nextDaily);
+        set((s) => ({
+          dailyStatsMap: { ...s.dailyStatsMap, [dateKey]: nextDaily },
+        }));
+      }
     },
 
     exportUserData: async (): Promise<BackupPayload> => {
@@ -1046,42 +1383,55 @@ export const useMathStore = create<MathStore>((set, get) => {
 
     importUserData: async (payload: BackupPayload, mode: BackupImportMode = 'replace') => {
       await dbService.importBackup(payload, mode);
-      const [settings, progressArr, mistakesArr, dailyStatsArr, recentLogs, notesArr, bookmarksArr] =
-        await Promise.all([
-          dbService.getSettings(),
-          dbService.getAllProgress(),
-          dbService.getAllMistakes(),
-          dbService.getAllDailyStats(),
-          dbService.getRecentReviewLogs(120),
-          dbService.getAllNotes(),
-          dbService.getAllBookmarks(),
-        ]);
+      const [
+        settings,
+        lessonProgressArr,
+        videoBindingsArr,
+        mistakesArr,
+        weakTheoremsArr,
+        examPapersArr,
+        dailyStatsArr,
+        recentLogs,
+        notesArr,
+      ] = await Promise.all([
+        dbService.getSettings(),
+        dbService.getAllLessonProgress(),
+        dbService.getAllVideoBindings(),
+        dbService.getAllMistakes(),
+        dbService.getAllWeakTheorems(),
+        dbService.getAllExamPapers(),
+        dbService.getAllDailyStats(),
+        dbService.getRecentReviewLogs(120),
+        dbService.getAllNotes(),
+      ]);
 
       const safeSettings = sanitizeSettings(settings);
       applyThemeToDom(safeSettings.theme);
-      const hydrated = hydrateMapsFromDb(
-        progressArr,
+      const hydrated = hydrateDbMaps(
+        lessonProgressArr,
+        videoBindingsArr,
         mistakesArr,
+        weakTheoremsArr,
+        examPapersArr,
         dailyStatsArr,
         notesArr,
-        bookmarksArr,
       );
 
       set({
         settings: safeSettings,
         recentLogs,
-        undoStack: [],
         ...hydrated,
       });
     },
 
     exportAnkiDeck: (scope: AnkiExportScope) => {
       const state = get();
+      const formulas = state.getHandbookFormulas();
       return dbService.exportAnkiTsv(
-        state.formulas,
-        state.progressMap,
+        formulas,
+        Object.values(state.mistakesMap),
+        Object.values(state.weakTheoremsMap),
         scope,
-        state.mistakesMap,
         state.notesMap,
       );
     },
@@ -1090,140 +1440,228 @@ export const useMathStore = create<MathStore>((set, get) => {
       await dbService.clearAllUserData();
       const freshSettings = { ...DEFAULT_USER_SETTINGS };
       applyThemeToDom(freshSettings.theme);
+      writeLastLessonId(null);
       set({
-        progressMap: {},
+        activeLessonId: null,
+        lessonProgressMap: {},
+        videoBindingsMap: {},
         mistakesMap: {},
+        weakTheoremsMap: {},
+        examPapersMap: {},
         dailyStatsMap: {},
         recentLogs: [],
         notesMap: {},
-        bookmarksMap: {},
         settings: freshSettings,
-        undoStack: [],
-        pendingSessionConfig: null,
-        celebrationEvent: null,
       });
     },
 
-    // =========================================================================
-    // Derived Selectors
-    // =========================================================================
+    /* =========================================================================
+     * Derived Selectors
+     * ======================================================================= */
 
-    getDeckFormulas: (deck?: DeckId) => {
-      const state = get();
-      return filterFormulasByDeck(
-        state.formulas,
-        state.progressMap,
-        deck ?? state.settings.activeDeck,
+    getNextRecommendedLessonId: () => {
+      const { manifest, lessonProgressMap, activeLessonId } = get();
+      if (!manifest) return activeLessonId;
+
+      const allLessons = manifest.chapters.flatMap((c) => c.lessons);
+      if (allLessons.length === 0) return null;
+
+      // 1. Continue an already-started in-progress lesson first (most recently studied)
+      const inProgress = allLessons
+        .filter((l) => {
+          const st = lessonProgressMap[l.id]?.masteryStatus;
+          return st === 'learning' || st === 'practiced';
+        })
+        .sort(
+          (a, b) =>
+            (lessonProgressMap[b.id]?.lastStudiedAt ?? 0) -
+            (lessonProgressMap[a.id]?.lastStudiedAt ?? 0),
+        );
+      if (inProgress.length > 0) return inProgress[0].id;
+
+      // 2. Otherwise pick the first not-started lesson whose prerequisites are started/mastered
+      const unlocked = allLessons.find((l) => {
+        const st = lessonProgressMap[l.id]?.masteryStatus ?? 'not_started';
+        if (st === 'mastered') return false;
+        return l.prerequisites.every((pid) => {
+          const pst = lessonProgressMap[pid]?.masteryStatus;
+          return pst === 'practiced' || pst === 'mastered';
+        });
+      });
+      if (unlocked) return unlocked.id;
+
+      // 3. Fallback to first non-mastered lesson, or first lesson overall
+      const firstUnmastered = allLessons.find(
+        (l) => lessonProgressMap[l.id]?.masteryStatus !== 'mastered',
       );
+      return firstUnmastered?.id ?? allLessons[0].id;
     },
 
-    getTodayQueue: (deck?: DeckId) => {
-      const state = get();
-      const todayStats = state.getTodayStats();
-      return fsrsEngine.buildFormulaQueue(
-        state.formulas,
-        state.progressMap,
-        deck ?? state.settings.activeDeck,
-        state.settings.dailyNewLimit,
-        state.settings.dailyReviewLimit,
-        todayStats.newFormulasCount,
-        todayStats.reviewedFormulasCount,
-      );
-    },
+    getCourseSummaries: (): CourseProgressSummary[] => {
+      const { manifest, lessonProgressMap } = get();
+      return COURSE_SUBJECT_ORDER.map((courseSubject) => {
+        const lessons =
+          manifest?.chapters
+            .filter((c) => c.courseSubject === courseSubject)
+            .flatMap((c) => c.lessons) ?? [];
 
-    getQueueSummary: (deck?: DeckId): StudyQueueSummary => {
-      const state = get();
-      const activeDeck = deck ?? state.settings.activeDeck;
-      const deckFormulas = state.getDeckFormulas(activeDeck);
-      const todayStats = state.getTodayStats();
-      const queue = state.getTodayQueue(activeDeck);
+        let startedLessons = 0;
+        let practicedLessons = 0;
+        let masteredLessons = 0;
 
-      let learningCount = 0;
-      let masteredCount = 0;
-      for (const card of deckFormulas) {
-        const prog = state.progressMap[card.id];
-        if (!prog) continue;
-        if (prog.mastered || prog.status === 'mastered') {
-          masteredCount += 1;
-        } else if (prog.status === 'learning' || prog.status === 'relearning') {
-          learningCount += 1;
+        for (const l of lessons) {
+          const st = lessonProgressMap[l.id]?.masteryStatus ?? 'not_started';
+          if (st !== 'not_started') startedLessons += 1;
+          if (st === 'practiced' || st === 'mastered') practicedLessons += 1;
+          if (st === 'mastered') masteredLessons += 1;
         }
-      }
 
-      const unresolvedMistakesCount = Object.values(state.mistakesMap).filter(
-        (m) => !m.resolved,
-      ).length;
+        const totalLessons = lessons.length;
+        const completionPercent =
+          totalLessons > 0
+            ? Math.round(((masteredLessons + (practicedLessons - masteredLessons) * 0.5) / totalLessons) * 100)
+            : 0;
 
-      return {
-        dueCount: queue.dueIds.length,
-        newRemainingCount: queue.newIds.length,
-        learningCount,
-        masteredCount,
-        totalDeckFormulas: deckFormulas.length,
-        todayReviewedCount: todayStats.reviewedFormulasCount,
-        todayNewCount: todayStats.newFormulasCount,
-        streakDays: state.getStreakDays(),
-        unresolvedMistakesCount,
-      };
+        return {
+          courseSubject,
+          totalLessons,
+          startedLessons,
+          practicedLessons,
+          masteredLessons,
+          completionPercent,
+        };
+      });
     },
 
     getSubjectMastery: (): Record<MathSubject, SubjectMasterySummary> => {
-      const state = get();
-      const now = Date.now();
+      const { manifest, lessonsById, lessonProgressMap, mistakesMap, weakTheoremsMap } = get();
       const result: Record<MathSubject, SubjectMasterySummary> = {
-        calculus: { subject: 'calculus', total: 0, studied: 0, mastered: 0, due: 0, mistakes: 0 },
-        linear: { subject: 'linear', total: 0, studied: 0, mastered: 0, due: 0, mistakes: 0 },
+        calculus: {
+          subject: 'calculus',
+          totalLessons: 0,
+          masteredLessons: 0,
+          exercisesSolved: 0,
+          totalExercises: 0,
+          unresolvedMistakes: 0,
+          weakTheorems: 0,
+        },
+        linear: {
+          subject: 'linear',
+          totalLessons: 0,
+          masteredLessons: 0,
+          exercisesSolved: 0,
+          totalExercises: 0,
+          unresolvedMistakes: 0,
+          weakTheorems: 0,
+        },
         probability: {
           subject: 'probability',
-          total: 0,
-          studied: 0,
-          mastered: 0,
-          due: 0,
-          mistakes: 0,
+          totalLessons: 0,
+          masteredLessons: 0,
+          exercisesSolved: 0,
+          totalExercises: 0,
+          unresolvedMistakes: 0,
+          weakTheorems: 0,
         },
       };
 
-      for (const card of state.formulas) {
-        const bucket = result[card.subject];
-        bucket.total += 1;
-        const prog = state.progressMap[card.id];
-        if (!prog) continue;
-        if (prog.reps > 0 || prog.mastered || prog.state !== 0) {
-          bucket.studied += 1;
-        }
-        if (prog.mastered || prog.status === 'mastered' || (prog.state === 2 && prog.stability >= 14)) {
-          bucket.mastered += 1;
-        }
-        if (fsrsEngine.isDue(prog, now)) {
-          bucket.due += 1;
+      if (manifest) {
+        for (const ch of manifest.chapters) {
+          const bucket = result[ch.subject];
+          for (const l of ch.lessons) {
+            bucket.totalLessons += 1;
+            const prog = lessonProgressMap[l.id];
+            if (prog?.masteryStatus === 'mastered') bucket.masteredLessons += 1;
+            if (prog) bucket.exercisesSolved += prog.exercisesSolved.length;
+            const loaded = lessonsById[l.id];
+            if (loaded) bucket.totalExercises += loaded.exercises.length;
+          }
         }
       }
 
-      for (const mistake of Object.values(state.mistakesMap)) {
-        if (!mistake.resolved && result[mistake.subject]) {
-          result[mistake.subject].mistakes += 1;
+      for (const m of Object.values(mistakesMap)) {
+        if (!m.resolved && result[m.subject]) {
+          result[m.subject].unresolvedMistakes += 1;
+        }
+      }
+
+      for (const wt of Object.values(weakTheoremsMap)) {
+        if (!wt.mastered && result[wt.subject]) {
+          result[wt.subject].weakTheorems += 1;
         }
       }
 
       return result;
     },
 
-    getReviewForecast: (days = 14): ForecastDay[] => {
-      return fsrsEngine.getReviewForecast(get().progressMap, days);
-    },
-
-    getForgettingCurve: (days = 30): ForgettingCurvePoint[] => {
-      return fsrsEngine.getForgettingCurveData(get().settings.requestRetention, days);
-    },
-
-    getExamQuotaPlan: (): ExamQuotaRecommendation => {
+    getReviewQueueSummary: (): ReviewQueueSummary => {
       const state = get();
-      return fsrsEngine.getExamQuotaPlan(
-        state.formulas.length,
-        state.progressMap,
-        state.settings.examDate,
-        state.settings.dailyNewLimit,
-      );
+      const now = Date.now();
+      const todayStats = state.getTodayStats();
+
+      const allMistakes = Object.values(state.mistakesMap);
+      const unresolved = allMistakes.filter((m) => !m.resolved);
+      const dueMistakesCount = unresolved.filter((m) => fsrsEngine.isDue(m.fsrs, now)).length;
+
+      const allWeak = Object.values(state.weakTheoremsMap);
+      const activeWeak = allWeak.filter((wt) => !wt.mastered);
+      const dueWeakTheoremsCount = activeWeak.filter((wt) => fsrsEngine.isDue(wt.fsrs, now)).length;
+
+      return {
+        dueMistakesCount,
+        unresolvedMistakesCount: unresolved.length,
+        dueWeakTheoremsCount,
+        activeWeakTheoremsCount: activeWeak.length,
+        totalDueToday: dueMistakesCount + dueWeakTheoremsCount,
+        todayReviewedCount:
+          todayStats.mistakesReviewedCount + todayStats.weakTheoremsReviewedCount,
+      };
+    },
+
+    getDueMistakes: (): MistakeRecord[] => {
+      const now = Date.now();
+      const limit = Math.max(1, get().settings.dailyReviewLimit);
+      return Object.values(get().mistakesMap)
+        .filter((m) => !m.resolved && fsrsEngine.isDue(m.fsrs, now))
+        .sort((a, b) => {
+          const illDiff = Number(Boolean(b.illusionFlag)) - Number(Boolean(a.illusionFlag));
+          if (illDiff !== 0) return illDiff;
+          return a.fsrs.due - b.fsrs.due;
+        })
+        .slice(0, limit);
+    },
+
+    getDueWeakTheorems: (): WeakTheoremRecord[] => {
+      const now = Date.now();
+      const limit = Math.max(1, get().settings.dailyReviewLimit);
+      return Object.values(get().weakTheoremsMap)
+        .filter((wt) => !wt.mastered && fsrsEngine.isDue(wt.fsrs, now))
+        .sort((a, b) => a.fsrs.due - b.fsrs.due)
+        .slice(0, limit);
+    },
+
+    getReviewForecast: (days = 14): ForecastDay[] => {
+      const { mistakesMap, weakTheoremsMap } = get();
+      const schedules = [
+        ...Object.values(mistakesMap)
+          .filter((m) => !m.resolved)
+          .map((m) => m.fsrs),
+        ...Object.values(weakTheoremsMap)
+          .filter((wt) => !wt.mastered)
+          .map((wt) => wt.fsrs),
+      ];
+      return fsrsEngine.getReviewForecast(schedules, days);
+    },
+
+    getHandbookFormulas: (): HandbookFormula[] => {
+      const { manifest, loadedCourses } = get();
+      if (!manifest) return [];
+      return corpusLoader.extractHandbookFormulas(manifest, loadedCourses);
+    },
+
+    getKnowledgeGraphStatus: (): KnowledgeNodeStatus[] => {
+      const { manifest, lessonProgressMap, mistakesMap, weakTheoremsMap } = get();
+      return computeKnowledgeGraphStatus(manifest, lessonProgressMap, mistakesMap, weakTheoremsMap);
     },
 
     getTodayStats: (): DailyStats => {
@@ -1231,217 +1669,9 @@ export const useMathStore = create<MathStore>((set, get) => {
       return get().dailyStatsMap[key] ?? createEmptyDailyStats(key);
     },
 
-    getStreakDays: (): number => {
-      const state = get();
-      return computeStreakMetrics(state.dailyStatsMap, state.settings).streakDays;
-    },
-
     getEffectiveStreakInfo: (): EffectiveStreakInfo => {
-      const state = get();
-      return computeStreakMetrics(state.dailyStatsMap, state.settings);
-    },
-
-    getAchievements: (): AchievementBadge[] => {
-      const state = get();
-      const progressEntries = Object.values(state.progressMap);
-      const dailyEntries = Object.values(state.dailyStatsMap);
-      const streakInfo = state.getEffectiveStreakInfo();
-
-      const studiedFormulas = progressEntries.filter(
-        (p) => p.reps > 0 || p.mastered || p.state !== 0,
-      ).length;
-
-      const math1Studied = progressEntries.filter((p) => {
-        const card = state.formulaById[p.formulaId];
-        return Boolean(card?.math1Exclusive && (p.reps > 0 || p.mastered || p.state !== 0));
-      }).length;
-
-      const totalCorrect = dailyEntries.reduce((acc, d) => acc + d.correctCount, 0);
-      const totalDrills = dailyEntries.reduce((acc, d) => acc + d.drillsCompletedCount, 0);
-      const totalPitfalls = dailyEntries.reduce((acc, d) => acc + d.pitfallsCompletedCount, 0);
-      const maxSingleDayItems = dailyEntries.reduce(
-        (max, d) => Math.max(max, getDailyTotalItems(d)),
-        0,
-      );
-      const microTarget = Math.max(1, state.settings.microGoalItems);
-
-      return [
-        {
-          id: 'first-formula',
-          title: '初见破晓',
-          description: '完成第 1 条数学一核心公式的 FSRS-6 记忆调度',
-          unlocked: studiedFormulas >= 1,
-          progress: Math.min(1, studiedFormulas),
-          target: 1,
-          accent: 'primary',
-        },
-        {
-          id: 'micro-checkin',
-          title: '轻装打卡',
-          description: `单日完成 ${microTarget} 项微习惯训练（抗拖延启动成功）`,
-          unlocked: maxSingleDayItems >= microTarget,
-          progress: Math.min(microTarget, maxSingleDayItems),
-          target: microTarget,
-          accent: 'emerald',
-        },
-        {
-          id: 'combo-10',
-          title: '演算如流',
-          description: '在公式、刷题或排雷中累计答对 10 次',
-          unlocked: totalCorrect >= 10,
-          progress: Math.min(10, totalCorrect),
-          target: 10,
-          accent: 'amber',
-        },
-        {
-          id: 'master-30',
-          title: '公式基石',
-          description: '累计精背或斩除 30 条高频公式与二级结论',
-          unlocked: studiedFormulas >= 30,
-          progress: Math.min(30, studiedFormulas),
-          target: 30,
-          accent: 'primary',
-        },
-        {
-          id: 'pitfall-hunter',
-          title: '排雷专家',
-          description: '累计完成 15 道数学一经典真假命题辨析',
-          unlocked: totalPitfalls >= 15,
-          progress: Math.min(15, totalPitfalls),
-          target: 15,
-          accent: 'crimson',
-        },
-        {
-          id: 'drill-ace',
-          title: '选填尖兵',
-          description: '累计完成 20 道数一实战选填与引导解答题',
-          unlocked: totalDrills >= 20,
-          progress: Math.min(20, totalDrills),
-          target: 20,
-          accent: 'sky',
-        },
-        {
-          id: 'math1-specialist',
-          title: '数一独孤',
-          description: '精背 15 条数学一专属重难点公式（场论/三重积分/假设检验等）',
-          unlocked: math1Studied >= 15,
-          progress: Math.min(15, math1Studied),
-          target: 15,
-          accent: 'amber',
-        },
-        {
-          id: 'streak-7',
-          title: '七日连胜',
-          description: '连续有效备考打卡满 7 天（支持守护盾保护）',
-          unlocked: streakInfo.streakDays >= 7 || state.settings.lastFreezeEarnedStreak >= 7,
-          progress: Math.min(7, streakInfo.streakDays),
-          target: 7,
-          accent: 'emerald',
-        },
-      ];
+      const { dailyStatsMap, settings } = get();
+      return computeStreakMetrics(dailyStatsMap, settings);
     },
   };
 });
-
-export { MS_PER_DAY };
-
-/**
- * v2.0 Persisted helper: records metacognitive confidence calibration (高自信「稳拿」命中/错觉).
- * Keeps `MathStore` v1.0 contract 100% frozen while syncing seamlessly with Dexie & Zustand state.
- */
-export async function recordCalibrationStat(
-  isSure: boolean,
-  isCorrect: boolean,
-): Promise<DailyStats> {
-  const dateKey = getLocalDateKey();
-  const state = useMathStore.getState();
-  const prevDaily = state.dailyStatsMap[dateKey] ?? createEmptyDailyStats(dateKey);
-
-  const nextDaily: DailyStats = {
-    ...prevDaily,
-    sureCorrectCount: (prevDaily.sureCorrectCount ?? 0) + (isSure && isCorrect ? 1 : 0),
-    sureWrongCount: (prevDaily.sureWrongCount ?? 0) + (isSure && !isCorrect ? 1 : 0),
-    streakActive: prevDaily.streakActive || getDailyTotalItems(prevDaily) > 0,
-  };
-
-  await dbService.upsertDailyStats(nextDaily);
-  useMathStore.setState((s) => ({
-    dailyStatsMap: {
-      ...s.dailyStatsMap,
-      [dateKey]: nextDaily,
-    },
-  }));
-
-  return nextDaily;
-}
-
-/**
- * v2.0 Persisted helper: records an infinite calculation generator attempt & updates DailyStats.
- */
-export async function recordGeneratedSolveStat(isCorrect: boolean): Promise<DailyStats> {
-  const dateKey = getLocalDateKey();
-  const state = useMathStore.getState();
-  const prevDaily = state.dailyStatsMap[dateKey] ?? createEmptyDailyStats(dateKey);
-  const prevItems = getDailyTotalItems(prevDaily);
-
-  const nextDaily: DailyStats = {
-    ...prevDaily,
-    generatedSolvedCount: (prevDaily.generatedSolvedCount ?? 0) + (isCorrect ? 1 : 0),
-    correctCount: prevDaily.correctCount + (isCorrect ? 1 : 0),
-    wrongCount: prevDaily.wrongCount + (isCorrect ? 0 : 1),
-    streakActive: true,
-  };
-  const nextItems = getDailyTotalItems(nextDaily);
-
-  await dbService.upsertDailyStats(nextDaily);
-  useMathStore.setState((s) => ({
-    dailyStatsMap: {
-      ...s.dailyStatsMap,
-      [dateKey]: nextDaily,
-    },
-  }));
-
-  soundEngine.playEffect(isCorrect ? 'correct' : 'wrong', state.settings.soundEffects);
-
-  const microGoal = Math.max(1, state.settings.microGoalItems);
-  if (prevItems < microGoal && nextItems >= microGoal && state.settings.celebrationEffects) {
-    useMathStore
-      .getState()
-      .triggerCelebration(
-        '今日微习惯打卡达成！',
-        `已完成 ${nextItems} 项数一核心训练，计算手感已完全热身。`,
-        'daily',
-      );
-    soundEngine.playEffect('complete', state.settings.soundEffects);
-  }
-
-  return nextDaily;
-}
-
-/**
- * v2.0 Optional helper to annotate a logged mistake with confidence level & illusionFlag.
- */
-export async function markMistakeCalibration(
-  itemId: string,
-  confidence: ConfidenceLevel,
-  isCorrect: boolean,
-): Promise<void> {
-  const state = useMathStore.getState();
-  const existing = state.mistakesMap[itemId];
-  if (!existing) return;
-
-  const updated: MistakeRecord = {
-    ...existing,
-    confidence,
-    illusionFlag: existing.illusionFlag || (confidence === 'sure' && !isCorrect),
-    updatedAt: Date.now(),
-  };
-
-  await dbService.saveMistake(updated);
-  useMathStore.setState((s) => ({
-    mistakesMap: {
-      ...s.mistakesMap,
-      [itemId]: updated,
-    },
-  }));
-}

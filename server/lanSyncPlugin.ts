@@ -105,23 +105,38 @@ function createLanSyncMiddleware(): (
           const parsed = JSON.parse(bodyText) as {
             version?: unknown;
             appName?: unknown;
+            lessonProgress?: unknown;
             formulaProgress?: unknown;
             mistakes?: unknown;
+            weakTheorems?: unknown;
             reviewLogs?: unknown;
             dailyStats?: unknown;
             exportedAt?: unknown;
           };
 
-          if (
-            !parsed ||
-            typeof parsed !== 'object' ||
-            parsed.version !== 1 ||
-            parsed.appName !== 'KaoYanMath' ||
-            !Array.isArray(parsed.formulaProgress) ||
-            !Array.isArray(parsed.reviewLogs) ||
-            !Array.isArray(parsed.dailyStats)
-          ) {
-            sendJson(res, 400, { error: '同步数据格式无效（需为 KaoYanMath v1 BackupPayload）' });
+          const isValidV3 =
+            parsed &&
+            typeof parsed === 'object' &&
+            parsed.version === 3 &&
+            parsed.appName === 'KaoYanMath' &&
+            Array.isArray(parsed.lessonProgress) &&
+            Array.isArray(parsed.mistakes) &&
+            Array.isArray(parsed.reviewLogs) &&
+            Array.isArray(parsed.dailyStats);
+
+          const isValidLegacyV1 =
+            parsed &&
+            typeof parsed === 'object' &&
+            parsed.version === 1 &&
+            parsed.appName === 'KaoYanMath' &&
+            Array.isArray(parsed.formulaProgress) &&
+            Array.isArray(parsed.reviewLogs) &&
+            Array.isArray(parsed.dailyStats);
+
+          if (!isValidV3 && !isValidLegacyV1) {
+            sendJson(res, 400, {
+              error: '同步数据格式无效（需为 KaoYanMath v3 BackupPayload，或兼容 v1 快照）',
+            });
             return;
           }
 
@@ -132,12 +147,23 @@ function createLanSyncMiddleware(): (
           writeFileSync(tmpFile, normalized, 'utf8');
           renameSync(tmpFile, SNAPSHOT_FILE);
 
+          const progressArr = isValidV3
+            ? (parsed.lessonProgress as unknown[])
+            : (parsed.formulaProgress as unknown[]);
+
           sendJson(res, 200, {
             ok: true,
+            version: parsed.version,
             updatedAt,
-            progressCount: parsed.formulaProgress.length,
+            progressCount: progressArr.length,
+            lessonProgressCount: Array.isArray(parsed.lessonProgress)
+              ? parsed.lessonProgress.length
+              : 0,
             mistakesCount: Array.isArray(parsed.mistakes) ? parsed.mistakes.length : 0,
-            dailyStatsCount: parsed.dailyStats.length,
+            weakTheoremsCount: Array.isArray(parsed.weakTheorems)
+              ? parsed.weakTheorems.length
+              : 0,
+            dailyStatsCount: (parsed.dailyStats as unknown[]).length,
           });
         } catch (err) {
           if (err instanceof Error && err.message === 'PAYLOAD_TOO_LARGE') {

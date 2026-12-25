@@ -1,13 +1,22 @@
-import { sanitizeSettings, validateBackupPayload } from '@/db/database';
+import {
+  mergeDailyStatsRow,
+  mergeLessonProgressRow,
+  mergeMistakeRow,
+  mergeWeakTheoremRow,
+  sanitizeSettings,
+  validateBackupPayload,
+} from '@/db/database';
 import type {
   BackupPayload,
-  BookmarkEntry,
   DailyStats,
-  FormulaProgress,
-  ItemNote,
+  ExamPaperRecord,
+  LessonNote,
+  LessonProgress,
+  LessonVideoBinding,
   MistakeRecord,
   ReviewLogEntry,
   UserSettings,
+  WeakTheoremRecord,
 } from '@/types';
 
 export type SyncProvider = 'none' | 'github-gist' | 'lan';
@@ -26,11 +35,13 @@ export interface SyncResult {
   syncedAt: number;
   gistId?: string;
   progressCount: number;
+  videoBindingsCount: number;
   mistakesCount: number;
+  weakTheoremsCount: number;
+  examPapersCount: number;
   dailyStatsCount: number;
   reviewLogCount: number;
   notesCount: number;
-  bookmarksCount: number;
   createdRemote?: boolean;
 }
 
@@ -42,8 +53,8 @@ export interface LanSyncStatus {
 
 const SYNC_CONFIG_STORAGE_KEY = 'kaoyanmath_sync_config';
 const GIST_FILENAME = 'kaoyanmath-sync.json';
-const PAIRING_PREFIX = 'KYLX1:';
-const LEGACY_PAIRING_PREFIXES = ['KYLX1:', 'KYM1:'] as const;
+const PAIRING_PREFIX = 'KYM3:';
+const ACCEPTED_PAIRING_PREFIXES = ['KYM3:', 'KYLX1:', 'KYM1:'] as const;
 const MAX_MERGED_REVIEW_LOGS = 12_000;
 
 function detectDefaultDeviceName(): string {
@@ -150,7 +161,7 @@ function base64ToUtf8(b64: string): string {
 }
 
 /**
- * Encodes GitHub token + Gist ID into a compact QR/clipboard pairing code (`KYLX1:...`).
+ * Encodes GitHub token + Gist ID into a compact QR/clipboard pairing code (`KYM3:...`).
  */
 export function encodePairingCode(token: string, gistId: string): string {
   const cleanToken = token.trim();
@@ -163,13 +174,13 @@ export function encodePairingCode(token: string, gistId: string): string {
 }
 
 /**
- * Decodes a `KYLX1:` (or legacy `KYM1:`) pairing code back into `{ token, gistId }`.
+ * Decodes a `KYM3:` (or legacy `KYLX1:` / `KYM1:`) pairing code back into `{ token, gistId }`.
  */
 export function decodePairingCode(code: string): { token: string; gistId: string } {
   const trimmed = code.trim();
-  const matchedPrefix = LEGACY_PAIRING_PREFIXES.find((p) => trimmed.startsWith(p));
+  const matchedPrefix = ACCEPTED_PAIRING_PREFIXES.find((p) => trimmed.startsWith(p));
   if (!matchedPrefix) {
-    throw new Error('配对码格式无效（应以 KYLX1: 开头）');
+    throw new Error('配对码格式无效（应以 KYM3: 开头）');
   }
   const encoded = trimmed.slice(matchedPrefix.length).trim();
   if (!encoded) {
@@ -224,10 +235,10 @@ function mergeSettings(
 
   return sanitizeSettings({
     ...sharedBase,
-    // Keep device-local display & audio ergonomics intact while syncing study plan & habits
+    // Keep device-local display, audio & split-pane ergonomics intact while syncing study plan & teachers
     theme: localSafe.theme,
     soundEffects: localSafe.soundEffects,
-    cardDensity: localSafe.cardDensity,
+    splitPaneDefault: localSafe.splitPaneDefault,
     onboardingDone: localSafe.onboardingDone || remoteSafe.onboardingDone,
     lastFreezeEarnedStreak: Math.max(
       localSafe.lastFreezeEarnedStreak,
@@ -240,74 +251,13 @@ function mergeSettings(
   });
 }
 
-function mergeFormulaProgressItem(
-  a: FormulaProgress,
-  b: FormulaProgress,
-  leechThreshold: number,
-): FormulaProgress {
-  let winner: FormulaProgress;
-  if (b.updatedAt !== a.updatedAt) {
-    winner = b.updatedAt > a.updatedAt ? b : a;
-  } else if (b.reps !== a.reps) {
-    winner = b.reps > a.reps ? b : a;
-  } else {
-    winner = (b.lastReviewedAt ?? 0) >= (a.lastReviewedAt ?? 0) ? b : a;
-  }
-
-  const lapses = Math.max(a.lapses, b.lapses);
-  return {
-    ...winner,
-    starred: a.starred || b.starred,
-    wrongCount: Math.max(a.wrongCount, b.wrongCount),
-    correctCount: Math.max(a.correctCount, b.correctCount),
-    lapses,
-    leech: winner.leech || lapses >= leechThreshold,
-    updatedAt: Math.max(a.updatedAt, b.updatedAt),
-  };
-}
-
-function mergeMistakeItem(a: MistakeRecord, b: MistakeRecord): MistakeRecord {
-  const winner = b.updatedAt > a.updatedAt ? b : a;
-  const other = winner === b ? a : b;
-  return {
-    ...winner,
-    wrongCount: Math.max(a.wrongCount, b.wrongCount),
-    note: winner.note.trim() ? winner.note : other.note,
-    confidence: winner.confidence ?? other.confidence,
-    illusionFlag: Boolean(winner.illusionFlag || other.illusionFlag),
-    firstWrongAt: Math.min(a.firstWrongAt, b.firstWrongAt),
-    lastWrongAt: Math.max(a.lastWrongAt, b.lastWrongAt),
-    updatedAt: Math.max(a.updatedAt, b.updatedAt),
-  };
-}
-
-function mergeDailyStatsItem(a: DailyStats, b: DailyStats): DailyStats {
-  return {
-    date: a.date,
-    newFormulasCount: Math.max(a.newFormulasCount, b.newFormulasCount),
-    reviewedFormulasCount: Math.max(a.reviewedFormulasCount, b.reviewedFormulasCount),
-    drillsCompletedCount: Math.max(a.drillsCompletedCount, b.drillsCompletedCount),
-    drillsCorrectCount: Math.max(a.drillsCorrectCount, b.drillsCorrectCount),
-    pitfallsCompletedCount: Math.max(a.pitfallsCompletedCount, b.pitfallsCompletedCount),
-    pitfallsCorrectCount: Math.max(a.pitfallsCorrectCount, b.pitfallsCorrectCount),
-    methodsStudiedCount: Math.max(a.methodsStudiedCount, b.methodsStudiedCount),
-    correctCount: Math.max(a.correctCount, b.correctCount),
-    wrongCount: Math.max(a.wrongCount, b.wrongCount),
-    studyDurationMs: Math.max(a.studyDurationMs, b.studyDurationMs),
-    pomodoroCount: Math.max(a.pomodoroCount, b.pomodoroCount),
-    streakActive: a.streakActive || b.streakActive,
-    sureCorrectCount: Math.max(a.sureCorrectCount ?? 0, b.sureCorrectCount ?? 0),
-    sureWrongCount: Math.max(a.sureWrongCount ?? 0, b.sureWrongCount ?? 0),
-    generatedSolvedCount: Math.max(a.generatedSolvedCount ?? 0, b.generatedSolvedCount ?? 0),
-  };
-}
-
 /**
- * Deterministic bidirectional merge of two KaoYanMath backups (PC <-> Phone <-> Tablet).
+ * Deterministic bidirectional merge of two v3.0 KaoYanMath backups (PC <-> Phone <-> Tablet),
+ * safely accepting and upgrading older v1 snapshots as well.
  */
 export function mergeBackupPayloads(
-  localRaw: BackupPayload,
-  remoteRaw: BackupPayload,
+  localRaw: BackupPayload | unknown,
+  remoteRaw: BackupPayload | unknown,
 ): BackupPayload {
   const local = validateBackupPayload(localRaw);
   const remote = validateBackupPayload(remoteRaw);
@@ -316,46 +266,76 @@ export function mergeBackupPayloads(
   const remoteTs = parseIsoTimestamp(remote.exportedAt);
   const mergedSettings = mergeSettings(local.settings, remote.settings, localTs, remoteTs);
 
-  // 1. FormulaProgress
-  const progressMap = new Map<string, FormulaProgress>();
-  for (const item of local.formulaProgress) progressMap.set(item.formulaId, item);
-  for (const item of remote.formulaProgress) {
-    const existing = progressMap.get(item.formulaId);
-    progressMap.set(
-      item.formulaId,
-      existing
-        ? mergeFormulaProgressItem(existing, item, mergedSettings.leechThreshold)
-        : item,
-    );
+  // 1. LessonProgress
+  const lessonMap = new Map<string, LessonProgress>();
+  for (const item of local.lessonProgress) lessonMap.set(item.lessonId, item);
+  for (const item of remote.lessonProgress) {
+    const existing = lessonMap.get(item.lessonId);
+    lessonMap.set(item.lessonId, existing ? mergeLessonProgressRow(existing, item) : item);
   }
-  const formulaProgress = Array.from(progressMap.values()).sort((a, b) =>
-    a.formulaId.localeCompare(b.formulaId),
+  const lessonProgress = Array.from(lessonMap.values()).sort((a, b) =>
+    a.lessonId.localeCompare(b.lessonId),
   );
 
-  // 2. Mistakes
+  // 2. VideoBindings (last-write-wins by updatedAt)
+  const videoMap = new Map<string, LessonVideoBinding>();
+  for (const item of local.videoBindings) videoMap.set(item.lessonId, item);
+  for (const item of remote.videoBindings) {
+    const existing = videoMap.get(item.lessonId);
+    if (!existing || item.updatedAt > existing.updatedAt) {
+      videoMap.set(item.lessonId, item);
+    }
+  }
+  const videoBindings = Array.from(videoMap.values()).sort((a, b) =>
+    a.lessonId.localeCompare(b.lessonId),
+  );
+
+  // 3. Mistakes
   const mistakesMap = new Map<string, MistakeRecord>();
-  for (const item of local.mistakes) mistakesMap.set(item.itemId, item);
+  for (const item of local.mistakes) mistakesMap.set(item.id, item);
   for (const item of remote.mistakes) {
-    const existing = mistakesMap.get(item.itemId);
-    mistakesMap.set(item.itemId, existing ? mergeMistakeItem(existing, item) : item);
+    const existing = mistakesMap.get(item.id);
+    mistakesMap.set(item.id, existing ? mergeMistakeRow(existing, item) : item);
   }
-  const mistakes = Array.from(mistakesMap.values()).sort((a, b) =>
-    a.itemId.localeCompare(b.itemId),
+  const mistakes = Array.from(mistakesMap.values()).sort((a, b) => a.id.localeCompare(b.id));
+
+  // 4. WeakTheorems
+  const weakMap = new Map<string, WeakTheoremRecord>();
+  for (const item of local.weakTheorems) weakMap.set(item.conceptId, item);
+  for (const item of remote.weakTheorems) {
+    const existing = weakMap.get(item.conceptId);
+    weakMap.set(item.conceptId, existing ? mergeWeakTheoremRow(existing, item) : item);
+  }
+  const weakTheorems = Array.from(weakMap.values()).sort((a, b) =>
+    a.conceptId.localeCompare(b.conceptId),
   );
 
-  // 3. DailyStats
+  // 5. ExamPapers (last-write-wins by updatedAt)
+  const paperMap = new Map<string, ExamPaperRecord>();
+  for (const item of local.examPapers) paperMap.set(item.paperId, item);
+  for (const item of remote.examPapers) {
+    const existing = paperMap.get(item.paperId);
+    if (!existing || item.updatedAt > existing.updatedAt) {
+      paperMap.set(item.paperId, item);
+    }
+  }
+  const examPapers = Array.from(paperMap.values()).sort((a, b) =>
+    a.paperId.localeCompare(b.paperId),
+  );
+
+  // 6. DailyStats
   const statsMap = new Map<string, DailyStats>();
   for (const item of local.dailyStats) statsMap.set(item.date, item);
   for (const item of remote.dailyStats) {
     const existing = statsMap.get(item.date);
-    statsMap.set(item.date, existing ? mergeDailyStatsItem(existing, item) : item);
+    statsMap.set(item.date, existing ? mergeDailyStatsRow(existing, item) : item);
   }
   const dailyStats = Array.from(statsMap.values()).sort((a, b) => a.date.localeCompare(b.date));
 
-  // 4. ReviewLogs (deduplicated)
+  // 7. ReviewLogs (deduplicated)
   const logMap = new Map<string, ReviewLogEntry>();
   for (const entry of [...local.reviewLogs, ...remote.reviewLogs]) {
-    const key = `${entry.itemId}|${entry.reviewedAt}|${entry.rating}|${entry.mode}`;
+    const key = `${entry.itemId}|${entry.kind}|${entry.reviewedAt}|${entry.rating ?? ''}`;
     if (!logMap.has(key)) {
       const { id: _ignored, ...rest } = entry;
       logMap.set(key, rest as ReviewLogEntry);
@@ -365,43 +345,30 @@ export function mergeBackupPayloads(
     .sort((a, b) => a.reviewedAt - b.reviewedAt)
     .slice(-MAX_MERGED_REVIEW_LOGS);
 
-  // 5. CustomNotes (last-write-wins by updatedAt)
-  const notesMap = new Map<string, ItemNote>();
-  for (const note of local.customNotes ?? []) notesMap.set(note.itemId, note);
-  for (const note of remote.customNotes ?? []) {
+  // 8. LessonNotes (last-write-wins by updatedAt)
+  const notesMap = new Map<string, LessonNote>();
+  for (const note of local.notes) notesMap.set(note.itemId, note);
+  for (const note of remote.notes) {
     const existing = notesMap.get(note.itemId);
     if (!existing || note.updatedAt > existing.updatedAt) {
       notesMap.set(note.itemId, note);
     }
   }
-  const customNotes = Array.from(notesMap.values()).sort((a, b) =>
-    a.itemId.localeCompare(b.itemId),
-  );
-
-  // 6. Bookmarks (union by itemId)
-  const bookmarksMap = new Map<string, BookmarkEntry>();
-  for (const bm of local.bookmarks ?? []) bookmarksMap.set(bm.itemId, bm);
-  for (const bm of remote.bookmarks ?? []) {
-    const existing = bookmarksMap.get(bm.itemId);
-    if (!existing || bm.createdAt < existing.createdAt) {
-      bookmarksMap.set(bm.itemId, bm);
-    }
-  }
-  const bookmarks = Array.from(bookmarksMap.values()).sort((a, b) =>
-    a.itemId.localeCompare(b.itemId),
-  );
+  const notes = Array.from(notesMap.values()).sort((a, b) => a.itemId.localeCompare(b.itemId));
 
   return {
-    version: 1,
+    version: 3,
     appName: 'KaoYanMath',
     exportedAt: new Date().toISOString(),
     settings: mergedSettings,
-    formulaProgress,
+    lessonProgress,
+    videoBindings,
     mistakes,
+    weakTheorems,
+    examPapers,
     reviewLogs,
     dailyStats,
-    customNotes,
-    bookmarks,
+    notes,
   };
 }
 
@@ -431,6 +398,28 @@ async function fetchGistFileContent(
     }
   }
   return typeof file.content === 'string' ? file.content : null;
+}
+
+function buildSyncResult(
+  provider: SyncProvider,
+  syncedAt: number,
+  payload: BackupPayload,
+  extras: { gistId?: string; createdRemote?: boolean } = {},
+): SyncResult {
+  return {
+    provider,
+    syncedAt,
+    gistId: extras.gistId,
+    progressCount: payload.lessonProgress.length,
+    videoBindingsCount: payload.videoBindings.length,
+    mistakesCount: payload.mistakes.length,
+    weakTheoremsCount: payload.weakTheorems.length,
+    examPapersCount: payload.examPapers.length,
+    dailyStatsCount: payload.dailyStats.length,
+    reviewLogCount: payload.reviewLogs.length,
+    notesCount: payload.notes.length,
+    createdRemote: extras.createdRemote,
+  };
 }
 
 /**
@@ -483,7 +472,6 @@ export async function syncWithGitHubGist(
           const remotePayload = validateBackupPayload(parsedRemote);
           mergedPayload = mergeBackupPayloads(localPayload, remotePayload);
         } catch {
-          // If remote Gist was empty or non-KaoYanMath placeholder, overwrite cleanly with local
           mergedPayload = localPayload;
         }
       }
@@ -498,7 +486,7 @@ export async function syncWithGitHubGist(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        description: '研数破晓 · KaoYanMath I 三端同步快照（Secret Gist）',
+        description: '研数破晓 · KaoYanMath I v3.0 三端同步快照（Secret Gist）',
         files: {
           [GIST_FILENAME]: {
             content: JSON.stringify(mergedPayload),
@@ -517,7 +505,7 @@ export async function syncWithGitHubGist(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        description: '研数破晓 · KaoYanMath I 三端同步快照（Secret Gist）',
+        description: '研数破晓 · KaoYanMath I v3.0 三端同步快照（Secret Gist）',
         public: false,
         files: {
           [GIST_FILENAME]: {
@@ -545,18 +533,7 @@ export async function syncWithGitHubGist(
     lastSyncedAt: syncedAt,
   });
 
-  return {
-    provider: 'github-gist',
-    syncedAt,
-    gistId,
-    progressCount: mergedPayload.formulaProgress.length,
-    mistakesCount: mergedPayload.mistakes.length,
-    dailyStatsCount: mergedPayload.dailyStats.length,
-    reviewLogCount: mergedPayload.reviewLogs.length,
-    notesCount: mergedPayload.customNotes?.length ?? 0,
-    bookmarksCount: mergedPayload.bookmarks?.length ?? 0,
-    createdRemote,
-  };
+  return buildSyncResult('github-gist', syncedAt, mergedPayload, { gistId, createdRemote });
 }
 
 function isStaticGitHubPagesHost(): boolean {
@@ -593,7 +570,7 @@ export async function checkLanSyncStatus(): Promise<LanSyncStatus> {
 }
 
 /**
- * Bidirectional LAN snapshot sync via `/api/sync` (`server/lanSyncPlugin.ts`).
+ * Bidirectional LAN snapshot sync via `/api/sync`.
  */
 export async function syncWithLanServer(
   exportLocal: () => Promise<BackupPayload>,
@@ -638,15 +615,5 @@ export async function syncWithLanServer(
     lastSyncedAt: syncedAt,
   });
 
-  return {
-    provider: 'lan',
-    syncedAt,
-    progressCount: mergedPayload.formulaProgress.length,
-    mistakesCount: mergedPayload.mistakes.length,
-    dailyStatsCount: mergedPayload.dailyStats.length,
-    reviewLogCount: mergedPayload.reviewLogs.length,
-    notesCount: mergedPayload.customNotes?.length ?? 0,
-    bookmarksCount: mergedPayload.bookmarks?.length ?? 0,
-    createdRemote,
-  };
+  return buildSyncResult('lan', syncedAt, mergedPayload, { createdRemote });
 }

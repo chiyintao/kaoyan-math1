@@ -2,30 +2,29 @@
 
 All notable changes to **研数破晓 · KaoYanMath I** are documented in this file.
 
+## [v3.0.0] - 2026-12-25
+
+### Complete Course-First Rebuild (Universal Kaoyan Math I · 301)
+- **100% Universal Positioning**: Removed all hardcoded university/major branding and rebuilt the platform as a clean, universal **考研数学一（301）系统精讲与实战学习平台** with customizable exam date, target score, personal memo, and per-subject preferred Bilibili teacher presets.
+- **Canonical 25-Chapter · 70-Lesson Linear Curriculum Spine** (`public/data/curriculum_manifest.json` + `public/data/courses/*.json`):
+  - **高等数学（上）** (`calculus_upper.json`): Ch.01–Ch.07, 22 lessons, 48 concepts, 44 pitfalls, 44 worked examples, 110 tiered exercises.
+  - **高等数学（下）** (`calculus_lower.json`): Ch.08–Ch.12, 17 lessons (incl. 8 Math-I exclusive modules: 梯度/方向导数、三重积分、线面积分与格林/高斯/斯托克斯、傅里叶级数), 44 concepts, 34 pitfalls, 34 worked examples, 85 tiered exercises.
+  - **线性代数** (`linear_algebra.json`): Ch.13–Ch.18, 15 lessons (incl. Math-I exclusive 向量空间与基变换), 44 concepts, 30 pitfalls, 30 worked examples, 75 tiered exercises.
+  - **概率论与数理统计** (`probability_stats.json`): Ch.19–Ch.25, 16 lessons (incl. Math-I exclusive 区间估计与假设检验), 45 concepts, 32 pitfalls, 32 worked examples, 80 tiered exercises.
+  - **Total Corpus**: 25 chapters, 70 lessons, 181 concepts with non-skipping expandable derivations, 140 conceptual pitfall checks, 140 active-checkpoint worked examples, 350 tiered exercises (`basic` + `reinforce` + `exam`, full A–D distractor autopsies on all MCQs), **24,888 KaTeX expressions verified with 0 errors**.
+- **6-Step Interactive Lesson Classroom & Side-by-Side Workspace**:
+  - Replaced the flashcard-first loop with a linear **课程大纲 → 精讲教室** workflow featuring: verified Bilibili open-course companions (宋浩 / 3Blue1Brown) + teacher chapter search + custom user `BV`+`?p=N` binding; intuition-first concepts with expandable proofs & **6 inline interactive SVG visual labs** (`limit-eps`, `taylor`, `integral`, `double-int`, `matrix-eigen`, `prob-dist`); instant T/F pitfall checks; active-thinking checkpoint worked examples; 3-tier lesson exercises with non-skipping solutions; and a non-blocking desktop/iPad right split pane (`草稿纸` / `本节笔记 Markdown+KaTeX`).
+- **FSRS-6 Refocused on Mistake Re-solving & Weak-Theorem Review**:
+  - Demoted FSRS-6 (`ts-fsrs@6.0.1`) strictly to **错题重做** (with 4-category root-cause taxonomy: `概念不清 / 思路卡壳 / 计算失误 / 审题漏条件` + paper-book mistake logging) and explicitly bookmarked **薄弱定理复查**, paired with 24-node FIRe prerequisite implicit review propagation.
+- **Engine, Persistence & 3-Device Sync**:
+  - Upgraded Dexie schema (`lessonProgress`, `videoBindings`, `mistakes`, `weakTheorems`, `examPapers`, `reviewLogs`, `dailyStats`, `settings`, `notes`), `BackupPayload v3`, and `KYM3:` 3-device GitHub Gist / LAN sync.
+
 ## [v2.0.0] - 2026-12-25
 
-### Learning Science & SZU 085401 Upgrade
-- **Additive Cognitive-Science Contracts** (`src/types/math.ts`, `src/types/study.ts`, `docs/ARCHITECTURE.md`):
-  - Added `FadedStepCheckpoint`, `MethodPlaybook.fadedCheckpoint`, `GeneratedMathProblem`, `KnowledgeNode`, `KnowledgeNodeStatus`, `ConfidenceLevel`, and optional metacognitive calibration / generated-solve telemetry fields (`confidence`, `illusionFlag`, `sureCorrectCount`, `sureWrongCount`, `generatedSolvedCount`).
-- **Real Shenzhen University Data & Faded Worked Examples** (`public/data/szu_roadmap.json`, `public/data/methods.json`, `docs/LEARNING_SCIENCE_AUDIT.md`):
-  - Upgraded `szu_roadmap.json` with verified 2024–2026 SZU reference cutoff lines (`085401`: 273/292/295, `085402`: 274/265/266, `085403`: 306/277/287, `081200`: 290–340 range, `085404` 深理工联培: 297/312) and annual `yz.szu.edu.cn` 301/302 verification reminders.
-  - Added **36** Sweller/Renkl `fadedCheckpoint` strategic decision prompts to core `MethodPlaybook` entries and expanded `scripts/validate_math_corpus.mjs` to validate all nested KaTeX fields (**4,903 expressions, 0 errors**).
-  - Published `docs/LEARNING_SCIENCE_AUDIT.md` grounding v2.0 upgrades in Dunlosky (2013), Rohrer (2007/2012), Sweller CLT + Renkl Faded Worked Examples, Roediger & Karpicke (2006), and Math Academy FIRe.
-- **Procedural Calculation Engine & FIRe Knowledge Graph** (`src/engine/problemGenerator.ts`, `src/engine/knowledgeGraph.ts`):
-  - Built 12 randomized Math I calculation generators with exact rational arithmetic and flexible math expression verification (tested across **120 generated problems / 600+ KaTeX expressions**).
-  - Built 24-node directed prerequisite knowledge graph with FIRe implicit repetition credit, weak-prerequisite root-cause diagnosis, and Rohrer interleaved Blind 综测 queue builder.
-- **Anti-Illusion & SZU 085401 Companion UI**:
-  - Added **盲盒综测** (pre-answer confidence anchor + 虚假熟练警报) and **无限计算过关营** (12 generators + 5连对徽章) to `DrillArena.tsx`, plus inline paper/past-exam mistake entry (`kaoyanmath_paper_mistakes`).
-  - Added **半填空实战** interactive checkpoints to `MethodPlaybooks.tsx`, **24 节点知识图谱诊断** to `KnowledgeExplorer.tsx`, and metacognitive calibration strip + quick-launch CTAs to `Dashboard.tsx`.
-  - Pinned **`085401 新一代电子信息技术`** hero card, **4-subject total score simulator**, and **2010–2026 past-paper tracker** in `SzuRoadmap.tsx`.
-- **QA & Visual Fixes**:
-  - Normalized all 51 `choice` `answerLatex` entries in `drills.json` (0 KaTeX errors), portaled `FormulaSession` floating FSRS rating dock to `document.body`, and rendered all `$...$` titles via `<RichMathText />`.
-  - Verified **52/52** Vitest tests, dual root & `/kaoyan-math1/` builds, and **103/103** live `1440×900` Edge E2E assertions (`docs/VERIFICATION_REPORT.md`).
+### Learning Science Foundations
+- Introduced procedural calculation generation across 12 core Math I categories (`src/engine/problemGenerator.ts`), 24-node FIRe prerequisite knowledge graph (`src/engine/knowledgeGraph.ts`), Rohrer interleaved blind testing, metacognitive confidence calibration (`sure` / `guess` / `blank`), and faded worked-example checkpoints.
 
 ## [v1.0.0] - 2026-12-25
 
-### Initial Release
-- **Foundation & PWA**: Independent Vite 8 + React 19 + TypeScript 7 (strict) + Tailwind CSS v4 + KaTeX 0.16 workspace (`d:\BaiduNetdiskDownload\kaoyan-math1`), subpath-safe offline PWA (`public/sw.js` `kaoyanmath-v1`, headless Edge rendered `180/192/512` compass+`∫` icons), LAN snapshot sync plugin (`server/lanSyncPlugin.ts`), `start.bat` / `start-lan.bat` (port 4174 + QR), GitHub CI & Pages deploy workflows.
-- **Core Math I Corpus**: 226 formulas (`44` Math I exclusive), 68 method playbooks, 156 drills, 84 pitfall traps, and SZU roadmap with 180-minute exam pacing (`150` points).
-- **FSRS-6 Engine, Persistence & Sync**: `ts-fsrs@6.0.1` scheduling (`learning_steps: ['10m']`, labels `忘了/模糊/认识/太简单`), Dexie IndexedDB (`KaoYanMathDB`, 7 tables), Anki TSV & JSON backup/import, deterministic 3-device GitHub Secret Gist (`KYLX1:` pairing) & LAN sync, Web Audio SFX, and numerical engines for 4 interactive SVG visual labs.
-- **Editorial UI & 9 Flagship Views**: 3 handcrafted themes (`paper` 暖纸演算 / `midnight` 深夜草稿 / `forest` 护眼墨韵), `MathTex`/`RichMathText`, portaled `ScratchpadCanvas` (`D`), `CommandPalette` (`Ctrl+K`), `OnboardingModal`, `CelebrationOverlay`, `PomodoroWidget`, and all 9 feature views.
+### Initial Offline-First Foundation
+- Established Vite 8 + React 19 + TypeScript (strict) + Tailwind CSS v4 + KaTeX 0.16 + Dexie + Zustand PWA architecture with offline Service Worker, LAN QR sync middleware, 3 handcrafted themes (`paper` / `midnight` / `forest`), and interactive math visualization helpers.

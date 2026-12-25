@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { lanSyncPlugin } from './server/lanSyncPlugin.ts';
 
 export default defineConfig({
-  base: process.env.VITE_BASE ?? '/',
+  base: process.env.VITE_BASE || process.env.VITE_BASE_PATH || '/',
   plugins: [react(), tailwindcss(), lanSyncPlugin()],
   resolve: {
     alias: {

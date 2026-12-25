@@ -1,7 +1,11 @@
 /**
- * Pure, tested numerical helpers powering the 4 Interactive Visual Math Labs
- * (Taylor Polynomial Approximation, Riemann Sum & Tangent Line, 2x2 Matrix Linear
- * Transformation & Eigenvectors, and Normal / Student-t / Chi-Square Distributions).
+ * Pure, tested numerical helpers powering all 6 Interactive Visual Math Labs:
+ * 1. `taylor`       — Taylor Polynomial Approximation
+ * 2. `integral`     — Riemann Sum, Definite Integral & Tangent Line Slope
+ * 3. `matrix-eigen` — 2x2 Matrix Linear Transformation & Eigenvectors
+ * 4. `prob-dist`    — Normal / Student-t / Chi-Square Distributions & CLT
+ * 5. `limit-eps`    — Interactive ε-δ Neighborhood & Limit Approach Simulator
+ * 6. `double-int`   — 2D Integration Region & Cartesian / Polar Slice Visualizer
  */
 
 /* ============================================================================
@@ -455,7 +459,6 @@ function normalizeVector(x: number, y: number): Point2D | null {
   if (norm < 1e-10) return null;
   const nx = x / norm;
   const ny = y / norm;
-  // Canonical orientation (prefer positive x, or positive y when x == 0)
   if (nx < -1e-9 || (Math.abs(nx) <= 1e-9 && ny < 0)) {
     return { x: -nx, y: -ny };
   }
@@ -463,7 +466,6 @@ function normalizeVector(x: number, y: number): Point2D | null {
 }
 
 function solveEigenvectorForLambda(m: Matrix2x2, lambda: number): Point2D | null {
-  // Solve (A - lambda I) v = 0 using row with larger norm for numerical stability
   const r1 = { x: -m.b, y: m.a - lambda };
   const r2 = { x: m.d - lambda, y: -m.c };
   const n1 = Math.hypot(r1.x, r1.y);
@@ -483,17 +485,13 @@ export function analyzeMatrix2x2(m: Matrix2x2): Matrix2x2Analysis {
   const isSingular = Math.abs(det) < eps;
   const isSymmetric = Math.abs(m.b - m.c) < eps;
   const isDiagonal = Math.abs(m.b) < eps && Math.abs(m.c) < eps;
-  const isIdentity =
-    Math.abs(m.a - 1) < eps && Math.abs(m.d - 1) < eps && isDiagonal;
+  const isIdentity = Math.abs(m.a - 1) < eps && Math.abs(m.d - 1) < eps && isDiagonal;
 
-  // Check A^T A == I within 1e-2 (supports rounded UI presets like 0.707)
   const ata11 = m.a * m.a + m.c * m.c;
   const ata22 = m.b * m.b + m.d * m.d;
   const ata12 = m.a * m.b + m.c * m.d;
   const isOrthogonal =
-    Math.abs(ata11 - 1) < 1e-2 &&
-    Math.abs(ata22 - 1) < 1e-2 &&
-    Math.abs(ata12) < 1e-2;
+    Math.abs(ata11 - 1) < 1e-2 && Math.abs(ata22 - 1) < 1e-2 && Math.abs(ata12) < 1e-2;
 
   const isShear =
     !isDiagonal &&
@@ -543,10 +541,8 @@ export function analyzeMatrix2x2(m: Matrix2x2): Matrix2x2Analysis {
 
     if (Math.abs(l1 - l2) < 1e-7) {
       if (isDiagonal) {
-        // Scalar matrix lambda * I: entire R^2 is eigenspace
         eigenvectors.push({ eigenvalue: l1, x: 1, y: 0 }, { eigenvalue: l1, x: 0, y: 1 });
       } else {
-        // Defective / Jordan block (e.g. shear): only 1 linearly independent eigenvector
         const v = solveEigenvectorForLambda(m, l1);
         if (v) eigenvectors.push({ eigenvalue: l1, ...v });
       }
@@ -607,11 +603,8 @@ export type DistributionType = 'normal' | 'student-t' | 'chi-square';
 export type TailMode = 'left' | 'right' | 'two-sided';
 
 export interface DistributionParams {
-  /** Normal mean μ (default 0) */
   mu?: number;
-  /** Normal std σ > 0 (default 1) */
   sigma?: number;
-  /** Degrees of freedom ν (Student-t) or k (Chi-square), default 5 */
   df?: number;
 }
 
@@ -630,7 +623,6 @@ export interface DistributionCurveResult {
   xMax: number;
 }
 
-// Lanczos approximation coefficients (g = 7, n = 9) — accurate to ~15 significant digits
 const LANCZOS_COEFFS = [
   0.99999999999980993,
   676.5203681218851,
@@ -660,14 +652,13 @@ export function gammaFn(z: number): number {
   return Math.exp(logGamma(z));
 }
 
-/** Error function erf(x) via Abramowitz & Stegun 7.1.26 (max abs error < 1.5e-7). */
 export function erf(x: number): number {
   const sign = x < 0 ? -1 : 1;
   const ax = Math.abs(x);
   const t = 1 / (1 + 0.3275911 * ax);
   const poly =
-    (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) *
-      t);
+    ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) *
+    t;
   return sign * (1 - poly * Math.exp(-ax * ax));
 }
 
@@ -693,7 +684,6 @@ export function studentTCdf(x: number, df: number = 5): number {
   const v = Math.max(1, df);
   if (x === 0) return 0.5;
   const absX = Math.abs(x);
-  // Cauchy distribution exact closed-form for df === 1
   if (Math.abs(v - 1) < 1e-9) {
     return 0.5 + Math.atan(x) / Math.PI;
   }
@@ -718,14 +708,12 @@ export function chiSquarePdf(x: number, df: number = 5): number {
 export function chiSquareCdf(x: number, df: number = 5): number {
   const k = Math.max(1, df);
   if (x <= 0) return 0;
-  // Exact closed-form special cases avoiding x -> 0 singularity
   if (Math.abs(k - 1) < 1e-9) {
     return Math.min(1, Math.max(0, erf(Math.sqrt(x / 2))));
   }
   if (Math.abs(k - 2) < 1e-9) {
     return Math.min(1, Math.max(0, 1 - Math.exp(-x / 2)));
   }
-  // Smooth substitution x = u^2, dx = 2u du eliminates any singularity at 0 for all k > 1
   const halfK = k / 2;
   const logNorm = -halfK * Math.log(2) - logGamma(halfK);
   const upperU = Math.sqrt(x);
@@ -785,7 +773,6 @@ export function computeTailProbability(
   if (tail === 'right') {
     return Math.min(1, Math.max(0, 1 - evaluateDistributionCdf(type, threshold, params)));
   }
-  // Two-sided tail probability
   if (type === 'normal') {
     const mu = params.mu ?? 0;
     const dist = Math.abs(threshold - mu);
@@ -797,7 +784,6 @@ export function computeTailProbability(
     const dist = Math.abs(threshold);
     return Math.min(1, Math.max(0, 2 * (1 - studentTCdf(dist, params.df ?? 5))));
   }
-  // Chi-square is asymmetric on [0, +inf); return right tail for non-negative critical value
   return Math.min(1, Math.max(0, 1 - chiSquareCdf(Math.max(0, threshold), params.df ?? 5)));
 }
 
@@ -854,9 +840,6 @@ export interface CltHistogramBin {
   normalDensity: number;
 }
 
-/**
- * Deterministic seeded Central Limit Theorem sample-mean histogram vs N(mu, sigma^2/n).
- */
 export function sampleCltHistogram(
   source: 'uniform' | 'exponential' | 'bernoulli',
   sampleSize: number,
@@ -915,7 +898,10 @@ export function sampleCltHistogram(
   const sampleStd = Math.sqrt(sqSum / m);
   const theoreticalStd = Math.sqrt(variance / n);
 
-  const minX = Math.max(source === 'exponential' || source === 'bernoulli' ? 0 : -1, mu - 3.6 * theoreticalStd);
+  const minX = Math.max(
+    source === 'exponential' || source === 'bernoulli' ? 0 : -1,
+    mu - 3.6 * theoreticalStd,
+  );
   const maxX = mu + 3.6 * theoreticalStd;
   const width = (maxX - minX) / binsCount;
   const counts = new Array<number>(binsCount).fill(0);
@@ -946,5 +932,632 @@ export function sampleCltHistogram(
     theoreticalStd,
     sampleMean,
     sampleStd,
+  };
+}
+
+/* ============================================================================
+ * 5. Lab 5 (`limit-eps`): Interactive ε-δ Neighborhood & Limit Simulator
+ * ========================================================================== */
+
+export type LimitFunctionId = 'sinx_over_x' | 'quadratic' | 'jump_piecewise';
+
+export interface LimitFunctionMeta {
+  id: LimitFunctionId;
+  label: string;
+  latex: string;
+  x0: number;
+  limitValue: number | null;
+  limitExists: boolean;
+  leftLimit: number;
+  rightLimit: number;
+  domain: readonly [number, number];
+  yDomain: readonly [number, number];
+  pedagogyNote: string;
+}
+
+export const LIMIT_FUNCTIONS: Record<LimitFunctionId, LimitFunctionMeta> = {
+  sinx_over_x: {
+    id: 'sinx_over_x',
+    label: '可去间断点 sin(x)/x (x→0)',
+    latex: 'f(x) = \\frac{\\sin x}{x}',
+    x0: 0,
+    limitValue: 1,
+    limitExists: true,
+    leftLimit: 1,
+    rightLimit: 1,
+    domain: [-3.2, 3.2],
+    yDomain: [-0.4, 1.4],
+    pedagogyNote:
+      '即使在 x = 0 处无定义（空心洞），只要去心邻域内所有点都落入 (1-ε, 1+ε)，极限仍严格等于 1！',
+  },
+  quadratic: {
+    id: 'quadratic',
+    label: '连续抛物线 x² (x→1)',
+    latex: 'f(x) = x^2',
+    x0: 1,
+    limitValue: 1,
+    limitExists: true,
+    leftLimit: 1,
+    rightLimit: 1,
+    domain: [-0.4, 2.4],
+    yDomain: [-0.2, 4.2],
+    pedagogyNote:
+      '连续函数在 x₀ = 1 处左右弯曲不对称，右侧更陡，因此最大合法 δ(ε) = √(1+ε) - 1 由右侧决定。',
+  },
+  jump_piecewise: {
+    id: 'jump_piecewise',
+    label: '跳跃间断点（极限不存在, x→1）',
+    latex: 'f(x) = \\begin{cases} 0.5x + 0.5, & x < 1 \\\\ 0.5x + 1.5, & x > 1 \\end{cases}',
+    x0: 1,
+    limitValue: null,
+    limitExists: false,
+    leftLimit: 1,
+    rightLimit: 2,
+    domain: [-0.4, 2.4],
+    yDomain: [0, 3.2],
+    pedagogyNote:
+      '左极限 L⁻ = 1 ≠ 右极限 L⁺ = 2：无论 δ 缩得多小，只要 ε < 0.5，总有一侧点逃出 ε 带宽！',
+  },
+};
+
+export interface LimitSamplePoint {
+  x: number;
+  y: number;
+  inDeltaBand: boolean;
+  inEpsilonBand: boolean;
+  isPuncturedHole: boolean;
+}
+
+export interface LimitEpsilonDeltaResult {
+  fnId: LimitFunctionId;
+  x0: number;
+  limitValue: number | null;
+  referenceL: number;
+  limitExists: boolean;
+  leftLimit: number;
+  rightLimit: number;
+  epsilon: number;
+  maxValidDelta: number | null;
+  activeDelta: number;
+  allPointsInsideBand: boolean;
+  insideRatio: number;
+  xMin: number;
+  xMax: number;
+  points: LimitSamplePoint[];
+}
+
+export function evaluateLimitFunction(fnId: LimitFunctionId, x: number): number {
+  switch (fnId) {
+    case 'sinx_over_x':
+      return Math.abs(x) < 1e-12 ? Number.NaN : Math.sin(x) / x;
+    case 'quadratic':
+      return x * x;
+    case 'jump_piecewise':
+      if (Math.abs(x - 1) < 1e-12) return Number.NaN;
+      return x < 1 ? 0.5 * x + 0.5 : 0.5 * x + 1.5;
+  }
+}
+
+/**
+ * Computes the exact maximal δ(ε) > 0 such that 0 < |x - x0| < δ implies |f(x) - L| < ε.
+ * Returns `null` when the two-sided limit does not exist.
+ */
+export function computeExactDelta(fnId: LimitFunctionId, epsilon: number): number | null {
+  const eps = Math.max(1e-4, Math.min(2, epsilon));
+
+  if (fnId === 'jump_piecewise') {
+    return null;
+  }
+
+  if (fnId === 'quadratic') {
+    // At x0 = 1, L = 1: right side (1+d)^2 - 1 = eps => d = sqrt(1+eps) - 1,
+    // which is strictly tighter than the left side |1 - (1-d)^2| < eps for all d > 0.
+    return Math.sqrt(1 + eps) - 1;
+  }
+
+  // sin(x)/x at x0 = 0, L = 1: g(t) = 1 - sin(t)/t is strictly increasing on [0, 4.493409]
+  // from 0 up to ~1.2172336.
+  const firstTroughX = 4.4934094579;
+  const maxDeviation = 1 - Math.sin(firstTroughX) / firstTroughX;
+  if (eps >= maxDeviation) {
+    return LIMIT_FUNCTIONS.sinx_over_x.domain[1];
+  }
+
+  let lo = 0;
+  let hi = firstTroughX;
+  for (let i = 0; i < 60; i++) {
+    const mid = 0.5 * (lo + hi);
+    const dev = 1 - Math.sin(mid) / mid;
+    if (dev < eps) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return 0.5 * (lo + hi);
+}
+
+/**
+ * Runs the interactive ε-δ neighborhood simulation for `limit-eps`.
+ */
+export function simulateLimitEpsilonDelta(
+  fnId: LimitFunctionId,
+  epsilon: number,
+  userDelta?: number,
+  samples: number = 160,
+): LimitEpsilonDeltaResult {
+  const meta = LIMIT_FUNCTIONS[fnId];
+  const eps = Math.max(0.01, Math.min(1.5, epsilon));
+  const maxValidDelta = computeExactDelta(fnId, eps);
+  const activeDelta =
+    userDelta !== undefined && Number.isFinite(userDelta)
+      ? Math.max(0.02, Math.min(2.5, userDelta))
+      : maxValidDelta !== null
+        ? Math.min(2.5, Math.max(0.02, maxValidDelta))
+        : 0.35;
+
+  const [xMin, xMax] = meta.domain;
+  const count = Math.max(40, Math.min(400, Math.round(samples)));
+  const referenceL = meta.limitValue ?? meta.leftLimit;
+
+  const points: LimitSamplePoint[] = [];
+  let inDeltaCount = 0;
+  let inBothCount = 0;
+
+  for (let i = 0; i <= count; i++) {
+    const x = xMin + ((xMax - xMin) * i) / count;
+    const isPuncturedHole = Math.abs(x - meta.x0) < 1e-6;
+    const y = evaluateLimitFunction(fnId, x);
+    const inDeltaBand = !isPuncturedHole && Math.abs(x - meta.x0) < activeDelta;
+    const inEpsilonBand =
+      !isPuncturedHole && Number.isFinite(y) && Math.abs(y - referenceL) < eps;
+
+    if (inDeltaBand) {
+      inDeltaCount += 1;
+      if (inEpsilonBand) inBothCount += 1;
+    }
+
+    points.push({
+      x,
+      y,
+      inDeltaBand,
+      inEpsilonBand,
+      isPuncturedHole,
+    });
+  }
+
+  const insideRatio = inDeltaCount > 0 ? inBothCount / inDeltaCount : 1;
+  const allPointsInsideBand =
+    meta.limitExists &&
+    maxValidDelta !== null &&
+    activeDelta <= maxValidDelta + 1e-5 &&
+    inBothCount === inDeltaCount;
+
+  return {
+    fnId,
+    x0: meta.x0,
+    limitValue: meta.limitValue,
+    referenceL,
+    limitExists: meta.limitExists,
+    leftLimit: meta.leftLimit,
+    rightLimit: meta.rightLimit,
+    epsilon: eps,
+    maxValidDelta,
+    activeDelta,
+    allPointsInsideBand,
+    insideRatio,
+    xMin,
+    xMax,
+    points,
+  };
+}
+
+/* ============================================================================
+ * 6. Lab 6 (`double-int`): 2D Integration Region & Cartesian / Polar Visualizer
+ * ========================================================================== */
+
+export type DoubleIntRegionId = 'rectangle' | 'triangle' | 'quarter_disk' | 'annulus';
+export type DoubleIntSliceMode = 'x-type' | 'y-type' | 'polar';
+
+export interface DoubleIntRegionMeta {
+  id: DoubleIntRegionId;
+  label: string;
+  description: string;
+  integrandLatex: string;
+  xTypeLatex: string;
+  yTypeLatex: string;
+  polarLatex: string;
+  recommendedMode: DoubleIntSliceMode;
+  xRange: readonly [number, number];
+  yRange: readonly [number, number];
+  exactArea: number;
+  exactIntegral: number;
+}
+
+export const DOUBLE_INT_REGIONS: Record<DoubleIntRegionId, DoubleIntRegionMeta> = {
+  rectangle: {
+    id: 'rectangle',
+    label: '矩形域 [0,2]×[0,1]',
+    description: '最简单的常数上下限矩形区域，X型与Y型完全等价',
+    integrandLatex: 'f(x,y) = x + y',
+    xTypeLatex: '\\int_{0}^{2} dx \\int_{0}^{1} (x+y)\\,dy = 3',
+    yTypeLatex: '\\int_{0}^{1} dy \\int_{0}^{2} (x+y)\\,dx = 3',
+    polarLatex:
+      '\\int_{0}^{\\arctan(1/2)} d\\theta \\int_{0}^{2\\sec\\theta} r^2(\\cos\\theta+\\sin\\theta)\\,dr + \\int_{\\arctan(1/2)}^{\\pi/2} d\\theta \\int_{0}^{\\csc\\theta} r^2(\\cos\\theta+\\sin\\theta)\\,dr',
+    recommendedMode: 'x-type',
+    xRange: [0, 2],
+    yRange: [0, 1],
+    exactArea: 2,
+    exactIntegral: 3,
+  },
+  triangle: {
+    id: 'triangle',
+    label: '直角三角域 0≤y≤x≤2',
+    description: '交换积分次序经典模板：X型竖切下0上x，Y型横切左y右2',
+    integrandLatex: 'f(x,y) = x + y',
+    xTypeLatex: '\\int_{0}^{2} dx \\int_{0}^{x} (x+y)\\,dy = 4',
+    yTypeLatex: '\\int_{0}^{2} dy \\int_{y}^{2} (x+y)\\,dx = 4',
+    polarLatex: '\\int_{0}^{\\pi/4} d\\theta \\int_{0}^{2\\sec\\theta} r^2(\\cos\\theta+\\sin\\theta)\\,dr = 4',
+    recommendedMode: 'x-type',
+    xRange: [0, 2],
+    yRange: [0, 2],
+    exactArea: 2,
+    exactIntegral: 4,
+  },
+  quarter_disk: {
+    id: 'quarter_disk',
+    label: '第一象限四分之一圆 (R=2)',
+    description: '含 x²+y² 圆域与被积函数，切到极坐标立刻消除根号并乘雅可比因子 r',
+    integrandLatex: 'f(x,y) = x^2 + y^2',
+    xTypeLatex: '\\int_{0}^{2} dx \\int_{0}^{\\sqrt{4-x^2}} (x^2+y^2)\\,dy = 2\\pi',
+    yTypeLatex: '\\int_{0}^{2} dy \\int_{0}^{\\sqrt{4-y^2}} (x^2+y^2)\\,dx = 2\\pi',
+    polarLatex: '\\int_{0}^{\\pi/2} d\\theta \\int_{0}^{2} r^2 \\cdot r\\,dr = 2\\pi',
+    recommendedMode: 'polar',
+    xRange: [0, 2],
+    yRange: [0, 2],
+    exactArea: Math.PI,
+    exactIntegral: 2 * Math.PI,
+  },
+  annulus: {
+    id: 'annulus',
+    label: '第一象限圆环域 (1≤r≤2)',
+    description: '直角坐标被迫拆成两段积分，极坐标下直接变成常数上下限 [1,2]×[0,π/2]！',
+    integrandLatex: 'f(x,y) = x^2 + y^2',
+    xTypeLatex:
+      '\\int_{0}^{1} dx \\int_{\\sqrt{1-x^2}}^{\\sqrt{4-x^2}} (x^2+y^2)\\,dy + \\int_{1}^{2} dx \\int_{0}^{\\sqrt{4-x^2}} (x^2+y^2)\\,dy',
+    yTypeLatex:
+      '\\int_{0}^{1} dy \\int_{\\sqrt{1-y^2}}^{\\sqrt{4-y^2}} (x^2+y^2)\\,dx + \\int_{1}^{2} dy \\int_{0}^{\\sqrt{4-y^2}} (x^2+y^2)\\,dx',
+    polarLatex: '\\int_{0}^{\\pi/2} d\\theta \\int_{1}^{2} r^3\\,dr = \\frac{15\\pi}{8}',
+    recommendedMode: 'polar',
+    xRange: [0, 2],
+    yRange: [0, 2],
+    exactArea: (3 * Math.PI) / 4,
+    exactIntegral: (15 * Math.PI) / 8,
+  },
+};
+
+export interface CartesianSliceBar {
+  index: number;
+  orientation: 'vertical' | 'horizontal';
+  /** Midpoint along the outer integration axis (x for x-type, y for y-type). */
+  coord: number;
+  /** Inner integration lower bound (y0 for x-type, x0 for y-type). */
+  start: number;
+  /** Inner integration upper bound (y1 for x-type, x1 for y-type). */
+  end: number;
+  thickness: number;
+  midX: number;
+  midY: number;
+  sliceArea: number;
+  integrandAvg: number;
+  contribution: number;
+}
+
+export interface PolarGridCell {
+  r0: number;
+  r1: number;
+  theta0: number;
+  theta1: number;
+  rMid: number;
+  thetaMid: number;
+  /** Area element dσ ≈ r_mid · Δr · Δθ visually demonstrating the Jacobian factor r. */
+  jacobianArea: number;
+  integrandValue: number;
+  contribution: number;
+}
+
+export interface DoubleIntegralVisualResult {
+  regionId: DoubleIntRegionId;
+  mode: DoubleIntSliceMode;
+  slices: number;
+  exactArea: number;
+  approxArea: number;
+  areaError: number;
+  exactIntegral: number;
+  approxIntegral: number;
+  integralError: number;
+  iteratedIntegralLatex: string;
+  cartesianSlices: CartesianSliceBar[];
+  polarCells: PolarGridCell[];
+  boundaryPolyline: Point2D[];
+}
+
+export function evaluateDoubleIntIntegrand(
+  regionId: DoubleIntRegionId,
+  x: number,
+  y: number,
+): number {
+  if (regionId === 'rectangle' || regionId === 'triangle') {
+    return x + y;
+  }
+  return x * x + y * y;
+}
+
+export function isPointInDoubleIntRegion(
+  regionId: DoubleIntRegionId,
+  x: number,
+  y: number,
+): boolean {
+  const tol = 1e-9;
+  switch (regionId) {
+    case 'rectangle':
+      return x >= -tol && x <= 2 + tol && y >= -tol && y <= 1 + tol;
+    case 'triangle':
+      return x >= -tol && x <= 2 + tol && y >= -tol && y <= x + tol;
+    case 'quarter_disk':
+      return x >= -tol && y >= -tol && x * x + y * y <= 4 + tol;
+    case 'annulus': {
+      const r2 = x * x + y * y;
+      return x >= -tol && y >= -tol && r2 >= 1 - tol && r2 <= 4 + tol;
+    }
+  }
+}
+
+function getVerticalBounds(regionId: DoubleIntRegionId, x: number): [number, number] | null {
+  if (x < 0 || x > 2) return null;
+  switch (regionId) {
+    case 'rectangle':
+      return [0, 1];
+    case 'triangle':
+      return [0, x];
+    case 'quarter_disk':
+      return [0, Math.sqrt(Math.max(0, 4 - x * x))];
+    case 'annulus': {
+      const yMax = Math.sqrt(Math.max(0, 4 - x * x));
+      const yMin = x < 1 ? Math.sqrt(Math.max(0, 1 - x * x)) : 0;
+      return yMax > yMin ? [yMin, yMax] : null;
+    }
+  }
+}
+
+function getHorizontalBounds(regionId: DoubleIntRegionId, y: number): [number, number] | null {
+  switch (regionId) {
+    case 'rectangle':
+      return y >= 0 && y <= 1 ? [0, 2] : null;
+    case 'triangle':
+      return y >= 0 && y <= 2 ? [y, 2] : null;
+    case 'quarter_disk':
+      return y >= 0 && y <= 2 ? [0, Math.sqrt(Math.max(0, 4 - y * y))] : null;
+    case 'annulus': {
+      if (y < 0 || y > 2) return null;
+      const xMax = Math.sqrt(Math.max(0, 4 - y * y));
+      const xMin = y < 1 ? Math.sqrt(Math.max(0, 1 - y * y)) : 0;
+      return xMax > xMin ? [xMin, xMax] : null;
+    }
+  }
+}
+
+function getPolarBounds(
+  regionId: DoubleIntRegionId,
+  theta: number,
+): [number, number] | null {
+  const c = Math.cos(theta);
+  const s = Math.sin(theta);
+  switch (regionId) {
+    case 'rectangle': {
+      const rX = c > 1e-9 ? 2 / c : Number.POSITIVE_INFINITY;
+      const rY = s > 1e-9 ? 1 / s : Number.POSITIVE_INFINITY;
+      return [0, Math.min(rX, rY)];
+    }
+    case 'triangle': {
+      if (theta < 0 || theta > Math.PI / 4 + 1e-9) return null;
+      return [0, 2 / Math.max(1e-9, c)];
+    }
+    case 'quarter_disk':
+      return [0, 2];
+    case 'annulus':
+      return [1, 2];
+  }
+}
+
+function buildRegionBoundary(regionId: DoubleIntRegionId): Point2D[] {
+  const pts: Point2D[] = [];
+  if (regionId === 'rectangle') {
+    return [
+      { x: 0, y: 0 },
+      { x: 2, y: 0 },
+      { x: 2, y: 1 },
+      { x: 0, y: 1 },
+      { x: 0, y: 0 },
+    ];
+  }
+  if (regionId === 'triangle') {
+    return [
+      { x: 0, y: 0 },
+      { x: 2, y: 0 },
+      { x: 2, y: 2 },
+      { x: 0, y: 0 },
+    ];
+  }
+  if (regionId === 'quarter_disk') {
+    pts.push({ x: 0, y: 0 });
+    const arcSteps = 48;
+    for (let i = 0; i <= arcSteps; i++) {
+      const theta = (0.5 * Math.PI * i) / arcSteps;
+      pts.push({ x: 2 * Math.cos(theta), y: 2 * Math.sin(theta) });
+    }
+    pts.push({ x: 0, y: 0 });
+    return pts;
+  }
+  // Annulus: outer arc 0 -> pi/2, then inner arc pi/2 -> 0
+  const arcSteps = 48;
+  for (let i = 0; i <= arcSteps; i++) {
+    const theta = (0.5 * Math.PI * i) / arcSteps;
+    pts.push({ x: 2 * Math.cos(theta), y: 2 * Math.sin(theta) });
+  }
+  for (let i = arcSteps; i >= 0; i--) {
+    const theta = (0.5 * Math.PI * i) / arcSteps;
+    pts.push({ x: Math.cos(theta), y: Math.sin(theta) });
+  }
+  pts.push({ x: 2, y: 0 });
+  return pts;
+}
+
+/**
+ * Computes interactive X-type, Y-type, or Polar slice bars/cells plus numerical area & integral
+ * for the `double-int` visual math lab.
+ */
+export function computeDoubleIntegralVisual(
+  regionId: DoubleIntRegionId,
+  mode: DoubleIntSliceMode = 'x-type',
+  slices: number = 12,
+): DoubleIntegralVisualResult {
+  const meta = DOUBLE_INT_REGIONS[regionId];
+  const n = Math.max(4, Math.min(36, Math.round(slices)));
+  const boundaryPolyline = buildRegionBoundary(regionId);
+
+  const iteratedIntegralLatex =
+    mode === 'x-type'
+      ? meta.xTypeLatex
+      : mode === 'y-type'
+        ? meta.yTypeLatex
+        : meta.polarLatex;
+
+  const cartesianSlices: CartesianSliceBar[] = [];
+  const polarCells: PolarGridCell[] = [];
+  let approxArea = 0;
+  let approxIntegral = 0;
+
+  if (mode === 'x-type') {
+    const [xMin, xMax] = meta.xRange;
+    const dx = (xMax - xMin) / n;
+    for (let i = 0; i < n; i++) {
+      const xMid = xMin + (i + 0.5) * dx;
+      const bounds = getVerticalBounds(regionId, xMid);
+      if (!bounds) continue;
+      const [y0, y1] = bounds;
+      const length = Math.max(0, y1 - y0);
+      const sliceArea = length * dx;
+      const innerIntegral =
+        length > 0
+          ? compositeSimpson((y) => evaluateDoubleIntIntegrand(regionId, xMid, y), y0, y1, 16)
+          : 0;
+      const contribution = innerIntegral * dx;
+      approxArea += sliceArea;
+      approxIntegral += contribution;
+
+      cartesianSlices.push({
+        index: i,
+        orientation: 'vertical',
+        coord: xMid,
+        start: y0,
+        end: y1,
+        thickness: dx,
+        midX: xMid,
+        midY: 0.5 * (y0 + y1),
+        sliceArea,
+        integrandAvg: length > 1e-12 ? innerIntegral / length : 0,
+        contribution,
+      });
+    }
+  } else if (mode === 'y-type') {
+    const [yMin, yMax] = meta.yRange;
+    const dy = (yMax - yMin) / n;
+    for (let i = 0; i < n; i++) {
+      const yMid = yMin + (i + 0.5) * dy;
+      const bounds = getHorizontalBounds(regionId, yMid);
+      if (!bounds) continue;
+      const [x0, x1] = bounds;
+      const length = Math.max(0, x1 - x0);
+      const sliceArea = length * dy;
+      const innerIntegral =
+        length > 0
+          ? compositeSimpson((x) => evaluateDoubleIntIntegrand(regionId, x, yMid), x0, x1, 16)
+          : 0;
+      const contribution = innerIntegral * dy;
+      approxArea += sliceArea;
+      approxIntegral += contribution;
+
+      cartesianSlices.push({
+        index: i,
+        orientation: 'horizontal',
+        coord: yMid,
+        start: x0,
+        end: x1,
+        thickness: dy,
+        midX: 0.5 * (x0 + x1),
+        midY: yMid,
+        sliceArea,
+        integrandAvg: length > 1e-12 ? innerIntegral / length : 0,
+        contribution,
+      });
+    }
+  } else {
+    const thetaMax = regionId === 'triangle' ? Math.PI / 4 : Math.PI / 2;
+    const thetaSteps = n;
+    const rSteps = Math.max(4, Math.min(18, Math.round(n * 0.75)));
+    const dTheta = thetaMax / thetaSteps;
+
+    for (let k = 0; k < thetaSteps; k++) {
+      const theta0 = k * dTheta;
+      const theta1 = theta0 + dTheta;
+      const thetaMid = 0.5 * (theta0 + theta1);
+      const rBounds = getPolarBounds(regionId, thetaMid);
+      if (!rBounds) continue;
+      const [rMin, rMax] = rBounds;
+      const dr = (rMax - rMin) / rSteps;
+
+      for (let j = 0; j < rSteps; j++) {
+        const r0 = rMin + j * dr;
+        const r1 = r0 + dr;
+        const rMid = 0.5 * (r0 + r1);
+        const xMid = rMid * Math.cos(thetaMid);
+        const yMid = rMid * Math.sin(thetaMid);
+        const jacobianArea = rMid * dr * dTheta;
+        const integrandValue = evaluateDoubleIntIntegrand(regionId, xMid, yMid);
+        const contribution = integrandValue * jacobianArea;
+
+        approxArea += jacobianArea;
+        approxIntegral += contribution;
+
+        polarCells.push({
+          r0,
+          r1,
+          theta0,
+          theta1,
+          rMid,
+          thetaMid,
+          jacobianArea,
+          integrandValue,
+          contribution,
+        });
+      }
+    }
+  }
+
+  return {
+    regionId,
+    mode,
+    slices: n,
+    exactArea: meta.exactArea,
+    approxArea,
+    areaError: Math.abs(approxArea - meta.exactArea),
+    exactIntegral: meta.exactIntegral,
+    approxIntegral,
+    integralError: Math.abs(approxIntegral - meta.exactIntegral),
+    iteratedIntegralLatex,
+    cartesianSlices,
+    polarCells,
+    boundaryPolyline,
   };
 }

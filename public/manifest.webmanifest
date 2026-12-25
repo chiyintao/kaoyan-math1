@@ -1,7 +1,7 @@
 {
-  "name": "研数破晓 · KaoYanMath I — 深圳大学考研数学一",
+  "name": "研数破晓 · KaoYanMath I — 考研数学一（301）系统精讲与实战学习平台",
   "short_name": "研数破晓",
-  "description": "深圳大学考研数学一旗舰级 FSRS-6 公式调度、母题套路、排雷实验、交互可视化与刷题工作台",
+  "description": "考研数学一（301）25 章系统课程精讲、严谨推导、内嵌交互可视化、思路检查点例题、分层精练与错题 FSRS 复盘平台",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,13 +1,13 @@
 @echo off
 setlocal EnableExtensions
 chcp 65001 >nul
-title 研数破晓 · KaoYanMath I — 深圳大学考研数学一学习工作台
+title 研数破晓 · KaoYanMath I — 考研数学一（301）系统精讲与实战学习平台
 cd /d "%~dp0"
 
 echo.
 echo ============================================================
-echo   研数破晓 · KaoYanMath I — 深圳大学考研数学一终极学习应用
-echo   FSRS-6 公式调度 · 高频母题套路 · KaTeX 精排 · 本地离线优先
+echo   研数破晓 · KaoYanMath I — 考研数学一（301）系统学习平台
+echo   25 章系统课程 · 严谨推导 · 交互可视化 · 分层精练 · 离线优先
 echo ============================================================
 echo.
 

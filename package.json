@@ -1,8 +1,8 @@
 {
   "name": "kaoyan-math1",
   "private": true,
-  "version": "1.0.0",
-  "description": "研数破晓 · KaoYanMath I — 深圳大学考研数学一终极学习工作台（FSRS-6 公式调度 · 高频母题套路 · KaTeX 精排 · 离线优先）",
+  "version": "3.0.0",
+  "description": "研数破晓 · KaoYanMath I — 考研数学一（301）系统精讲与实战学习平台（25 章课程体系 · 严谨推导 · 交互可视化 · 分层精练 · 错题 FSRS 复盘）",
   "type": "module",
   "scripts": {
     "dev": "vite",

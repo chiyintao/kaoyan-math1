@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import katex from 'katex';
 import { describe, expect, it } from 'vitest';
 import { KNOWLEDGE_NODES } from '@/engine/knowledgeGraph';
@@ -11,6 +13,11 @@ import {
   GENERATOR_CATALOG,
   normalizeMathInput,
 } from '@/engine/problemGenerator';
+import type { CurriculumManifest } from '@/types';
+
+const REAL_MANIFEST: CurriculumManifest = JSON.parse(
+  readFileSync(path.resolve(process.cwd(), 'public/data/curriculum_manifest.json'), 'utf8'),
+) as CurriculumManifest;
 
 /** Extracts every inline `$...$` and display `$$...$$` LaTeX fragment from prose strings. */
 function extractMathSegments(text: string): string[] {
@@ -34,7 +41,7 @@ function assertValidKatex(expr: string, context: string): void {
   }
 }
 
-describe('problemGenerator — v2.0 Infinite Procedural Math I Engine', () => {
+describe('problemGenerator — v3.0 Infinite Procedural Math I Calculation Engine', () => {
   it('provides exact rational helpers (gcd, fracText, fracLatex, normalizeMathInput)', () => {
     expect(gcd(18, 24)).toBe(6);
     expect(gcd(-15, 25)).toBe(5);
@@ -47,16 +54,26 @@ describe('problemGenerator — v2.0 Infinite Procedural Math I Engine', () => {
     expect(normalizeMathInput('2π')).toBe('2*pi');
   });
 
-  it('exposes all 12 Math I generators mapped to valid KnowledgeNodes', () => {
+  it('aligns all 12 generators to valid KnowledgeNodes and curriculum_manifest.json lessons', () => {
     expect(GENERATOR_CATALOG).toHaveLength(12);
     const validNodeIds = new Set(KNOWLEDGE_NODES.map((n) => n.id));
+    const manifestLessonMap = new Map(
+      REAL_MANIFEST.chapters.flatMap((c) => c.lessons).map((l) => [l.id, l]),
+    );
+
     for (const meta of GENERATOR_CATALOG) {
       expect(validNodeIds.has(meta.knowledgeNodeId)).toBe(true);
+      expect(meta.lessonIds.length).toBeGreaterThanOrEqual(1);
+      for (const lid of meta.lessonIds) {
+        const entry = manifestLessonMap.get(lid);
+        expect(entry).toBeDefined();
+        expect(entry?.generatorIds).toContain(meta.id);
+      }
     }
     expect(GENERATOR_CATALOG.some((g) => g.id === 'space-plane-dist' && g.math1Exclusive)).toBe(true);
   });
 
-  it('passes 120/120 trials (10 rounds × 12 generators) with 100% KaTeX throwOnError compilation & exact self-check', () => {
+  it('passes 120/120 trials with pure LaTeX answerLatex (NO $), >=3 non-skipping steps, and KaTeX throwOnError', () => {
     let totalChecked = 0;
     let totalKatexExprs = 0;
 
@@ -69,22 +86,18 @@ describe('problemGenerator — v2.0 Infinite Procedural Math I Engine', () => {
         expect(problem.generatorId).toBe(meta.id);
         expect(problem.subject).toBe(meta.subject);
         expect(problem.knowledgeNodeId).toBe(meta.knowledgeNodeId);
-        expect(problem.steps.length).toBeGreaterThanOrEqual(2);
+        expect(problem.steps.length).toBeGreaterThanOrEqual(3);
+        expect(problem.answerLatex.includes('$')).toBe(false);
 
-        // 1. Self-verification of exact canonical answer & all acceptAnswers
         expect(checkGeneratedAnswer(problem, problem.answer)).toBe(true);
         for (const acc of problem.acceptAnswers) {
           expect(checkGeneratedAnswer(problem, acc)).toBe(true);
         }
-
-        // 2. Reject an obviously wrong answer
         expect(checkGeneratedAnswer(problem, '99999999')).toBe(false);
 
-        // 3. Compile standalone answerLatex with strict KaTeX throwOnError
         assertValidKatex(problem.answerLatex, `${meta.id}#${round}.answerLatex`);
         totalKatexExprs += 1;
 
-        // 4. Compile EVERY inline/display math segment in stem, hint, and steps[]
         const proseFields: [string, string][] = [
           ['stem', problem.stem],
           ['hint', problem.hint],
@@ -104,13 +117,13 @@ describe('problemGenerator — v2.0 Infinite Procedural Math I Engine', () => {
     }
 
     expect(totalChecked).toBe(120);
-    expect(totalKatexExprs).toBeGreaterThan(600);
+    expect(totalKatexExprs).toBeGreaterThan(700);
   });
 
   it('accepts equivalent decimals, LaTeX fractions, pi notation, and exponential forms', () => {
     const rationalProblem = {
       id: 't1',
-      generatorId: 'limit-taylor',
+      generatorId: 'limit-taylor' as const,
       category: 'test',
       subject: 'calculus' as const,
       stem: '',

@@ -1,433 +1,454 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { clearAllUserData, db, getLocalDateKey } from '@/db/database';
 import { playEffect, soundEngine } from '@/audio/soundEngine';
-import { clearCorpusCache, resolveCorpusUrl, searchAllCorpus, searchFormulas } from '@/engine/corpusLoader';
-import { createEmptyDailyStats, useMathStore } from '@/stores/useMathStore';
-import type {
-  DrillQuestion,
-  FormulaCard,
-  MethodPlaybook,
-  PitfallTrap,
-  SzuRoadmapData,
+import { clearAllUserData, createEmptyDailyStats, db, getLocalDateKey } from '@/db/database';
+import { clearCache } from '@/engine/corpusLoader';
+import { useMathStore } from '@/stores/useMathStore';
+import {
+  DEFAULT_USER_SETTINGS,
+  type CourseModuleData,
+  type CourseSubject,
+  type CurriculumManifest,
+  type LessonExercise,
+  type LessonSpec,
 } from '@/types';
 
-const MOCK_FORMULAS: FormulaCard[] = [
-  {
-    id: 'f-calc-001',
-    title: '泰勒中值定理与常用展开',
-    subject: 'calculus',
-    chapter: '导数与微分中值',
-    examFreq: 'S',
-    promptLatex: '\\sin x = ?',
-    answerLatex: 'x - \\frac{x^3}{6} + o(x^3)',
-    conditions: ['x \\to 0'],
-    intuition: '用多项式局部逼近光滑曲线',
-    example: { problemLatex: '\\lim_{x\\to 0}\\frac{x-\\sin x}{x^3}', solutionLatex: '\\frac{1}{6}', takeaway: '加减法优先泰勒展开' },
-    tags: ['泰勒', '极限'],
-  },
-  {
-    id: 'f-calc-002',
-    title: '斯托克斯公式',
-    subject: 'calculus',
-    chapter: '曲面积分',
-    examFreq: 'S',
-    math1Exclusive: true,
-    promptLatex: '\\oint_{\\Gamma} Pdx+Qdy+Rdz',
-    answerLatex: '\\iint_{\\Sigma} (\\nabla \\times \\vec{F})\\cdot d\\vec{S}',
-    conditions: ['定向遵循右手法则'],
-    intuition: '空间曲线环量等于旋度通量',
-    example: { problemLatex: '空间圆周积分', solutionLatex: '转化为平面面积分', takeaway: '数一独有高频大题' },
-    tags: ['场论', '数一专属'],
-  },
-  {
-    id: 'f-lin-001',
-    title: '实对称矩阵正交对角化',
-    subject: 'linear',
-    chapter: '特征值与二次型',
-    examFreq: 'S',
-    promptLatex: 'A^T = A \\implies Q^T A Q = ?',
-    answerLatex: '\\Lambda',
-    conditions: ['$A$ 为实对称矩阵'],
-    intuition: '不同特征值对应的特征向量正交',
-    example: { problemLatex: '化二次型为标准形', solutionLatex: '施密特正交化并单位化', takeaway: '线代压轴必考' },
-    tags: ['实对称', '正交矩阵'],
-  },
-  {
-    id: 'f-prob-001',
-    title: 't 分布构造定义',
-    subject: 'probability',
-    chapter: '三大抽样分布',
-    examFreq: 'A',
-    promptLatex: 'T = \\frac{X}{\\sqrt{Y/n}}',
-    answerLatex: 'T \\sim t(n)',
-    conditions: ['$X\\sim N(0,1)$, $Y\\sim \\chi^2(n)$ 且相互独立'],
-    intuition: '未知方差替代后的厚尾正态',
-    example: { problemLatex: '双侧置信区间', solutionLatex: '使用 t_{\\alpha/2}(n-1)', takeaway: '识别独立与自由度' },
-    tags: ['抽样分布'],
-  },
-];
+const REAL_MANIFEST: CurriculumManifest = JSON.parse(
+  readFileSync(path.resolve(process.cwd(), 'public/data/curriculum_manifest.json'), 'utf8'),
+) as CurriculumManifest;
 
-const MOCK_METHODS: MethodPlaybook[] = [
-  {
-    id: 'm-calc-001',
-    title: '0/0 型未定式泰勒展开定阶法',
-    subject: 'calculus',
-    chapter: '极限与连续',
-    examFreq: 'S',
-    triggerSignals: ['分子分母出现加减抵消', '含 sin/tan/ln/e^x 复合'],
-    steps: [{ stepTitle: '定分母阶数', explanation: '展开至与分母同阶' }],
-    classicExample: {
-      prompt: '求极限',
-      steps: [{ label: '展开', content: '使用三阶展开' }],
-      answerLatex: '\\frac{1}{6}',
-    },
-    pitfalls: ['展开阶数不够导致漏项'],
-    tags: ['泰勒'],
-  },
-];
-
-const MOCK_DRILLS: DrillQuestion[] = [
-  {
-    id: 'd-calc-001',
-    subject: 'calculus',
-    chapter: '极限与连续',
-    type: 'choice',
-    difficulty: 2,
-    examFreq: 'S',
-    szuTier: 'must',
-    stem: '求 $\\lim_{x\\to 0}\\frac{x-\\sin x}{x^3}$ 的值。',
-    options: [
-      { key: 'A', text: '$\\frac{1}{6}$' },
-      { key: 'B', text: '$\\frac{1}{3}$' },
-      { key: 'C', text: '$\\frac{1}{2}$' },
-      { key: 'D', text: '$1$' },
-    ],
-    answer: 'A',
-    hint: '对 $\\sin x$ 展开到三阶',
-    solutionSteps: ['$\\sin x = x - x^3/6 + o(x^3)$', '极限为 $1/6$'],
-    mistakeTags: ['泰勒展开'],
-    relatedFormulaIds: ['f-calc-001'],
-  },
-];
-
-const MOCK_PITFALLS: PitfallTrap[] = [
-  {
-    id: 'p-calc-001',
-    subject: 'calculus',
-    chapter: '多元微分学',
-    title: '偏导数存在能否推出连续',
-    examFreq: 'S',
-    statement: '二元函数在某点两个一阶偏导数均存在，则函数在该点必连续。',
-    isTrue: false,
-    myth: '误将一元可导必连续类比到多元偏导数',
-    truth: '偏导数仅刻画沿坐标轴方向的变化率，不能保证沿任意路径趋近时极限存在',
-    counterexampleLatex: 'f(x,y) = \\frac{xy}{x^2+y^2}\\,(x^2+y^2\\neq 0),\\; f(0,0)=0',
-    examTip: '可微才必连续且偏导存在',
-  },
-];
-
-const MOCK_SZU: SzuRoadmapData = {
-  university: '深圳大学',
-  colleges: [
+function makeExercises(lessonId: string): LessonExercise[] {
+  return [
     {
-      name: '计算机与软件学院',
-      majors: ['计算机科学与技术'],
-      typicalMathTarget: 120,
-      recentLineNote: '请以深圳大学研招网最新简章为准',
+      id: `q-${lessonId}-1`,
+      tier: 'basic',
+      type: 'choice',
+      stem: `基础题：${lessonId}`,
+      options: [
+        { key: 'A', text: '1' },
+        { key: 'B', text: '2' },
+        { key: 'C', text: '3' },
+        { key: 'D', text: '4' },
+      ],
+      answer: 'A',
+      answerLatex: '1',
+      hint: '先化简',
+      strategyAnalysis: '直接代入标准极限',
+      solutionSteps: ['步骤 1', '步骤 2', '步骤 3'],
+      commonMistakes: ['符号漏写'],
+      optionAnalyses: { A: '正确', B: '错', C: '错', D: '错' },
+      relatedConceptIds: [`con-${lessonId}-1`],
     },
-  ],
-  scoreTiers: [
     {
-      targetScore: 120,
-      label: '稳妥上岸',
-      choiceBlankGoal: 65,
-      bigQuestionGoal: 55,
-      calculusGoal: 68,
-      linearGoal: 26,
-      probabilityGoal: 26,
-      strategy: '选填稳拿65+，线代概率大题全拿',
+      id: `q-${lessonId}-2`,
+      tier: 'reinforce',
+      type: 'blank',
+      stem: `强化题：${lessonId}`,
+      answer: '2',
+      answerLatex: '2',
+      hint: '使用泰勒展开',
+      strategyAnalysis: '展开至三阶',
+      solutionSteps: ['步骤 1', '步骤 2', '步骤 3'],
+      commonMistakes: ['展开阶数不足'],
     },
-  ],
-  phases: [{ id: 'p1', name: '基础阶段', months: '3-6月', focus: '概念与公式', milestones: ['完成一轮公式'] }],
-  examTimePlan: [
-    { section: '选择题', questions: '10题', points: 50, minutes: 45, tactic: '特值与排除法' },
-  ],
-};
+    {
+      id: `q-${lessonId}-3`,
+      tier: 'exam',
+      type: 'solution',
+      stem: `真题综合：${lessonId}`,
+      answer: '3',
+      answerLatex: '3',
+      hint: '构造辅助函数',
+      strategyAnalysis: '中值定理与积分联用',
+      solutionSteps: ['步骤 1', '步骤 2', '步骤 3'],
+      commonMistakes: ['遗漏闭区间连续前提'],
+    },
+  ];
+}
 
-function stubCorpusFetch() {
+function makeCourseModule(courseSubject: CourseSubject): CourseModuleData {
+  const chapters = REAL_MANIFEST.chapters.filter((c) => c.courseSubject === courseSubject);
+  const subject = chapters[0].subject;
+  const lessons: LessonSpec[] = chapters.flatMap((ch) =>
+    ch.lessons.map((entry) => ({
+      id: entry.id,
+      chapterId: ch.id,
+      courseSubject,
+      subject,
+      order: entry.order,
+      title: entry.title,
+      subtitle: entry.subtitle,
+      syllabusRequirement: entry.syllabusRequirement,
+      examFreq: entry.examFreq,
+      math1Exclusive: entry.math1Exclusive,
+      estimatedMinutes: entry.estimatedMinutes,
+      prerequisites: entry.prerequisites,
+      learningObjectives: ['理解核心定义', '掌握高频考法'],
+      intuition: `通过直觉引入掌握${entry.title}的核心脉络。`,
+      visualLabIds: entry.visualLabIds,
+      generatorIds: entry.generatorIds,
+      concepts: [
+        {
+          id: `con-${entry.id}-1`,
+          title: `${entry.title}核心公式`,
+          kind: 'theorem',
+          intuition: '几何意义直观清晰',
+          definitionLatex: 'f(x) = x^2',
+          conditions: ['闭区间连续'],
+          derivationSteps: ['第一步：定义展开', '第二步：整理化简'],
+          examFreq: entry.examFreq,
+          math1Exclusive: entry.math1Exclusive,
+        },
+      ],
+      pitfalls: [
+        {
+          id: `pit-${entry.id}-1`,
+          title: '概念辨析',
+          statement: '偏导存在必连续。',
+          isTrue: false,
+          myth: '类比一元可导必连续',
+          truth: '多元函数需可微才必连续',
+          examTip: '牢记偏导存在推不出连续',
+        },
+      ],
+      workedExamples: [
+        {
+          id: `ex-${entry.id}-1`,
+          title: '母题精讲',
+          stem: '计算极限',
+          triggerSignals: ['0/0 型'],
+          thinkingPrompt: '首步策略',
+          thinkingOptions: ['泰勒展开', '直接代入', '忽略高阶项'],
+          thinkingCorrectIndex: 0,
+          thinkingExplanation: '加减抵消优先泰勒',
+          steps: [
+            { label: '定阶', content: '分母三阶' },
+            { label: '展开', content: '分子展到三阶' },
+            { label: '约分', content: '得结果' },
+          ],
+          answerLatex: '1',
+          takeaway: '加减抵消用泰勒',
+        },
+      ],
+      exercises: makeExercises(entry.id),
+      summaryPoints: ['掌握概念前提', '熟练解题通法'],
+      knowledgeNodeId: entry.knowledgeNodeId,
+    })),
+  );
+  return { version: '3.0', courseSubject, subject, lessons };
+}
+
+function stubFetch() {
   return vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
-    if (url.endsWith('data/formulas.json')) return new Response(JSON.stringify(MOCK_FORMULAS), { status: 200 });
-    if (url.endsWith('data/methods.json')) return new Response(JSON.stringify(MOCK_METHODS), { status: 200 });
-    if (url.endsWith('data/drills.json')) return new Response(JSON.stringify(MOCK_DRILLS), { status: 200 });
-    if (url.endsWith('data/pitfalls.json')) return new Response(JSON.stringify(MOCK_PITFALLS), { status: 200 });
-    if (url.endsWith('data/szu_roadmap.json')) return new Response(JSON.stringify(MOCK_SZU), { status: 200 });
+    if (url.endsWith('data/curriculum_manifest.json')) {
+      return new Response(JSON.stringify(REAL_MANIFEST), { status: 200 });
+    }
+    for (const cs of [
+      'calculus_upper',
+      'calculus_lower',
+      'linear_algebra',
+      'probability_stats',
+    ] as const) {
+      if (url.endsWith(`data/courses/${cs}.json`)) {
+        return new Response(JSON.stringify(makeCourseModule(cs)), { status: 200 });
+      }
+    }
     return new Response('Not Found', { status: 404 });
   });
 }
 
-describe('useMathStore, corpusLoader & habit systems', () => {
+describe('useMathStore — v3.0 Course-First Store, FIRe, Mistake FSRS & Habit Systems', () => {
   beforeEach(async () => {
     await db.open();
     await clearAllUserData();
-    clearCorpusCache();
+    clearCache();
+    localStorage.clear();
     useMathStore.setState({
       initialized: false,
       isLoading: false,
       loadError: null,
-      route: 'dashboard',
-      focusedItemId: null,
-      activeSubjectFilter: 'all',
-      formulas: [],
-      formulaById: {},
-      methods: [],
-      methodById: {},
-      drills: [],
-      drillById: {},
-      pitfalls: [],
-      pitfallById: {},
-      szuRoadmap: null,
-      progressMap: {},
+      route: 'curriculum',
+      activeCourseSubject: 'calculus_upper',
+      activeLessonId: null,
+      focusedConceptId: null,
+      focusedSection: null,
+      practiceTab: 'tiered',
+      reviewTab: 'mistakes',
+      activeGeneratorId: null,
+      rightPaneMode: 'closed',
+      manifest: null,
+      loadedCourses: {},
+      lessonsById: {},
+      loadingCourseSubjects: {},
+      lessonProgressMap: {},
+      videoBindingsMap: {},
       mistakesMap: {},
+      weakTheoremsMap: {},
+      examPapersMap: {},
       dailyStatsMap: {},
       recentLogs: [],
       notesMap: {},
-      bookmarksMap: {},
-      undoStack: [],
-      pendingSessionConfig: null,
-      celebrationEvent: null,
+      settings: { ...DEFAULT_USER_SETTINGS },
       toastMessage: null,
     });
-    vi.stubGlobal('fetch', stubCorpusFetch());
+    vi.stubGlobal('fetch', stubFetch());
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it('hydrates full corpus, syncs theme to documentElement, and supports fast search', async () => {
+  it('initializes manifest, lazy-loads course modules via openLesson, and persists lastLessonId', async () => {
     await useMathStore.getState().initializeApp();
     const st = useMathStore.getState();
 
     expect(st.initialized).toBe(true);
-    expect(st.formulas).toHaveLength(4);
-    expect(st.formulaById['f-calc-002'].math1Exclusive).toBe(true);
-    expect(st.szuRoadmap?.university).toBe('深圳大学');
+    expect(st.route).toBe('curriculum');
+    expect(st.manifest?.chapters).toHaveLength(25);
+    expect(Object.keys(st.loadedCourses)).toHaveLength(0); // lazy-loaded!
     expect(document.documentElement.dataset.theme).toBe('paper');
+    expect(st.getNextRecommendedLessonId()).toBe('les-01-01');
 
-    await st.updateSettings({ theme: 'midnight' });
+    // Opening a lesson automatically lazy-loads its course module and records lastLessonId
+    await st.openLesson('les-01-02', { section: 'concepts', conceptId: 'con-les-01-02-1' });
+    const afterOpen = useMathStore.getState();
+    expect(afterOpen.route).toBe('lesson');
+    expect(afterOpen.activeLessonId).toBe('les-01-02');
+    expect(afterOpen.focusedSection).toBe('concepts');
+    expect(afterOpen.lessonsById['les-01-02']).toBeDefined();
+    expect(afterOpen.loadedCourses.calculus_upper).toBeDefined();
+    expect(afterOpen.loadedCourses.linear_algebra).toBeUndefined();
+    expect(localStorage.getItem('kaoyanmath_last_lesson_id')).toBe('les-01-02');
+
+    // Theme & split pane controls
+    await afterOpen.updateSettings({ theme: 'midnight', targetScore: 132 });
     expect(document.documentElement.dataset.theme).toBe('midnight');
+    afterOpen.setRightPaneMode('scratchpad');
+    expect(useMathStore.getState().rightPaneMode).toBe('scratchpad');
+  });
 
-    // Corpus search helpers
-    expect(searchFormulas(st.formulas, { query: '斯托克斯', math1Only: true })).toHaveLength(1);
-    const hits = searchAllCorpus(
-      { formulas: st.formulas, methods: st.methods, drills: st.drills, pitfalls: st.pitfalls },
-      '泰勒',
+  it('tracks full lesson progression, auto-creates FSRS mistakes on wrong attempts, and propagates FIRe credit on exam solves', async () => {
+    await useMathStore.getState().initializeApp();
+    await useMathStore.getState().openLesson('les-01-02');
+    const lesson = useMathStore.getState().lessonsById['les-01-02'];
+
+    // Video + Reading + Example
+    const p1 = await useMathStore.getState().toggleLessonVideoWatched('les-01-02');
+    expect(p1.videoWatched).toBe(true);
+    expect(p1.masteryStatus).toBe('learning');
+
+    const p2 = await useMathStore.getState().toggleLessonReadingDone('les-01-02');
+    expect(p2.readingDone).toBe(true);
+
+    const p3 = await useMathStore.getState().markExampleCompleted('les-01-02', lesson.workedExamples[0].id);
+    expect(p3.examplesCompleted).toContain(lesson.workedExamples[0].id);
+
+    // Wrong exercise with 'sure' confidence -> logs MistakeRecord with illusionFlag + FSRS schedule
+    await useMathStore.getState().recordExerciseAttempt({
+      lessonId: 'les-01-02',
+      exercise: lesson.exercises[0],
+      isCorrect: false,
+      confidence: 'sure',
+      errorCause: 'concept',
+      note: '忘写高阶无穷小',
+      elapsedMs: 12_000,
+    });
+
+    const mistake = useMathStore.getState().mistakesMap[lesson.exercises[0].id];
+    expect(mistake).toBeDefined();
+    expect(mistake.illusionFlag).toBe(true);
+    expect(mistake.errorCause).toBe('concept');
+    expect(useMathStore.getState().getTodayStats().sureWrongCount).toBe(1);
+    expect(useMathStore.getState().getDueMistakes().map((m) => m.id)).toContain(lesson.exercises[0].id);
+
+    // Solve all 3 exercises (including exam tier) -> reaches 'mastered' AND propagates FIRe credit to prerequisite les-01-01!
+    for (const ex of lesson.exercises) {
+      await useMathStore.getState().recordExerciseAttempt({
+        lessonId: 'les-01-02',
+        exercise: ex,
+        isCorrect: true,
+        confidence: 'sure',
+      });
+    }
+
+    expect(useMathStore.getState().lessonProgressMap['les-01-02'].masteryStatus).toBe('mastered');
+    // Prerequisite les-01-01 automatically received FIRe implicitCredit!
+    expect(useMathStore.getState().lessonProgressMap['les-01-01'].implicitCredit).toBeGreaterThan(0);
+
+    // Pitfall failure also enters FSRS mistakes
+    await useMathStore.getState().recordPitfallResult('les-01-02', lesson.pitfalls[0].id, false, 'concept');
+    expect(useMathStore.getState().mistakesMap[lesson.pitfalls[0].id]?.source).toBe('pitfall');
+  });
+
+  it('supports custom BV video bindings, personal notes, manual paper mistakes, weak theorems, exam papers & FSRS review', async () => {
+    await useMathStore.getState().initializeApp();
+    const st = useMathStore.getState();
+
+    // Custom BV binding from full Bilibili URL
+    await st.saveVideoBinding(
+      'les-01-01',
+      'https://www.bilibili.com/video/BV1Eb411u7Fw?p=4',
+      undefined,
+      '宋浩第4讲',
+      '宋浩',
     );
-    expect(hits.length).toBeGreaterThanOrEqual(3);
+    expect(useMathStore.getState().videoBindingsMap['les-01-01'].bvid).toBe('BV1Eb411u7Fw');
+    expect(useMathStore.getState().videoBindingsMap['les-01-01'].page).toBe(4);
+    await useMathStore.getState().removeVideoBinding('les-01-01');
+    expect(useMathStore.getState().videoBindingsMap['les-01-01']).toBeUndefined();
+
+    // Personal lesson notes
+    await st.saveNote('les-01-01', '去心邻域不关心 x0 处函数值', 'les-01-01');
+    expect(useMathStore.getState().notesMap['les-01-01']).toBe('去心邻域不关心 x0 处函数值');
+
+    // Manual paper-book mistake + FSRS review
+    const paperMistake = await st.logManualPaperMistake({
+      subject: 'calculus',
+      chapterTitle: '函数、极限与连续',
+      lessonId: 'les-01-02',
+      stemSummary: '660 第 42 题：泰勒求极限',
+      errorCause: 'calculation',
+      note: '分母系数漏乘 2',
+      customSolution: '展开到 x^3 项后再约分',
+    });
+    expect(paperMistake.source).toBe('manual_paper');
+    expect(useMathStore.getState().getReviewQueueSummary().dueMistakesCount).toBe(1);
+
+    const reviewedMistake = await useMathStore.getState().reviewMistake(paperMistake.id, 3, 25_000);
+    expect(reviewedMistake?.fsrs.reps).toBe(1);
+    expect(useMathStore.getState().getTodayStats().mistakesReviewedCount).toBe(1);
+
+    await useMathStore.getState().updateMistake(paperMistake.id, { resolved: true });
+    expect(useMathStore.getState().mistakesMap[paperMistake.id].resolved).toBe(true);
+    expect(useMathStore.getState().getTodayStats().mistakesResolvedCount).toBe(1);
+
+    // Weak theorem bookmark -> FSRS review -> mark mastered -> toggle off
+    const added = await st.toggleWeakTheorem({
+      conceptId: 'con-les-01-02-1',
+      lessonId: 'les-01-02',
+      chapterId: 'ch-01',
+      subject: 'calculus',
+      title: '泰勒展开定阶法',
+      reasonNote: '容易忘 tan x 系数',
+    });
+    expect(added).toBe(true);
+    expect(useMathStore.getState().getDueWeakTheorems()).toHaveLength(1);
+
+    const reviewedWt = await useMathStore.getState().reviewWeakTheorem('con-les-01-02-1', 4, 5000);
+    expect(reviewedWt?.fsrs.state).toBe(2);
+    expect(useMathStore.getState().getTodayStats().weakTheoremsReviewedCount).toBe(1);
+
+    await useMathStore.getState().markWeakTheoremMastered('con-les-01-02-1', true);
+    expect(useMathStore.getState().weakTheoremsMap['con-les-01-02-1'].mastered).toBe(true);
+
+    // Universal 301 Exam paper record
+    await st.saveExamPaper({
+      paperId: 'math1-2025',
+      year: 2025,
+      title: '2025 数学一真题',
+      completed: true,
+      score: 129,
+      durationMinutes: 170,
+      calculusScore: 71,
+      linearScore: 29,
+      probabilityScore: 29,
+      updatedAt: Date.now(),
+    });
+    expect(useMathStore.getState().examPapersMap['math1-2025'].score).toBe(129);
+
+    // Round-trip export/import backup & Anki export
+    await useMathStore.getState().ensureAllCoursesLoaded();
+    const backup = await useMathStore.getState().exportUserData();
+    expect(backup.version).toBe(3);
+    expect(useMathStore.getState().getHandbookFormulas()).toHaveLength(70);
+    expect(useMathStore.getState().exportAnkiDeck('math1-exclusive')).toContain('math1-exclusive');
+
+    await useMathStore.getState().resetAllProgress();
+    expect(Object.keys(useMathStore.getState().examPapersMap)).toHaveLength(0);
+    await useMathStore.getState().importUserData(backup, 'replace');
+    expect(useMathStore.getState().examPapersMap['math1-2025'].score).toBe(129);
   });
 
-  it('records FSRS formula review and supports clean Undo rollback across DB & DailyStats', async () => {
-    await useMathStore.getState().initializeApp();
-    const st = useMathStore.getState();
-
-    const prog = await st.recordFormulaReview('f-calc-001', 3, 'formula', 4200);
-    expect(prog.reps).toBe(1);
-    expect(useMathStore.getState().undoStack).toHaveLength(1);
-    expect(useMathStore.getState().getTodayStats().newFormulasCount).toBe(1);
-    expect(useMathStore.getState().getTodayStats().correctCount).toBe(1);
-
-    const undone = await useMathStore.getState().undoLastReview();
-    expect(undone).toBe(true);
-    expect(useMathStore.getState().progressMap['f-calc-001']).toBeUndefined();
-    expect(useMathStore.getState().getTodayStats().newFormulasCount).toBe(0);
-    expect(useMathStore.getState().getTodayStats().correctCount).toBe(0);
-    expect(await useMathStore.getState().undoLastReview()).toBe(false);
-  });
-
-  it('supports starring, mastering, pushing to study queue, notes, bookmarks, and Pomodoro', async () => {
-    await useMathStore.getState().initializeApp();
-    const st = useMathStore.getState();
-
-    expect(await st.toggleStarred('f-lin-001')).toBe(true);
-    expect(await st.toggleMastered('f-lin-001')).toBe(true);
-    expect(useMathStore.getState().progressMap['f-lin-001'].status).toBe('mastered');
-
-    // Pushing to study unmasters and schedules due now
-    const pushed = await st.pushFormulaToStudy('f-lin-001');
-    expect(pushed.mastered).toBe(false);
-    expect(useMathStore.getState().getTodayQueue('linear').dueIds).toContain('f-lin-001');
-
-    await st.saveItemNote('f-lin-001', '正交矩阵满足 Q^T = Q^{-1}');
-    expect(useMathStore.getState().notesMap['f-lin-001']).toBe('正交矩阵满足 Q^T = Q^{-1}');
-
-    expect(await st.toggleBookmark('m-calc-001', 'method')).toBe(true);
-    expect(useMathStore.getState().bookmarksMap['m-calc-001']).toBeDefined();
-
-    await st.recordPomodoroComplete(25 * 60_000);
-    expect(useMathStore.getState().getTodayStats().pomodoroCount).toBe(1);
-  });
-
-  it('auto-logs mistakes on wrong drill/pitfall attempts and supports mistake lifecycle', async () => {
-    await useMathStore.getState().initializeApp();
-    const st = useMathStore.getState();
-
-    await st.recordDrillAttempt('d-calc-001', false, 'formula', 8000);
-    await st.recordPitfallAttempt('p-calc-001', false, 'concept', 3500);
-
-    expect(useMathStore.getState().mistakesMap['d-calc-001'].reason).toBe('formula');
-    expect(useMathStore.getState().mistakesMap['p-calc-001'].itemType).toBe('pitfall');
-    expect(useMathStore.getState().getQueueSummary().unresolvedMistakesCount).toBe(2);
-
-    await st.updateMistakeReason('d-calc-001', 'calculation', '泰勒展开系数写错');
-    expect(useMathStore.getState().mistakesMap['d-calc-001'].note).toBe('泰勒展开系数写错');
-
-    expect(await st.toggleMistakeResolved('d-calc-001')).toBe(true);
-    expect(useMathStore.getState().getQueueSummary().unresolvedMistakesCount).toBe(1);
-
-    await st.removeMistake('p-calc-001');
-    expect(useMathStore.getState().mistakesMap['p-calc-001']).toBeUndefined();
-  });
-
-  it('applies pace presets, onboarding, one-shot pendingSessionConfig, and micro-goal celebration', async () => {
-    await useMathStore.getState().initializeApp();
-    const st = useMathStore.getState();
-
-    await st.applyPacePreset('gentle');
-    expect(useMathStore.getState().settings.dailyNewLimit).toBe(8);
-    expect(useMathStore.getState().settings.microGoalItems).toBe(3);
-
-    await st.applyPacePreset('sprint');
-    expect(useMathStore.getState().settings.dailyNewLimit).toBe(25);
-    expect(useMathStore.getState().settings.microGoalItems).toBe(8);
-
-    await st.completeOnboarding({ targetScore: 135, microGoalItems: 2 });
-    expect(useMathStore.getState().settings.onboardingDone).toBe(true);
-    expect(useMathStore.getState().settings.targetScore).toBe(135);
-
-    // One-shot pending session config
-    st.navigate('formulas', { sessionLimit: 5, deck: 'tier-s' });
-    const consumed = useMathStore.getState().consumePendingSessionConfig();
-    expect(consumed?.limit).toBe(5);
-    expect(useMathStore.getState().consumePendingSessionConfig()).toBeNull();
-
-    // Completing 2 items triggers automatic daily micro-goal celebration
-    await useMathStore.getState().recordFormulaReview('f-calc-001', 3);
-    expect(useMathStore.getState().celebrationEvent).toBeNull();
-    await useMathStore.getState().recordFormulaReview('f-calc-002', 3);
-    expect(useMathStore.getState().celebrationEvent?.kind).toBe('daily');
-  });
-
-  it('protects streaks with Streak Freeze shields and evaluates all 8 SZU achievements', async () => {
+  it('protects streaks with Streak Freeze shields and rewards a bonus shield at 7-day milestones', async () => {
     await useMathStore.getState().initializeApp();
 
     const now = new Date();
     const keyOffset = (delta: number) =>
       getLocalDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + delta));
 
-    // Active 2 days ago and 3 days ago, missed ONLY yesterday -> 1 freeze shield protects!
     const twoDaysAgo = keyOffset(-2);
     const threeDaysAgo = keyOffset(-3);
     useMathStore.setState((s) => ({
       dailyStatsMap: {
-        ...s.dailyStatsMap,
-        [threeDaysAgo]: { ...createEmptyDailyStats(threeDaysAgo), newFormulasCount: 5, streakActive: true },
-        [twoDaysAgo]: { ...createEmptyDailyStats(twoDaysAgo), newFormulasCount: 5, streakActive: true },
+        [threeDaysAgo]: { ...createEmptyDailyStats(threeDaysAgo), exercisesAttemptedCount: 4, streakActive: true },
+        [twoDaysAgo]: { ...createEmptyDailyStats(twoDaysAgo), exercisesAttemptedCount: 4, streakActive: true },
       },
-      settings: { ...s.settings, streakFreezes: 1, microGoalItems: 3 },
+      settings: { ...s.settings, streakFreezes: 1, dailyGoalItems: 3 },
     }));
 
     const beforeCheckin = useMathStore.getState().getEffectiveStreakInfo();
     expect(beforeCheckin.frozeYesterday).toBe(true);
     expect(beforeCheckin.streakDays).toBe(2);
 
-    // Reviewing 1 formula today consumes shield for yesterday and extends streak to 3!
-    await useMathStore.getState().recordFormulaReview('f-calc-001', 3);
+    // Doing 1 generated problem today consumes the shield for yesterday and extends streak to 3
+    await useMathStore.getState().recordGeneratedProblemSolved('limit-taylor', 'calculus', true);
     const afterCheckin = useMathStore.getState().getEffectiveStreakInfo();
     expect(afterCheckin.streakDays).toBe(3);
     expect(afterCheckin.freezesAvailable).toBe(0);
     expect(useMathStore.getState().settings.lastFreezeUsedDate).toBe(keyOffset(-1));
 
-    // All 8 achievements exist and first-formula is unlocked
-    const achievements = useMathStore.getState().getAchievements();
-    expect(achievements).toHaveLength(8);
-    expect(achievements.find((a) => a.id === 'first-formula')?.unlocked).toBe(true);
-    expect(achievements.find((a) => a.id === 'streak-7')?.unlocked).toBe(false);
+    // Seed 6 consecutive past days to verify 7-day bonus shield award
+    const pastStats: Record<string, ReturnType<typeof createEmptyDailyStats>> = {};
+    for (let d = -6; d <= -1; d++) {
+      const k = keyOffset(d);
+      pastStats[k] = { ...createEmptyDailyStats(k), exercisesAttemptedCount: 3, streakActive: true };
+    }
+    useMathStore.setState((s) => ({
+      dailyStatsMap: pastStats,
+      settings: { ...s.settings, streakFreezes: 1, lastFreezeEarnedStreak: 0, lastFreezeUsedDate: null },
+    }));
+
+    await useMathStore.getState().recordGeneratedProblemSolved('matrix-det-adj', 'linear', true);
+    expect(useMathStore.getState().settings.streakFreezes).toBe(2);
+    expect(useMathStore.getState().settings.lastFreezeEarnedStreak).toBe(7);
+    expect(useMathStore.getState().getEffectiveStreakInfo().streakDays).toBe(7);
   });
 
-  it('computes 3-subject mastery breakdown cleanly', async () => {
-    await useMathStore.getState().initializeApp();
-    await useMathStore.getState().recordFormulaReview('f-calc-001', 4);
-    await useMathStore.getState().toggleMastered('f-calc-001');
-    await useMathStore.getState().recordDrillAttempt('d-calc-001', false, 'careless');
-
-    const mastery = useMathStore.getState().getSubjectMastery();
-    expect(mastery.calculus.total).toBe(2);
-    expect(mastery.calculus.studied).toBe(1);
-    expect(mastery.calculus.mastered).toBe(1);
-    expect(mastery.calculus.mistakes).toBe(1);
-    expect(mastery.linear.total).toBe(1);
-    expect(mastery.probability.total).toBe(1);
-  });
-
-  it('keeps soundEngine silently safe in jsdom and resolves subpath-safe corpus URLs', () => {
-    expect(() => {
-      playEffect('flip', true);
-      playEffect('correct', true);
-      playEffect('wrong', false);
-      soundEngine.playEffect('pomodoro', true);
-      soundEngine.playEffect('complete', true);
-      soundEngine.playEffect('tick', true);
-    }).not.toThrow();
-
-    const url = resolveCorpusUrl('data/formulas.json');
-    expect(url.endsWith('/data/formulas.json')).toBe(true);
-  });
-
-  it('retries corpus initialization cleanly after a transient fetch failure', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response('Server Error', { status: 500 })),
-    );
+  it('computes course summaries, subject mastery, knowledge graph status, retryInitialize, and safe audio', async () => {
+    // Transient fetch failure -> retry succeeds
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('Error', { status: 500 })));
     await useMathStore.getState().initializeApp();
     expect(useMathStore.getState().initialized).toBe(false);
     expect(useMathStore.getState().loadError).toBeTruthy();
 
-    vi.stubGlobal('fetch', stubCorpusFetch());
+    vi.stubGlobal('fetch', stubFetch());
     await useMathStore.getState().retryInitialize();
     expect(useMathStore.getState().initialized).toBe(true);
-    expect(useMathStore.getState().loadError).toBeNull();
-  });
 
-  it('caps undo stack at 20 steps and awards a bonus shield at 7-day streak', async () => {
-    await useMathStore.getState().initializeApp();
+    const summaries = useMathStore.getState().getCourseSummaries();
+    expect(summaries).toHaveLength(4);
+    expect(summaries.reduce((acc, s) => acc + s.totalLessons, 0)).toBe(70);
 
-    // Seed 6 consecutive past days (days -6..-1)
-    const now = new Date();
-    const keyOffset = (delta: number) =>
-      getLocalDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + delta));
-    const pastStats: Record<string, ReturnType<typeof createEmptyDailyStats>> = {};
-    for (let d = -6; d <= -1; d++) {
-      const k = keyOffset(d);
-      pastStats[k] = { ...createEmptyDailyStats(k), newFormulasCount: 5, streakActive: true };
-    }
-    useMathStore.setState((s) => ({
-      dailyStatsMap: pastStats,
-      settings: { ...s.settings, streakFreezes: 1, lastFreezeEarnedStreak: 0 },
-    }));
+    const subjMastery = useMathStore.getState().getSubjectMastery();
+    expect(subjMastery.calculus.totalLessons).toBe(39);
+    expect(subjMastery.linear.totalLessons).toBe(15);
+    expect(subjMastery.probability.totalLessons).toBe(16);
 
-    // Perform 22 reviews -> triggers 7-day bonus shield AND verifies 20-step undo cap
-    for (let i = 0; i < 22; i++) {
-      await useMathStore.getState().recordFormulaReview('f-calc-001', 3);
-    }
+    const graphStatus = useMathStore.getState().getKnowledgeGraphStatus();
+    expect(graphStatus).toHaveLength(24);
 
-    expect(useMathStore.getState().undoStack).toHaveLength(20);
-    expect(useMathStore.getState().settings.streakFreezes).toBe(2);
-    expect(useMathStore.getState().settings.lastFreezeEarnedStreak).toBe(7);
-    expect(useMathStore.getState().getEffectiveStreakInfo().streakDays).toBe(7);
-    expect(
-      useMathStore.getState().getAchievements().find((a) => a.id === 'streak-7')?.unlocked,
-    ).toBe(true);
+    await useMathStore.getState().recordPomodoroComplete(25 * 60_000);
+    await useMathStore.getState().recordStudyTime(60_000, 'les-01-01');
+    expect(useMathStore.getState().getTodayStats().pomodoroCount).toBe(1);
+    expect(useMathStore.getState().lessonProgressMap['les-01-01'].timeSpentMs).toBe(60_000);
+
+    expect(() => {
+      playEffect('correct', true);
+      soundEngine.playEffect('pomodoro', true);
+      soundEngine.playEffect('wrong', false);
+    }).not.toThrow();
   });
 });
